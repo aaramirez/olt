@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seguridad del acceso · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="seguridad-del-acceso">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 12</span><h1>Seguridad del acceso: vecinos aislados y líneas identificadas</h1><p class="lede">La OLT es el primer equipo del operador que toca el tráfico de cada casa. Este capítulo muestra lo que hace con esa ventaja: que un vecino no vea al otro, que nadie se haga pasar por otro, que cada pedido llegue con la dirección de su puerto y que la propia OLT no quede abierta a cualquiera.</p></header>
+<section><div class="prose"><p>Un mes después del alta, Las Acacias ya tiene doscientas casas encendidas. Un sábado por la tarde, el NOC de Fibra Ejemplo recibe una alerta extraña: una ONT del puerto 0/5/2 está mandando miles de pedidos por segundo hacia las demás ONT del barrio, por la VLAN de gestión. Alguien conectó a esa casa una computadora infectada, o la ONT tiene una clave de fábrica que alguien adivinó, y ahora busca a sus vecinas.</p><p>No llega a ninguna. Los pedidos entran a la OLT y mueren ahí, porque la OLT no deja que una casa hable directo con otra. El NOC desactiva la ONT, llama al cliente y el lunes se cambia el equipo. Nadie más en el barrio se enteró.</p><p>Ese es el trabajo de este capítulo. La OLT es el primer equipo del operador que toca el tráfico de cada casa, y por eso es el mejor lugar para tres controles: <b>aislar</b> a cada cliente de los demás, <b>impedir que se haga pasar</b> por otro y <b>ponerle a su tráfico la dirección de su puerto</b>, para que el resto de la red sepa siempre de qué casa viene. A eso se suma un cuarto control, que no mira hacia las casas sino hacia adentro: <b>proteger a la propia OLT</b> de quien no debería tocarla.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el conserje de un edificio de departamentos con un solo buzón de entrada. Cada carta que sale de un departamento pasa por su mesa. El conserje no deja que un vecino meta cartas por debajo de la puerta de otro: todo lo que sale va a la oficina de correos. No acepta cartas con un remitente que no corresponde al departamento de donde salieron. Y a cada carta le pone un sello con el número del departamento, para que el correo sepa de dónde viene aunque el remitente esté mal escrito. La llave de su oficina, por supuesto, no se la presta a nadie.</p></div></section>
+<section><h2>Aislar a los vecinos: clientes en la misma VLAN que no se ven entre sí</h2><div class="prose"><p>El capítulo 7 separó el tráfico en VLAN. Algunas son de un solo cliente, como la C-VLAN de Internet de cada casa dentro de la S-VLAN 2010 de Las Acacias: esa VLAN es <b>1:1</b> (una por cliente) y en ella no hay vecinos que ver. Pero otras son <b>N:1</b> (una para muchos clientes): la VLAN 30 de voz y la VLAN 50 de gestión llevan el tráfico de todo el barrio en la misma etiqueta.</p><p>En una red Ethernet común, dos equipos en la misma VLAN se hablan directo: uno pregunta «¿quién tiene esta dirección?» y el otro contesta. Esa pregunta se hace con <b>ARP</b> (<i>Address Resolution Protocol</i>, protocolo de resolución de direcciones), que traduce una dirección IP a la <b>dirección MAC</b> (<i>Media Access Control address</i>, dirección de control de acceso al medio), el número de fábrica de cada tarjeta de red. En una oficina eso está bien. En un barrio, quiere decir que la ONT de la casa 14 podría ver y atacar a la ONT de la casa 12 por la VLAN de gestión, como en la historia del principio.</p><p>Por eso la OLT practica el <b>aislamiento de usuarios</b> (<i>user isolation</i>), que el Broadband Forum define en su documento <b>TR-101</b> como la regla de que ningún cliente tenga conexión directa, a nivel Ethernet, con otro cliente. En la práctica, la OLT trata cada puerto de servicio de un cliente como un puerto que <b>solo puede hablar hacia arriba</b>: el tráfico que entra desde una ONT puede salir por el enlace de subida, pero nunca hacia otra ONT, ni del mismo puerto PON ni de otro. A esa regla se le llama también <b>horizonte dividido</b> (<i>split horizon</i>): lo que llega desde el lado de los clientes no vuelve al lado de los clientes.</p></div><figure class="fig fig-arquitectura" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:700px" role="img" aria-label="Dos vecinos en la misma VLAN de gestión, la 50. Arriba, sin aislamiento: la casa 14 llega directo a la ONT de la casa 12 pasando por la OLT, flecha roja. Abajo, con aislamiento: la OLT corta esa flecha y solo deja pasar el tráfico de cada casa hacia el enlace de subida, donde están el BNG, la plataforma de voz y el ACS. La bajada llega como luz a las dos casas, cifrada con una clave distinta para cada ONT.">
+  <defs>
+    <marker id="o101-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+    <marker id="o101-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  <g>
+    
+    <rect x="10" y="10" width="250" height="450" rx="12" class="d-casa" style="opacity:.5"/>
+    <rect x="270" y="10" width="620" height="450" rx="12" class="d-oper" style="opacity:.35"/>
+    <text x="24" y="32" class="t t-xs t-b k-casa">LAS CASAS</text>
+    <text x="284" y="32" class="t t-xs t-b k-oper">LA RED DE FIBRA EJEMPLO</text>
+  </g>
+
+  
+  <text x="450" y="58" text-anchor="middle" class="t t-b">Sin aislamiento</text>
+  <rect x="30" y="72" width="200" height="40" rx="8" class="caja"/><text x="44" y="97" class="t t-s"><tspan class="t-b">Casa 14</tspan> · ONT 0/5/3/1</text>
+  <rect x="30" y="152" width="200" height="40" rx="8" class="caja"/><text x="44" y="177" class="t t-s"><tspan class="t-b">Casa 12</tspan> · ONT 0/5/3/0</text>
+  <rect x="380" y="92" width="130" height="80" rx="10" class="c-enl"/>
+  <text x="445" y="126" text-anchor="middle" class="t t-b">OLT</text><text x="445" y="146" text-anchor="middle" class="t t-s">VLAN 50</text>
+  <rect x="660" y="102" width="210" height="60" rx="10" class="caja"/>
+  <text x="676" y="126" class="t t-s t-b">BNG · voz · ACS</text><text x="676" y="146" class="t t-s t-m">por el enlace de subida</text>
+  <line x1="510" y1="132" x2="657" y2="132" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o101-e)"/>
+  <path d="M230 92 C300 92 330 110 378 116" class="ln s-warm" style="stroke-width:2.6" marker-end="url(#o101-w)"/>
+  <path d="M378 150 C330 160 300 172 233 172" class="ln s-warm" style="stroke-width:2.6" marker-end="url(#o101-w)"/>
+  <text x="250" y="215" class="t t-s k-warm">la casa 14 llega a la gestión de la ONT de la casa 12</text>
+
+  <line x1="30" y1="240" x2="870" y2="240" class="ln ln-d"/>
+
+  
+  <text x="450" y="270" text-anchor="middle" class="t t-b">Con aislamiento (horizonte dividido)</text>
+  <rect x="30" y="284" width="200" height="40" rx="8" class="caja"/><text x="44" y="309" class="t t-s"><tspan class="t-b">Casa 14</tspan> · ONT 0/5/3/1</text>
+  <rect x="30" y="364" width="200" height="40" rx="8" class="caja"/><text x="44" y="389" class="t t-s"><tspan class="t-b">Casa 12</tspan> · ONT 0/5/3/0</text>
+  <rect x="380" y="304" width="130" height="80" rx="10" class="c-enl"/>
+  <text x="445" y="338" text-anchor="middle" class="t t-b">OLT</text><text x="445" y="358" text-anchor="middle" class="t t-s">VLAN 50</text>
+  <rect x="660" y="314" width="210" height="60" rx="10" class="caja"/>
+  <text x="676" y="338" class="t t-s t-b">BNG · voz · ACS</text><text x="676" y="358" class="t t-s t-m">por el enlace de subida</text>
+  <path d="M230 304 C300 304 330 322 378 328" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o101-e)"/>
+  <path d="M230 384 C300 384 330 366 378 360" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o101-e)"/>
+  <line x1="510" y1="344" x2="657" y2="344" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o101-e)"/>
+  
+  <path d="M352 336 l16 16 M368 336 l-16 16" class="ln s-warm" style="stroke-width:3"/>
+  <text x="300" y="428" class="t t-s">lo que entra desde una casa solo sale hacia arriba, nunca hacia otra casa</text>
+  <text x="300" y="446" class="t t-s t-m">bajada: luz para todas, pero cifrada (AES de 128 bits) con la clave de cada ONT</text>
+</svg></div><figcaption><b>Dos vecinos en la misma VLAN.</b> A la izquierda, dos casas de Las Acacias, la 14 y la 12, con sus ONT en el mismo puerto PON. En el medio, la OLT; a la derecha, el enlace de subida hacia el BNG y los servidores de voz y de gestión. Arriba, sin aislamiento: la flecha roja muestra a la casa 14 llegando directo a la ONT de la casa 12 por la VLAN 50. Abajo, con aislamiento: la OLT corta esa flecha y solo deja pasar el tráfico de cada casa hacia el enlace de subida. La bajada sigue llegando como luz a las dos casas, pero cifrada con una clave distinta para cada ONT.</figcaption></figure><div class="prose"><p>Hay un detalle propio de la PON que conviene no confundir. En la bajada, la luz llega a todas las casas del puerto, y por eso GPON <b>cifra</b> (<i>encrypts</i>) el tráfico de cada ONT con su propia clave, con el algoritmo <b>AES</b> (<i>Advanced Encryption Standard</i>, norma de cifrado avanzado) de 128 bits: el vecino recibe la luz, pero no puede leer lo que no es suyo. Ese cifrado protege la bajada dentro de la fibra. El aislamiento es otra cosa: impide que una casa le <b>mande</b> algo a otra. Hacen falta los dos.</p><p>¿Y si dos clientes de verdad necesitan hablarse, como dos sucursales de una misma empresa? Entonces el tráfico sube hasta el BNG o hasta un router del operador y baja otra vez, pasando por las reglas y los filtros de ese equipo. El aislamiento no prohíbe la comunicación: obliga a que pase por un lugar donde se puede controlar.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Dos vecinos, una VLAN</h3></div><p class="hint">Elige la VLAN en la que están las dos casas (la de voz, la de gestión o la de Internet) y activa o desactiva el aislamiento en la OLT. Después aprieta cada acción de la casa 14 (preguntar por ARP quién es la casa 12, intentar entrar a la gestión de su ONT o llamar al servidor de voz) y mira hasta dónde llega cada paquete.</p><style>
+[id="10-lab-1"] svg{min-width:480px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="10-lab-1"] svg .o10a-tx{fill:var(--muted);font-size:12px}
+[id="10-lab-1"] svg .o10a-tn{fill:var(--ink);font-size:13px;font-weight:700}
+[id="10-lab-1"] svg .o10a-casa{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+[id="10-lab-1"] svg .o10a-olt{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.6}
+[id="10-lab-1"] svg .o10a-up{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+[id="10-lab-1"] svg .o10a-hit{stroke:var(--warm);stroke-width:2.6}
+[id="10-lab-1"] svg .o10a-ok{stroke:var(--good);stroke-width:3;fill:none}
+[id="10-lab-1"] svg .o10a-bad{stroke:var(--warm);stroke-width:3;fill:none}
+[id="10-lab-1"] svg .o10a-base{stroke:var(--line);stroke-width:2;fill:none}
+</style>
+<div class="opciones">
+  <label>VLAN en la que están las dos casas
+    <select id="o10a-vl">
+      <option value="50" selected>Gestión (VLAN 50, N:1)</option>
+      <option value="30">Voz (VLAN 30, N:1)</option>
+      <option value="1">Internet (C-VLAN por casa, 1:1)</option>
+    </select></label>
+</div>
+<div class="btns" role="group" aria-label="Aislamiento en la OLT">
+  <button type="button" id="o10a-ais" aria-pressed="false">Aislamiento de usuarios: desactivado</button>
+</div>
+<div class="btns" role="group" aria-label="Lo que intenta la casa 14">
+  <button type="button" data-acc="arp">ARP: «¿quién es la casa 12?»</button>
+  <button type="button" data-acc="ges">Entrar a la gestión de la ONT de la casa 12</button>
+  <button type="button" data-acc="up">Hablar con el servidor de su servicio</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o10a-svg" viewBox="0 0 620 250" role="img" aria-label="La casa 14 y la casa 12 conectadas a la OLT, y el camino del paquete que mandó la casa 14"></svg></div>
+<div class="readout texto" id="o10a-out" aria-live="polite"></div>
+<p class="hint">Verde: el paquete llega. Rojo: llega adonde no debería. Una cruz en la OLT: la OLT lo descarta.</p></div></section>
+<section><h2>Límite de direcciones MAC por cliente y protección contra suplantación</h2><div class="prose"><p>Aislar no basta. En una VLAN compartida, alguien puede intentar <b>suplantar</b> (<i>spoof</i>) a otro, es decir, mandar tramas con una dirección que no es la suya. TR-101 describe tres trucos y pide a la OLT defensas para cada uno.</p><p><b>Inundar con direcciones falsas.</b> La OLT, como cualquier switch, aprende qué direcciones MAC hay detrás de cada puerto de servicio y lo anota en su <b>tabla de direcciones MAC</b> (<i>MAC address table</i>). Un atacante puede mandar miles de tramas, cada una con una dirección inventada, hasta llenar esa tabla. Cuando se llena, el equipo ya no sabe por dónde mandar el tráfico legítimo. La defensa es el <b>límite de direcciones MAC</b> (<i>MAC address limit</i>) por puerto de servicio: la OLT aprende, por ejemplo, hasta 4 direcciones de cada cliente en cada servicio y descarta las tramas con direcciones de más.</p><p>Ese número depende del servicio. Con una ONT con router, como la de la calle Los Sauces, la OLT ve en el servicio de Internet una sola dirección: la del router de la ONT, porque los celulares y televisores de la casa quedan detrás del router. Con una ONT sin router, en modo <b>puente</b> (<i>bridge</i>), la OLT ve la dirección de cada equipo de la casa, y el límite tiene que ser mayor.</p><p><b>Copiar la dirección de otro.</b> Un cliente puede configurar en su equipo la dirección MAC de su vecino para robarle tráfico o cortarle el servicio. La OLT puede detectar la <b>MAC duplicada</b> cuando la misma dirección aparece en dos puertos de servicio y, según cómo esté configurada, descartarla en el segundo o avisar.</p><p><b>Hacerse pasar por el BNG.</b> El truco más peligroso: que un cliente anuncie la dirección MAC del BNG para que los switches de la agregación le manden a él el tráfico de todo el barrio. La OLT conoce la dirección del BNG porque llega por el enlace de subida, y <b>nunca la acepta como origen desde el lado de los clientes</b>.</p></div><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:700px" role="img" aria-label="Tabla de lo que la OLT anota de cada cliente. Casa 14, ONT con router, puerto de servicio de Internet con límite de 4 direcciones MAC: aprendió una sola, la del router. Casa 12, ONT en modo puente, límite 4: aprendió tres, una por equipo. Casa 16, límite 4: aprendió cuatro y descartó la quinta, en rojo. A la derecha, la tabla de direcciones IP que la OLT anotó al espiar DHCP: cada puerto de servicio con su dirección, y la regla de que solo pasa tráfico con esa dirección de origen. Abajo, la regla del BNG: su dirección MAC solo vale si llega por el enlace de subida; si aparece desde una casa, se descarta.">
+  <text x="20" y="30" class="t t-xs t-b t-m">DIRECCIONES MAC APRENDIDAS POR PUERTO DE SERVICIO (INTERNET)</text>
+  <g class="t t-s">
+    <text x="20" y="58" class="t-b">Puerto de servicio</text><text x="210" y="58" class="t-b">Límite</text><text x="290" y="58" class="t-b">Direcciones aprendidas</text>
+    <line x1="20" y1="68" x2="600" y2="68" class="ln"/>
+    
+    <text x="20" y="96" class="t-b">0/5/3/1 · casa 14</text><text x="20" y="112" class="t-m">ONT con router</text>
+    <text x="210" y="96" class="t-mono">4</text>
+    <rect x="290" y="82" width="70" height="22" rx="4" class="c-enl"/><text x="325" y="97" text-anchor="middle" class="t-mono">router</text>
+    <rect x="366" y="82" width="70" height="22" rx="4" class="caja" style="stroke-dasharray:3 3"/>
+    <rect x="442" y="82" width="70" height="22" rx="4" class="caja" style="stroke-dasharray:3 3"/>
+    <rect x="518" y="82" width="70" height="22" rx="4" class="caja" style="stroke-dasharray:3 3"/>
+    <line x1="20" y1="126" x2="600" y2="126" class="ln" style="opacity:.4"/>
+    
+    <text x="20" y="154" class="t-b">0/5/3/0 · casa 12</text><text x="20" y="170" class="t-m">ONT en modo puente</text>
+    <text x="210" y="154" class="t-mono">4</text>
+    <rect x="290" y="140" width="70" height="22" rx="4" class="c-enl"/><text x="325" y="155" text-anchor="middle" class="t-mono">PC</text>
+    <rect x="366" y="140" width="70" height="22" rx="4" class="c-enl"/><text x="401" y="155" text-anchor="middle" class="t-mono">TV</text>
+    <rect x="442" y="140" width="70" height="22" rx="4" class="c-enl"/><text x="477" y="155" text-anchor="middle" class="t-mono">consola</text>
+    <rect x="518" y="140" width="70" height="22" rx="4" class="caja" style="stroke-dasharray:3 3"/>
+    <line x1="20" y1="184" x2="600" y2="184" class="ln" style="opacity:.4"/>
+    
+    <text x="20" y="212" class="t-b">0/5/3/2 · casa 16</text><text x="20" y="228" class="t-m">miles de MAC inventadas</text>
+    <text x="210" y="212" class="t-mono">4</text>
+    <rect x="290" y="198" width="70" height="22" rx="4" class="c-enl"/><text x="325" y="213" text-anchor="middle" class="t-mono">…:01</text>
+    <rect x="366" y="198" width="70" height="22" rx="4" class="c-enl"/><text x="401" y="213" text-anchor="middle" class="t-mono">…:02</text>
+    <rect x="442" y="198" width="70" height="22" rx="4" class="c-enl"/><text x="477" y="213" text-anchor="middle" class="t-mono">…:03</text>
+    <rect x="518" y="198" width="70" height="22" rx="4" class="c-enl"/><text x="553" y="213" text-anchor="middle" class="t-mono">…:04</text>
+    <text x="290" y="242" class="k-warm t-b">…:05 y siguientes: descartadas, la tabla no se llena</text>
+  </g>
+
+  
+  <rect x="630" y="40" width="310" height="214" rx="12" class="c-red" style="opacity:.9"/>
+  <text x="646" y="64" class="t t-xs t-b k-red">ESPIAR DHCP → PROTEGER EL ORIGEN IP</text>
+  <g class="t t-s">
+    <text x="646" y="92" class="t-b">Puerto de servicio</text><text x="806" y="92" class="t-b">IP que dio DHCP</text>
+    <text x="646" y="118">0/5/3/1</text><text x="806" y="118" class="t-mono">203.0.113.41</text>
+    <text x="646" y="140">0/5/3/0</text><text x="806" y="140" class="t-mono">203.0.113.17</text>
+    <text x="646" y="162">0/5/3/2</text><text x="806" y="162" class="t-mono">203.0.113.88</text>
+    <text x="646" y="196">Solo pasa lo que sale de 0/5/3/1</text>
+    <text x="646" y="212">con origen 203.0.113.41.</text>
+    <text x="646" y="236" class="t-m">Las ofertas DHCP que vienen de una casa</text>
+    <text x="646" y="250" class="t-m">se descartan: servidor intruso.</text>
+  </g>
+
+  
+  <rect x="20" y="290" width="920" height="150" rx="12" class="caja"/>
+  <text x="38" y="316" class="t t-xs t-b">LA DIRECCIÓN DEL BNG SOLO VALE DESDE ARRIBA</text>
+  <rect x="40" y="336" width="200" height="40" rx="8" class="caja"/><text x="140" y="361" text-anchor="middle" class="t t-s">casa que dice «soy el BNG»</text>
+  <rect x="380" y="336" width="200" height="40" rx="8" class="c-enl"/><text x="480" y="361" text-anchor="middle" class="t t-s t-b">OLT</text>
+  <rect x="720" y="336" width="200" height="40" rx="8" class="caja"/><text x="820" y="361" text-anchor="middle" class="t t-s">BNG (enlace de subida)</text>
+  <line x1="240" y1="356" x2="372" y2="356" class="ln s-warm" style="stroke-width:2.2"/>
+  <path d="M300 346 l16 16 M316 346 l-16 16" class="ln s-warm" style="stroke-width:3"/>
+  <line x1="580" y1="356" x2="720" y2="356" class="ln s-enl" style="stroke-width:2.2"/>
+  <text x="40" y="404" class="t t-s">Si la MAC del BNG aparece como origen desde una casa, la OLT descarta la trama:</text>
+  <text x="40" y="422" class="t t-s">nadie puede quedarse con el tráfico del barrio haciéndose pasar por el BNG.</text>
+</svg></div><figcaption><b>Lo que la OLT anota de cada cliente.</b> Una tabla con los puertos de servicio de tres casas. Cada fila dice el servicio, el límite de direcciones MAC y las que la OLT aprendió. La casa 14, con router, muestra una sola dirección en Internet. La casa 12, con ONT en modo puente, muestra tres equipos. La casa 16 intentó una quinta dirección y la OLT la descartó (en rojo). A la derecha, la tabla de direcciones IP que la OLT anotó al espiar las respuestas DHCP: solo deja pasar tráfico con esa dirección de origen. Abajo, la regla que protege al BNG: su dirección MAC solo vale si llega por el enlace de subida.</figcaption></figure><div class="prose"><p>Lo mismo vale para las direcciones IP. Si la OLT escucha las conversaciones DHCP de cada cliente, lo que se llama <b>espiar DHCP</b> (<i>DHCP snooping</i>), sabe qué dirección IP le dio el servidor a cada casa y por qué puerto de servicio. Con esa lista puede aplicar la <b>protección del origen IP</b> (<i>IP source guard</i>): solo deja pasar paquetes cuya dirección de origen coincide con la que DHCP entregó en ese puerto. Así nadie puede usar la dirección IP de otro, ni mandar paquetes con remitentes inventados hacia Internet. Esa última es la práctica que en Internet se conoce como BCP 38, y la OLT es el lugar más cercano a la casa para cumplirla.</p><p>Espiar DHCP tiene un segundo premio: la OLT descarta las respuestas DHCP que llegan <b>desde el lado de los clientes</b>. Si alguien conecta en su casa un router mal configurado que reparte direcciones, lo que se llama un <b>servidor DHCP intruso</b> (<i>rogue DHCP server</i>), sus ofertas no salen de la casa y no confunden a los vecinos. TR-101 lo dice en sus términos: los puertos hacia los clientes son <b>no confiables</b> (<i>untrusted</i>), y solo el enlace de subida es <b>confiable</b> (<i>trusted</i>).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Las direcciones MAC que verías desde la OLT</h3></div><p>Vas a mirar la dirección MAC de tu computadora y la tabla de vecinos que tu equipo armó con ARP. Solo se lee: no se cambia nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>getmac /v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>arp -a</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>ifconfig en0 ether</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>arp -a</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>ip link show</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ip neigh show</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la primera salida, anota la dirección física (MAC) de tu conexión: seis pares de dígitos hexadecimales, como <code>48-4D-7E-xx-xx-xx</code>. Los tres primeros pares son el prefijo del fabricante.</span></li><li><span>En la tabla ARP, busca la dirección IP de tu router, la que termina en <code>.1</code> casi siempre, y su dirección MAC.</span></li><li><span>Cuenta cuántos equipos de tu casa aparecen en la tabla ARP.</span></li></ol><p><b>Qué observar:</b> tu computadora conoce las direcciones MAC de los equipos de tu propia red, porque están en la misma red Ethernet. La OLT de tu operador, en cambio, si tu ONT tiene router, ve una sola dirección MAC de tu casa: la del lado de afuera del router, que no aparece en esta tabla. Todos los equipos que cuentas en el paso 3 quedan escondidos detrás de él, y por eso un límite de pocas direcciones por cliente alcanza. Si usas una VPN o tu conexión no es de fibra, verás otras interfaces, y la idea es la misma.</p></div></section>
+<section><h2>Identificar la línea: la OLT agrega el puerto del cliente a sus pedidos</h2><div class="prose"><p>Aislar y filtrar protege a los vecinos. Falta resolver una pregunta que el BNG se hace cada vez que llega un pedido de conexión: <b>¿de qué casa viene esto?</b> El usuario y la clave de PPPoE pueden estar copiados en otra ONT, y una dirección MAC se puede cambiar. Lo único que el cliente no puede falsificar es <b>por dónde entró</b>: el marco, la ranura, el puerto y la ONT de la OLT. Y eso solo lo sabe la OLT.</p><p>Por eso la OLT le agrega a los pedidos de sesión de cada cliente una etiqueta con la <b>identificación de la línea</b> (<i>access loop identification</i>), su dirección física en la red. Lo hace de dos formas, según cómo se conecte el cliente, y el resumen de las dos está en <a href="https://aaramirez.github.io/telco/19-de-la-casa-al-core.html" target="_blank" rel="noopener">De la casa al core, capítulo 19 de Cómo funciona un telco</a>.</p><h3>En DHCP: la opción 82</h3><p>Si el cliente pide su dirección con DHCP, la OLT actúa como un <b>agente de retransmisión DHCP de capa 2</b> (<i>Layer 2 DHCP Relay Agent</i>): no cambia el pedido ni lo redirige, pero le agrega la <b>opción 82</b> (<i>DHCP Relay Agent Information Option</i>, opción de información del agente de retransmisión), definida en la <a href="https://www.rfc-editor.org/rfc/rfc3046" target="_blank" rel="noopener">RFC 3046</a>. La opción 82 lleva dos datos, en dos <b>subopciones</b> (<i>sub-options</i>):</p><ul><li><b>Subopción 1, el identificador del circuito</b> (<i>Agent Circuit ID</i>): un texto que la OLT arma con su nombre y la dirección del puerto. TR-101 propone una forma por defecto para las redes Ethernet, «nombre-del-equipo eth ranura/puerto:vlan», y su compañero para GPON, el <b>TR-156</b>, la adapta para incluir el número de la ONT. En la práctica, cada fabricante lo escribe a su manera, y el operador suele elegir el formato.</li><li><b>Subopción 2, el identificador remoto</b> (<i>Agent Remote ID</i>): un texto de hasta 63 caracteres que identifica al cliente en esa línea; muchos operadores ponen el número de serie de la ONT o un código de cliente.</li></ul><p>Para la casa de la calle Los Sauces, el identificador del circuito podría quedar como <code>OLT-NORTE-1 xpon 0/5/3:1</code> y el remoto como <code>EJMP0001A2B3</code>. El formato exacto es una decisión de cada operador; lo que importa es que lo escribe la OLT, no el cliente.</p></div><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:700px" role="img" aria-label="Flujo de un pedido DHCP con la opción 82. Uno: la ONT de la casa 14 manda un Discover sin datos de su puerto. Dos: la OLT le agrega la opción 82 con el identificador de circuito OLT-NORTE-1 xpon 0/5/3:1 y el identificador remoto EJMP0001A2B3, y lo sube. Tres: el BNG consulta a RADIUS por ese puerto. Cuatro: RADIUS responde con el perfil de 500 megabits. Cinco: el BNG manda la oferta con la opción 82 de vuelta. Seis: la OLT la usa para encontrar la línea, la borra y entrega la oferta solo a esa ONT. Después siguen Request y Ack con la misma regla.">
+  <defs>
+    <marker id="o102-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-red)"/></marker>
+    <marker id="o102-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  
+  <rect x="30" y="14" width="160" height="52" rx="10" class="caja"/>
+  <text x="110" y="36" text-anchor="middle" class="t t-b">ONT casa 14</text><text x="110" y="54" text-anchor="middle" class="t t-s t-m">pide una dirección</text>
+  <rect x="270" y="14" width="160" height="52" rx="10" class="c-enl"/>
+  <text x="350" y="36" text-anchor="middle" class="t t-b">OLT</text><text x="350" y="54" text-anchor="middle" class="t t-s">agente de capa 2</text>
+  <rect x="510" y="14" width="160" height="52" rx="10" class="caja"/>
+  <text x="590" y="36" text-anchor="middle" class="t t-b">BNG</text><text x="590" y="54" text-anchor="middle" class="t t-s t-m">DHCP y sesión</text>
+  <rect x="720" y="14" width="140" height="52" rx="10" class="caja"/>
+  <text x="790" y="36" text-anchor="middle" class="t t-b">RADIUS</text><text x="790" y="54" text-anchor="middle" class="t t-s t-m">quién es quién</text>
+  <line x1="110" y1="66" x2="110" y2="500" class="vida"/>
+  <line x1="350" y1="66" x2="350" y2="500" class="vida"/>
+  <line x1="590" y1="66" x2="590" y2="500" class="vida"/>
+  <line x1="790" y1="66" x2="790" y2="500" class="vida"/>
+
+  
+  <text x="122" y="100" class="t t-s">① Discover (sin opción 82)</text>
+  <line x1="110" y1="110" x2="347" y2="110" class="ln s-red" style="stroke-width:2.2" marker-end="url(#o102-red)"/>
+  
+  <rect x="245" y="126" width="210" height="58" rx="8" class="c-enl"/>
+  <text x="350" y="144" text-anchor="middle" class="t t-s t-b">② agrega la opción 82</text>
+  <text x="350" y="160" text-anchor="middle" class="t t-s t-mono">1: OLT-NORTE-1 xpon 0/5/3:1</text>
+  <text x="350" y="176" text-anchor="middle" class="t t-s t-mono">2: EJMP0001A2B3</text>
+  <line x1="350" y1="206" x2="587" y2="206" class="ln s-red" style="stroke-width:2.2" marker-end="url(#o102-red)"/>
+  <text x="362" y="198" class="t t-s">Discover + opción 82</text>
+  
+  <text x="602" y="236" class="t t-s">③ ¿quién es 0/5/3:1?</text>
+  <line x1="590" y1="246" x2="787" y2="246" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o102-apl)"/>
+  <text x="602" y="276" class="t t-s">④ cliente con plan de 500</text>
+  <line x1="790" y1="286" x2="593" y2="286" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o102-apl)"/>
+  
+  <text x="362" y="318" class="t t-s">⑤ Offer + opción 82 de vuelta</text>
+  <line x1="590" y1="328" x2="353" y2="328" class="ln s-red" style="stroke-width:2.2" marker-end="url(#o102-red)"/>
+  
+  <rect x="245" y="344" width="210" height="44" rx="8" class="c-enl"/>
+  <text x="350" y="362" text-anchor="middle" class="t t-s t-b">⑥ la usa para hallar la línea</text>
+  <text x="350" y="378" text-anchor="middle" class="t t-s">y la borra</text>
+  <text x="122" y="412" class="t t-s">Offer, sin opción 82</text>
+  <line x1="350" y1="422" x2="113" y2="422" class="ln s-red" style="stroke-width:2.2" marker-end="url(#o102-red)"/>
+  
+  <text x="122" y="458" class="t t-s t-m">luego Request y Ack, con la misma regla:</text>
+  <text x="122" y="474" class="t t-s t-m">la OLT agrega al subir y borra al bajar</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M890 92v100" class="ln s-red" style="stroke-width:3"/>
+    <text x="900" y="134" class="k-red">PEDIDO</text><text x="900" y="148" class="t-m">+ línea</text>
+    <path d="M890 228v62" class="ln s-apl" style="stroke-width:3"/>
+    <text x="900" y="256" class="k-apl">QUIÉN</text><text x="900" y="270" class="t-m">ES</text>
+    <path d="M890 310v116" class="ln s-red" style="stroke-width:3"/>
+    <text x="900" y="362" class="k-red">OFERTA</text><text x="900" y="376" class="t-m">sin línea</text>
+  </g>
+  <text x="480" y="540" text-anchor="middle" class="t t-s t-m">Azul: DHCP · Rosado: RADIUS (los dos son de aplicación; el color solo los distingue). RFC 3046 y TR-101.</text>
+</svg></div><figcaption><b>Un pedido DHCP con la opción 82.</b> Cuatro participantes: la ONT de la casa 14, la OLT, el BNG y el servidor de autenticación (RADIUS). ① La ONT pide una dirección (Discover) sin saber nada de su puerto. ② La OLT le agrega la opción 82 con el identificador del circuito <code>OLT-NORTE-1 xpon 0/5/3:1</code> y el remoto <code>EJMP0001A2B3</code>, y lo manda por el enlace de subida. ③ El BNG pregunta a RADIUS por ese puerto y ④ recibe el perfil de 500 Mbps. ⑤ El BNG ofrece una dirección (Offer) con la opción 82 de vuelta. ⑥ La OLT reconoce la línea por la opción, la borra y entrega la oferta solo a esa ONT. Después siguen el pedido (Request) y la confirmación (Ack), con la misma regla. Las flechas azules son DHCP y las rosadas, RADIUS; los dos son protocolos de aplicación y el color solo sirve para distinguirlos.</figcaption></figure><div class="prose"><p>Hay tres reglas que la OLT cumple con la opción 82, y las tres son de seguridad. Primero, <b>la agrega a todos los mensajes que el cliente manda</b>, no solo al primero. Segundo, <b>la borra de las respuestas</b> antes de entregarlas a la casa: el cliente nunca ve cómo se llama su puerto. Y tercero, si un pedido llega desde una casa <b>con una opción 82 ya puesta</b>, la OLT no le cree: según su configuración, la reemplaza por la verdadera o descarta el pedido. Si no lo hiciera, un cliente podría escribir en su pedido el puerto del vecino.</p><h3>En PPPoE: el agente intermedio</h3><p>Si el cliente se conecta con usuario y clave por PPPoE, la OLT hace lo mismo con otro nombre: <b>agente intermedio PPPoE</b> (<i>PPPoE Intermediate Agent</i>), también definido en TR-101. El inicio de una sesión PPPoE es una conversación de cuatro mensajes, el <b>descubrimiento</b> (<i>discovery</i>): la ONT busca un BNG (<b>PADI</b>, <i>PPPoE Active Discovery Initiation</i>, inicio del descubrimiento), el BNG se ofrece (<b>PADO</b>, <i>Offer</i>, oferta), la ONT lo elige (<b>PADR</b>, <i>Request</i>, pedido) y el BNG confirma (<b>PADS</b>, <i>Session-confirmation</i>, confirmación de sesión).</p><p>La OLT intercepta el PADI y el PADR que suben, y les agrega una <b>etiqueta</b> (<i>tag</i>) del tipo «específica del fabricante» (<i>Vendor-Specific</i>, código <code>0x0105</code> en PPPoE). Adentro va el número que identifica al Broadband Forum en el registro de la <b>IANA</b> (<i>Internet Assigned Numbers Authority</i>, autoridad de números asignados de Internet), el 3561, y después las mismas dos subopciones de la opción 82: el identificador del circuito y el remoto. El BNG lee la etiqueta, la puede usar para decidir si acepta la conexión y no la devuelve en sus respuestas. La autenticación con usuario y clave viene después y es independiente.</p></div><figure class="fig fig-flujo" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:700px" role="img" aria-label="Descubrimiento PPPoE con el agente intermedio de la OLT. Uno: la ONT manda un PADI a toda la VLAN. Dos: la OLT lo intercepta, le agrega la etiqueta 0x0105 del Broadband Forum, número 3561, con el circuito OLT-NORTE-1 xpon 0/5/3:1, y lo sube al BNG. Tres: el BNG responde con un PADO sin la etiqueta. Cuatro: la ONT pide la sesión con un PADR. Cinco: la OLT le vuelve a agregar la etiqueta. Seis: el BNG confirma con un PADS y un número de sesión. Después vienen la autenticación con usuario y clave y la dirección IP.">
+  <defs>
+    <marker id="o103-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  <rect x="40" y="14" width="160" height="52" rx="10" class="caja"/>
+  <text x="120" y="36" text-anchor="middle" class="t t-b">ONT casa 14</text><text x="120" y="54" text-anchor="middle" class="t t-s t-m">cliente PPPoE</text>
+  <rect x="330" y="14" width="160" height="52" rx="10" class="c-enl"/>
+  <text x="410" y="36" text-anchor="middle" class="t t-b">OLT</text><text x="410" y="54" text-anchor="middle" class="t t-s">agente intermedio</text>
+  <rect x="620" y="14" width="160" height="52" rx="10" class="caja"/>
+  <text x="700" y="36" text-anchor="middle" class="t t-b">BNG</text><text x="700" y="54" text-anchor="middle" class="t t-s t-m">servidor PPPoE</text>
+  <line x1="120" y1="66" x2="120" y2="460" class="vida"/>
+  <line x1="410" y1="66" x2="410" y2="460" class="vida"/>
+  <line x1="700" y1="66" x2="700" y2="460" class="vida"/>
+
+  
+  <text x="132" y="98" class="t t-s">① PADI: «¿hay un BNG?»</text>
+  <line x1="120" y1="108" x2="407" y2="108" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  
+  <rect x="300" y="122" width="220" height="62" rx="8" class="c-enl"/>
+  <text x="410" y="140" text-anchor="middle" class="t t-s t-b">② agrega la etiqueta 0x0105</text>
+  <text x="410" y="156" text-anchor="middle" class="t t-s t-mono">BBF 3561 · 1: OLT-NORTE-1</text>
+  <text x="410" y="172" text-anchor="middle" class="t t-s t-mono">xpon 0/5/3:1</text>
+  <text x="422" y="198" class="t t-s">PADI + etiqueta</text>
+  <line x1="410" y1="208" x2="697" y2="208" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  
+  <text x="132" y="240" class="t t-s">③ PADO: «aquí estoy» (sin la etiqueta)</text>
+  <line x1="700" y1="250" x2="123" y2="250" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  
+  <text x="132" y="286" class="t t-s">④ PADR: «quiero una sesión»</text>
+  <line x1="120" y1="296" x2="407" y2="296" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  
+  <text x="422" y="332" class="t t-s">⑤ PADR + la misma etiqueta</text>
+  <line x1="410" y1="342" x2="697" y2="342" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  
+  <text x="132" y="378" class="t t-s">⑥ PADS: «sesión 0x2A1F confirmada»</text>
+  <line x1="700" y1="388" x2="123" y2="388" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o103-enl)"/>
+  <text x="132" y="430" class="t t-s t-m">después: usuario y clave (PPP), RADIUS y la dirección IP, entre la ONT y el BNG</text>
+
+  <g class="t t-xs t-b">
+    <path d="M820 90v170" class="ln s-enl" style="stroke-width:3"/>
+    <text x="830" y="144" class="k-enl">BUSCAR</text><text x="830" y="158" class="t-m">PADI, PADO</text>
+    <path d="M820 280v112" class="ln s-enl" style="stroke-width:3"/>
+    <text x="830" y="330" class="k-enl">ELEGIR</text><text x="830" y="344" class="t-m">PADR, PADS</text>
+  </g>
+  <text x="450" y="500" text-anchor="middle" class="t t-s t-m">La OLT solo toca PADI, PADR y PADT de subida; el BNG nunca devuelve la etiqueta (TR-101).</text>
+</svg></div><figcaption><b>El descubrimiento PPPoE con el agente intermedio.</b> Tres participantes: la ONT, la OLT y el BNG. ① La ONT manda un PADI a toda la VLAN. ② La OLT lo intercepta, le agrega la etiqueta <code>0x0105</code> del Broadband Forum con el circuito <code>OLT-NORTE-1 xpon 0/5/3:1</code> y lo sube. ③ El BNG responde con un PADO sin la etiqueta. ④ La ONT pide la sesión con un PADR y ⑤ la OLT le vuelve a agregar la etiqueta. ⑥ El BNG confirma con un PADS y le da un número de sesión. Después siguen la autenticación con usuario y clave y la entrega de la dirección IP, que son del BNG. Todo el descubrimiento es capa de enlace: flechas verdes.</figcaption></figure><div class="prose"><p>¿Para qué sirve todo esto? Para tres cosas que a cualquier área del operador le importan:</p><ul><li><b>Reconocer al cliente sin clave.</b> En las redes que usan DHCP no hay usuario ni clave: el BNG reconoce a la casa 14 porque su pedido llegó con el identificador <code>0/5/3:1</code>, y RADIUS sabe que ese puerto es de un cliente con plan de 500 Mbps.</li><li><b>Atar la clave a una línea.</b> En las redes PPPoE, el BNG puede exigir que el usuario de la casa 14 solo se conecte desde el puerto de la casa 14. Una clave copiada en otra ONT no sirve.</li><li><b>Encontrar a quién se le cortó el servicio, o quién hizo algo.</b> Cuando una autoridad pregunta quién usaba una dirección IP a una hora, o cuando atención busca por qué un cliente no navega, el registro del BNG dice qué puerto la tenía. Sin identificación de línea, solo diría un usuario o una dirección MAC, y las dos se pueden falsificar.</li></ul></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿De dónde viene?</h3></div><p class="hint">Elige cómo se conecta la casa 14 (DHCP o PPPoE), activa o desactiva la identificación de línea en la OLT y elige qué pasa en la casa: nada raro, un router nuevo con otra dirección MAC, o un cliente que escribe en su pedido el puerto del vecino. Mira el pedido tal como lo recibe el BNG y decide: ¿puede saber de qué casa es?</p><style>
+[id="10-lab-2"] svg{min-width:480px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="10-lab-2"] svg .o10b-tx{fill:var(--muted);font-size:12px}
+[id="10-lab-2"] svg .o10b-tn{fill:var(--ink);font-size:13px;font-weight:700}
+[id="10-lab-2"] svg .o10b-box{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+[id="10-lab-2"] svg .o10b-olt{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.6}
+[id="10-lab-2"] svg .o10b-ln{stroke:var(--c-enl);stroke-width:2.4;fill:none}
+[id="10-lab-2"] .o10b-pkt{margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font:500 .78rem/1.5 var(--f-mono);white-space:pre;overflow-x:auto;color:var(--ink)}
+[id="10-lab-2"] .o10b-pkt b{color:var(--c-enl)}
+[id="10-lab-2"] .o10b-pkt i{color:var(--warm);font-style:normal;font-weight:700}
+[id="10-lab-2"] .o10b-q{font:600 .9rem var(--f-display);margin:0}
+</style>
+<div class="opciones">
+  <label>Cómo se conecta la casa 14
+    <select id="o10b-m">
+      <option value="dhcp" selected>DHCP (IPoE, sin clave)</option>
+      <option value="ppp">PPPoE (usuario y clave)</option>
+    </select></label>
+  <label>Qué pasa en la casa
+    <select id="o10b-e">
+      <option value="normal" selected>Nada raro</option>
+      <option value="router">Router nuevo (otra MAC)</option>
+      <option value="falso">Pone el puerto del vecino</option>
+    </select></label>
+</div>
+<div class="btns">
+  <button type="button" id="o10b-id" aria-pressed="true">Identificación de línea en la OLT: activada</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o10b-svg" viewBox="0 0 620 120" role="img" aria-label="El pedido de la casa 14 pasa por la OLT, que le agrega o no la identificación de línea, y llega al BNG"></svg></div>
+<pre class="o10b-pkt" id="o10b-pkt" tabindex="0" aria-label="El pedido tal como lo recibe el BNG"></pre>
+<p class="o10b-q">¿Puede saber el BNG de qué casa es este pedido?</p>
+<div class="btns" role="group" aria-label="Tu respuesta">
+  <button type="button" data-r="c14">Sí: es la casa 14, con certeza</button>
+  <button type="button" data-r="c12">Va a creer que es la casa 12</button>
+  <button type="button" data-r="nose">No puede saberlo con certeza</button>
+</div>
+<div class="readout texto" id="o10b-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Una opción 82 de verdad, en una captura pública</h3></div><p>Vas a abrir una captura de ejemplo de la colección pública de Wireshark que trae una respuesta DHCP con la opción 82 de un puerto PON. Necesitas <b>Wireshark</b>, el analizador de tráfico gratuito y de código abierto, que se descarga sin registro desde <a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">wireshark.org</a>. No capturas nada de tu red: solo abres un archivo.</p><ol class="steps"><li><span>Descarga la captura <a href="https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/dhcp-auth.pcap.gz" target="_blank" rel="noopener">dhcp-auth.pcap.gz</a> de la página <a href="https://wiki.wireshark.org/SampleCaptures" target="_blank" rel="noopener">SampleCaptures</a> y ábrela con Wireshark (<i>File</i> → <i>Open</i>; no hace falta descomprimirla).</span></li><li><span>Haz clic en el único paquete. En el panel del medio, despliega <i>Dynamic Host Configuration Protocol</i> y busca la línea <i>Option: (82) Agent Information Option</i>.</span></li><li><span>Despliégala y mira la subopción <i>Agent Circuit ID</i>.</span></li><li><span>Más arriba, en el mismo paquete, mira el tipo de mensaje (<i>DHCP Message Type</i>) y el campo <i>Relay agent IP address</i>.</span></li></ol><p><b>Qué observar:</b> el identificador del circuito dice <code> PON 1/1/07/01:1.0.1</code>: el equipo que lo escribió lo armó con la palabra PON y la dirección del puerto, a su manera, distinta de la de Fibra Ejemplo. El paquete es una oferta (<i>Offer</i>) del servidor que todavía lleva la opción 82: es la copia que el servidor devuelve para que el agente de retransmisión sepa a qué línea entregarla, y que el agente borra antes de mandarla a la casa. La dirección del agente es la del equipo de la red que retransmitió el pedido. La captura es antigua y anónima: no es de ningún operador de la región.</p></div></section>
+<section><h2>ONT robadas o clonadas: lo que la OLT puede detectar</h2><div class="prose"><p>El capítulo 9 autorizó la ONT de la calle Los Sauces por su número de serie. Ese número viaja por la fibra sin cifrar durante el registro, y una ONT se puede comprar, robar o reprogramar. ¿Qué puede ver la OLT cuando alguien lo intenta?</p><p><b>Una ONT robada que aparece en otro lado.</b> Si la ONT se autorizó atada a su puerto, como hace la mayoría de los operadores, y alguien la enchufa en otro barrio, aparece en la lista de <b>sin configurar</b> de ese otro puerto, con un número de serie que la OLT ya conoce. Un gestor bien armado lo marca: «este equipo está autorizado en 0/5/3 y apareció en 0/7/1». Puede ser una mudanza que nadie avisó o un equipo robado; en los dos casos alguien tiene que mirarlo.</p><p><b>Un número de serie clonado.</b> Alguien programa en una ONT genérica el número de serie de un cliente legítimo. Si el clon aparece en el mismo puerto que el original, la OLT ve dos equipos con el mismo número a la vez y levanta una alarma de <b>número de serie duplicado</b>; muchas OLT dejan afuera a los dos hasta que se resuelva. Si el original está apagado, el clon puede ocupar su lugar y recibir su servicio, y lo único que lo delata es que la potencia, el modelo o la versión de software no coinciden con lo que se veía antes. Por eso se agregan barreras: la <b>clave</b> de la ONT o el LOID del capítulo 9, que el clon no conoce, y en las tecnologías más nuevas, como XGS-PON, una autenticación mutua más fuerte. Cómo funciona esa autenticación del lado de la ONT es tema del curso <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT: el equipo en casa del cliente</a>.</p><p><b>Una ONT que habla cuando no le toca.</b> Una ONT dañada, o modificada a propósito, puede transmitir luz fuera de su turno y pisar a todas las demás del puerto. Se le llama <b>ONT rebelde</b> (<i>rogue ONT</i>). No roba nada, pero apaga un puerto entero. Las OLT modernas detectan el ruido fuera de turno, buscan cuál es la ONT culpable y le ordenan apagar su láser. El síntoma, una caída de muchas casas de un mismo puerto a la vez, lo retoma el capítulo 11.</p><p>Ninguna de estas defensas sirve si nadie mira las alarmas. La identificación de línea ayuda también aquí: si una sesión aparece desde un puerto que no corresponde a su usuario, el BNG puede negarla y dejar el aviso.</p></div></section>
+<section><h2>Proteger el acceso a la OLT misma: usuarios, roles, SSH y listas de acceso</h2><div class="prose"><p>Todo lo anterior protege a los clientes entre sí. Pero la OLT es también un blanco: quien entra a su consola puede apagar un barrio, cambiar un perfil para cien clientes o abrir un servicio gratis. Por eso el acceso a la OLT se cuida con cinco capas, de afuera hacia adentro.</p></div><figure class="fig fig-esquema" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:700px" role="img" aria-label="Cinco puertas antes de tocar la OLT, de izquierda a derecha. Uno, red de gestión separada: no se llega desde Internet ni desde los clientes. Dos, lista de acceso: solo gestores, orquestador y servidores de salto. Tres, protocolo cifrado: SSH, NETCONF, HTTPS y SNMPv3, nunca Telnet ni SNMP con comunidad public. Cuatro, quién eres: un usuario por persona, verificado con TACACS+ o RADIUS. Cinco, qué puedes hacer: roles de lectura, operador o administrador. Debajo, el registro: cada comando con autor y hora, enviado por syslog a un servidor central.">
+  <defs>
+    <marker id="o105-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+  <rect x="10" y="110" width="90" height="90" rx="10" class="caja"/>
+  <text x="55" y="150" text-anchor="middle" class="t t-s t-b">persona</text><text x="55" y="168" text-anchor="middle" class="t t-s t-b">o sistema</text>
+  <rect x="860" y="100" width="90" height="110" rx="10" class="c-enl"/>
+  <text x="905" y="150" text-anchor="middle" class="t t-b">OLT</text><text x="905" y="170" text-anchor="middle" class="t t-s">consola</text>
+  <line x1="100" y1="155" x2="856" y2="155" class="ln" style="stroke-width:1.6" marker-end="url(#o105-fl)"/>
+
+  <g class="t t-s">
+    <rect x="115" y="40" width="140" height="230" rx="10" class="c-fis"/>
+    <text x="185" y="64" text-anchor="middle" class="t-b">1 · Red de</text><text x="185" y="80" text-anchor="middle" class="t-b">gestión aparte</text>
+    <text x="185" y="208" text-anchor="middle">no se llega desde</text><text x="185" y="224" text-anchor="middle">Internet ni desde</text><text x="185" y="240" text-anchor="middle">los clientes</text>
+
+    <rect x="265" y="40" width="140" height="230" rx="10" class="c-red"/>
+    <text x="335" y="64" text-anchor="middle" class="t-b">2 · Lista de</text><text x="335" y="80" text-anchor="middle" class="t-b">acceso (ACL)</text>
+    <text x="335" y="208" text-anchor="middle">solo gestores,</text><text x="335" y="224" text-anchor="middle">orquestador y</text><text x="335" y="240" text-anchor="middle">servidor de salto</text>
+
+    <rect x="415" y="40" width="140" height="230" rx="10" class="c-tra"/>
+    <text x="485" y="64" text-anchor="middle" class="t-b">3 · Protocolo</text><text x="485" y="80" text-anchor="middle" class="t-b">cifrado</text>
+    <text x="485" y="208" text-anchor="middle">SSH, NETCONF,</text><text x="485" y="224" text-anchor="middle">HTTPS, SNMPv3</text><text x="485" y="240" text-anchor="middle" class="k-warm">nunca Telnet</text>
+
+    <rect x="565" y="40" width="140" height="230" rx="10" class="c-apl"/>
+    <text x="635" y="64" text-anchor="middle" class="t-b">4 · Quién</text><text x="635" y="80" text-anchor="middle" class="t-b">eres</text>
+    <text x="635" y="208" text-anchor="middle">un usuario por</text><text x="635" y="224" text-anchor="middle">persona, con</text><text x="635" y="240" text-anchor="middle">TACACS+ o RADIUS</text>
+
+    <rect x="715" y="40" width="130" height="230" rx="10" class="c-apl" style="opacity:.8"/>
+    <text x="780" y="64" text-anchor="middle" class="t-b">5 · Qué</text><text x="780" y="80" text-anchor="middle" class="t-b">puedes hacer</text>
+    <text x="780" y="208" text-anchor="middle">lectura,</text><text x="780" y="224" text-anchor="middle">operador o</text><text x="780" y="240" text-anchor="middle">administrador</text>
+  </g>
+  
+  <g>
+    <rect x="170" y="120" width="30" height="70" rx="3" class="caja"/>
+    <rect x="320" y="120" width="30" height="70" rx="3" class="caja"/>
+    <rect x="470" y="120" width="30" height="70" rx="3" class="caja"/>
+    <rect x="620" y="120" width="30" height="70" rx="3" class="caja"/>
+    <rect x="765" y="120" width="30" height="70" rx="3" class="caja"/>
+  </g>
+
+  <rect x="115" y="296" width="835" height="80" rx="10" class="d-sis"/>
+  <text x="135" y="324" class="t t-s t-b">Debajo de todas: el registro</text>
+  <text x="135" y="346" class="t t-s">cada sesión y cada comando, con su autor y su hora, enviados por syslog a un servidor central</text>
+  <text x="135" y="364" class="t t-s t-m">para saber quién cambió un perfil, aunque alguien borre los registros de la OLT</text>
+</svg></div><figcaption><b>Cinco puertas antes de tocar la OLT.</b> Un pasillo con cinco puertas, de izquierda a derecha, entre una persona o un sistema y la consola de la OLT. Primera, la <b>red de gestión separada</b>: a la OLT no se llega desde Internet ni desde la red de los clientes. Segunda, la <b>lista de acceso</b>: la OLT solo atiende a las direcciones de los gestores y los servidores de salto. Tercera, el <b>protocolo cifrado</b>: SSH, NETCONF y SNMPv3, nunca Telnet ni SNMP con la comunidad «public». Cuarta, <b>quién eres</b>: cada persona entra con su propio usuario, verificado contra un servidor central. Quinta, <b>qué puedes hacer</b>: un rol de lectura, de operador o de administrador. Debajo de todas, el <b>registro</b>: cada comando queda anotado con su autor y su hora.</figcaption></figure><div class="prose"><p><b>Una red de gestión separada.</b> La interfaz de gestión de la OLT vive en una red propia del operador, a la que no se llega desde Internet ni desde la VLAN de ningún cliente. Puede ser un puerto físico aparte, llamado <b>gestión fuera de banda</b> (<i>out-of-band management</i>), o una VLAN dedicada en los mismos enlaces de subida, <b>gestión en banda</b> (<i>in-band</i>). Muchos operadores obligan además a entrar desde un <b>servidor de salto</b> (<i>jump server</i> o <i>bastion host</i>), una sola máquina vigilada desde la que se llega a los equipos.</p><p><b>Listas de acceso.</b> Una <b>lista de control de acceso</b> (<b>ACL</b>, <i>Access Control List</i>) en la propia OLT dice qué direcciones pueden abrir una sesión de gestión: los gestores de OLT, el orquestador y los servidores de salto. Cualquier otra dirección es ignorada, aunque tenga la clave correcta.</p><p><b>Protocolos cifrados.</b> Las personas entran con <b>SSH</b>, que cifra la sesión y usa el puerto 22, nunca con <b>Telnet</b>, su antecesor, que manda las claves en texto claro por el puerto 23. Los sistemas usan NETCONF sobre SSH (puerto 830) o la API del gestor sobre <b>HTTPS</b>. Y si se usa <b>SNMP</b> para leer contadores, se usa su versión 3, que autentica y cifra, en lugar de las versiones 1 y 2c, cuya única protección es una palabra, la <b>comunidad</b> (<i>community</i>), que muchos equipos traen de fábrica como «public».</p><p><b>Cada persona con su usuario.</b> Nada de un usuario «admin» compartido por todo el equipo. Cada técnico entra con su propio usuario, que la OLT verifica contra un servidor central con <b>TACACS+</b> (<i>Terminal Access Controller Access-Control System Plus</i>, sistema de control de acceso del controlador de terminales, <a href="https://www.rfc-editor.org/rfc/rfc8907" target="_blank" rel="noopener">RFC 8907</a>) o RADIUS. Así, cuando alguien deja la empresa, se le borra el usuario en un solo lugar y deja de entrar a todas las OLT. Las claves de fábrica se cambian el primer día.</p><p><b>Roles.</b> No todos necesitan todo. Atención y el NOC necesitan <b>leer</b>: estado de las ONT, potencias, alarmas. Aprovisionamiento necesita <b>operar</b>: autorizar ONT y asignar perfiles. Solo unos pocos <b>administran</b>: cambian perfiles compartidos, actualizan el software o tocan los enlaces de subida. A esta forma de dar permisos se le llama <b>control de acceso basado en roles</b> (<b>RBAC</b>, <i>Role-Based Access Control</i>).</p><p><b>Registro.</b> Cada sesión y cada comando quedan anotados con su autor y su hora, y se mandan a un servidor central de registros con <b>syslog</b> (el protocolo de registro de eventos de sistema), para que no se pierdan si alguien los borra en la OLT. Cuando un perfil cambió y cien clientes navegan lento, el registro dice quién lo cambió y cuándo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lo que sabe hablar tu cliente SSH</h3></div><p>Windows 10 y 11, macOS y Linux traen el cliente de <b>OpenSSH</b>, el mismo tipo de programa con que un técnico entra a la consola de una OLT. Vas a pedirle la lista de algoritmos de cifrado que conoce. No se conecta a ningún equipo.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ssh -V</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ssh -Q cipher</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ssh -Q kex</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Ejecuta la primera línea y anota la versión de OpenSSH.</span></li><li><span>Ejecuta la segunda: es la lista de <b>cifradores</b> (<i>ciphers</i>) con que tu cliente puede cifrar una sesión.</span></li><li><span>Ejecuta la tercera: es la lista de formas de <b>intercambio de claves</b> (<i>key exchange</i>), la manera en que cliente y servidor acuerdan una clave sin mandarla por la red.</span></li></ol><p><b>Qué observar:</b> la lista mezcla algoritmos modernos, como <code>aes256-gcm@openssh.com</code> o <code>chacha20-poly1305@openssh.com</code>, con otros antiguos, como <code>3des-cbc</code>, que se mantienen para hablar con equipos viejos. Una OLT con software desactualizado puede aceptar solo los antiguos, y por eso actualizar su software (capítulo 12) también es seguridad. Si en Windows el comando no existe, la función opcional «Cliente OpenSSH» no está instalada; basta con mirar esta lista en otra computadora.</p></div></section>
+<section><h2>La seguridad de toda la red</h2><div class="prose"><p>La OLT es el primer guardia, no el único. La seguridad física de las centrales y los gabinetes, la defensa contra ataques de denegación de servicio, el filtrado de direcciones falsas en el borde de la red, la protección de los datos de los clientes y la forma de responder a un incidente son temas de toda la red, y están resumidos en <a href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">Seguridad en un telco, capítulo 32 de Cómo funciona un telco</a>. La seguridad de los equipos de la casa y de su gestión remota está en <a href="https://aaramirez.github.io/gestion-remota-de-equipos/temario.html" target="_blank" rel="noopener">Gestión remota de equipos</a>, y la del BNG y la sesión, en <a href="https://aaramirez.github.io/bng/temario.html" target="_blank" rel="noopener">BNG: la puerta de banda ancha</a>.</p><p>Lo que este capítulo agrega a ese mapa es el lugar: la OLT está en la frontera exacta entre la casa del cliente y la red del operador. Lo que no se detiene ahí viaja por toda la agregación antes de encontrar el próximo control.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía todas sus ONT en una sola VLAN de gestión por OLT, sin aislamiento, porque así venía la configuración del fabricante. Cuando apareció un programa malicioso que buscaba ONT con la clave de fábrica, bastó con que un cliente tuviera su equipo comprometido para que ese equipo recorriera la VLAN probando claves en cientos de ONT vecinas. La corrección fue rápida en la OLT, activar el aislamiento en la VLAN de gestión, y más lenta en la casa: cambiar las claves de fábrica de todo el parque por claves únicas, desde el servidor de gestión remota. Desde entonces, la revisión de cada perfil nuevo incluye una pregunta fija: ¿esta VLAN tiene aislamiento?</p></div><div class="ml"><b>En la práctica</b><p>Cuando atención recibe el reclamo «me cobran un servicio que no uso» o el NOC investiga una dirección IP que atacó a alguien, la respuesta sale del registro del BNG, y ese registro solo es confiable si la OLT puso la identificación de línea en cada pedido. Cuando un técnico pide «dame la clave de admin de la OLT», la respuesta correcta es «te creamos tu usuario con el rol que necesitas». Y cuando un cliente pregunta si su vecino puede ver lo que hace, la respuesta es no: la bajada va cifrada para cada ONT y la OLT no deja que una casa le hable a otra.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la que lo resume: <b>la OLT es el primer guardia: aísla a cada cliente y le pone a su tráfico la dirección de su puerto.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa el aislamiento de usuarios en una VLAN N:1?</summary><p>Que la OLT no deja que el tráfico de un cliente vaya directo a otro cliente de la misma VLAN: todo lo que entra desde una ONT solo puede salir por el enlace de subida.</p></details><details><summary>Si la bajada de GPON ya va cifrada para cada ONT, ¿para qué hace falta aislar?</summary><p>El cifrado impide que el vecino lea lo que no es suyo en la bajada; el aislamiento impide que una casa le mande tráfico a otra. Son protecciones distintas.</p></details><details><summary>¿Por qué con una ONT con router la OLT ve una sola dirección MAC de la casa?</summary><p>Porque los equipos de la casa quedan detrás del router, y hacia la OLT solo sale la dirección MAC del lado de afuera del router.</p></details><details><summary>¿Qué agrega la OLT con la opción 82 y quién la puede leer?</summary><p>El identificador del circuito (su nombre y el puerto, por ejemplo 0/5/3:1) y el identificador remoto (por ejemplo el número de serie de la ONT). La leen el BNG y RADIUS; la OLT la borra de las respuestas antes de entregarlas al cliente.</p></details><details><summary>Un cliente manda un pedido DHCP que ya trae una opción 82 con el puerto del vecino. ¿Qué hace la OLT?</summary><p>No le cree: el puerto del cliente es no confiable, así que reemplaza la opción por la verdadera o descarta el pedido.</p></details><details><summary>¿Por qué cada técnico debe entrar a la OLT con su propio usuario y no con uno compartido?</summary><p>Para que el registro diga quién hizo cada cambio, para darle a cada uno solo el rol que necesita y para quitarle el acceso en un solo lugar cuando deja la empresa.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el «envenenamiento de ARP» (<i>ARP spoofing</i>) y por qué funciona en una red sin aislamiento?<small>Pista: busca «ARP spoofing man in the middle».</small></li><li>¿Qué es un número de empresa privada (<i>Private Enterprise Number</i>) de la IANA y quién puede pedir uno?<small>Pista: busca «IANA Private Enterprise Numbers».</small></li><li>¿Cómo funciona el intercambio de claves de Diffie-Hellman, que permite acordar una clave secreta a la vista de todos?<small>Pista: busca «Diffie-Hellman explicado con colores».</small></li><li>¿Qué diferencia hay entre TACACS+ y RADIUS cuando se usan para controlar el acceso de personas a los equipos de red?<small>Pista: busca «TACACS+ vs RADIUS device administration».</small></li><li>¿Qué obligaciones tienen los operadores de tu país de guardar registros de qué cliente usaba cada dirección IP, y por cuánto tiempo?<small>Pista: busca «retención de datos de tráfico» y la ley de telecomunicaciones de tu país.</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/32-seguridad-en-un-telco.html" target="_blank" rel="noopener">Seguridad en un telco, capítulo 32 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc3046" target="_blank" rel="noopener">RFC 3046: DHCP Relay Agent Information Option (inglés) <small>norma</small></a><a class="vid" href="https://www.broadband-forum.org/pdfs/tr-101-2-0-0.pdf" target="_blank" rel="noopener">TR-101: Migration to Ethernet-Based Broadband Aggregation (Broadband Forum, inglés) <small>norma</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc2516" target="_blank" rel="noopener">RFC 2516: PPP sobre Ethernet, o PPPoE (inglés) <small>norma</small></a><a class="vid" href="https://wiki.wireshark.org/SampleCaptures" target="_blank" rel="noopener">Capturas de ejemplo de Wireshark (inglés) <small>herramienta</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let ais=false, acc=null;
+  const SRV={'50':'el ACS','30':'la plataforma de voz','1':'el BNG'};
+  function resultado(){
+    const vl=$('#o10a-vl').value, n1=vl!=='1';
+    if(!acc) return null;
+    if(acc==='up') return {aB:false,up:true,blk:false,cls:'ok',big:'Llega a '+SRV[vl],txt:'Hablar hacia arriba siempre está permitido: es para lo que existe el servicio. El aislamiento no corta nada de esto.'};
+    if(!n1){
+      if(acc==='arp') return {aB:false,up:true,blk:false,cls:'ok',big:'La casa 12 no se entera',txt:'En Internet cada casa tiene su propia C-VLAN (1301 y 1300): la pregunta de la casa 14 viaja en la suya y solo la ve el BNG. Una VLAN 1:1 ya aísla por sí sola, con o sin la casilla.'};
+      return {aB:false,up:true,blk:false,cls:'ok',big:'No llega directo',txt:'La gestión de la ONT de la casa 12 no escucha en la VLAN de Internet. Para llegar a la casa 12 por Internet, el paquete tendría que subir hasta el BNG y bajar, pasando por sus reglas y filtros.'};
+    }
+    if(ais){
+      if(acc==='arp') return {aB:false,up:true,blk:true,cls:'ok',big:'La pregunta solo sale hacia arriba',txt:'La OLT no copia la pregunta a las otras casas de la VLAN: la casa 12 nunca la escucha y no puede contestar. Solo '+SRV[vl]+' la recibe.'};
+      return {aB:false,up:false,blk:true,cls:'ok',big:'La OLT lo descarta',txt:'Con horizonte dividido, lo que entra desde una casa no vuelve hacia otra casa. El intento muere en la OLT y la casa 12 no se entera.'};
+    }
+    if(acc==='arp') return {aB:true,up:true,blk:false,cls:'warn',big:'La casa 12 escucha y contesta',txt:'Sin aislamiento la OLT se comporta como un switch común: copia la pregunta a todas las casas de la VLAN '+vl+'. La casa 12 responde con su dirección MAC, y desde ahora la casa 14 puede mandarle tramas directo.'};
+    return {aB:true,up:false,blk:false,cls:'warn',big:'Llega a la ONT de la casa 12',txt:(vl==='50'?'Por la VLAN de gestión, la casa 14 llega a la página de administración de la ONT vecina y puede probar claves. Es lo que hace un programa malicioso que busca ONT con la clave de fábrica.':'Por la VLAN de voz, la casa 14 llega a la línea telefónica de la ONT vecina: puede intentar registrarse en su nombre o llenarla de llamadas falsas.')};
+  }
+  function dibujar(){
+    const r=resultado();
+    let h='';
+    h+='<rect x="12" y="20" width="170" height="56" rx="8" class="o10a-casa"/><text x="26" y="44" class="o10a-tn">Casa 14</text><text x="26" y="62" class="o10a-tx">ONT 0/5/3/1</text>';
+    h+='<rect x="12" y="170" width="170" height="56" rx="8" class="o10a-casa"/><text x="26" y="194" class="o10a-tn">Casa 12</text><text x="26" y="212" class="o10a-tx">ONT 0/5/3/0</text>';
+    h+='<rect x="250" y="85" width="120" height="80" rx="10" class="o10a-olt"/><text x="310" y="118" text-anchor="middle" class="o10a-tn">OLT</text><text x="310" y="138" text-anchor="middle" class="o10a-tx">'+(ais?'aislamiento sí':'aislamiento no')+'</text>';
+    h+='<rect x="450" y="95" width="160" height="60" rx="10" class="o10a-up"/><text x="530" y="120" text-anchor="middle" class="o10a-tn">'+SRV[$('#o10a-vl').value]+'</text><text x="530" y="140" text-anchor="middle" class="o10a-tx">enlace de subida</text>';
+    const p14='M182 48 C220 48 220 110 250 112', p12='M182 198 C220 198 220 140 250 138', pup='M370 125 H450';
+    h+='<path d="'+p14+'" class="o10a-base"/><path d="'+p12+'" class="o10a-base"/><path d="'+pup+'" class="o10a-base"/>';
+    if(r){
+      h+='<path d="'+p14+'" class="o10a-ok"/>';
+      if(r.up) h+='<path d="'+pup+'" class="o10a-ok"/>';
+      if(r.aB) h+='<path d="'+p12+'" class="o10a-bad"/><text x="196" y="160" class="o10a-tx" style="fill:var(--warm);font-weight:700">llega</text>';
+      if(r.blk) h+='<path d="M232 158 l14 14 M246 158 l-14 14" class="o10a-hit"/><text x="200" y="244" class="o10a-tx">la OLT no lo copia hacia la casa 12</text>';
+    }
+    h+='<text x="394" y="40" class="o10a-tx">VLAN '+($('#o10a-vl').value==='1'?'2010 + C-VLAN de cada casa':$('#o10a-vl').value+', compartida')+'</text>';
+    $('#o10a-svg').innerHTML=h;
+    $('#o10a-out').innerHTML=r?'<span class="big '+r.cls+'">'+r.big+'</span><span>'+r.txt+'</span>':'<span class="big">Elige qué intenta la casa 14</span><span>Prueba las tres acciones con el aislamiento desactivado y luego activado, en cada VLAN.</span>';
+  }
+  $('#o10a-ais').addEventListener('click',()=>{ais=!ais;const b=$('#o10a-ais');b.setAttribute('aria-pressed',ais);b.textContent='Aislamiento de usuarios: '+(ais?'activado':'desactivado');dibujar();});
+  document.querySelectorAll('[id="10-lab-1"] [data-acc]').forEach(b=>b.addEventListener('click',()=>{acc=b.dataset.acc;document.querySelectorAll('[id="10-lab-1"] [data-acc]').forEach(x=>x.setAttribute('aria-pressed',x===b));dibujar();}));
+  $('#o10a-vl').addEventListener('change',dibujar);
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let idOn=true, resp=null;
+  function estado(){
+    const m=$('#o10b-m').value, e=$('#o10b-e').value;
+    const mac=e==='router'?'3a:91:5c:e0:44:07  (nueva, nadie la conoce)':'02:1e:4a:00:12:b3  (la de la ONT de la casa 14)';
+    const circ14='OLT-NORTE-1 xpon 0/5/3:1', circ12='OLT-NORTE-1 xpon 0/5/3:0';
+    let linea=null, falsa=false;
+    if(idOn) linea=circ14; else if(e==='falso'){linea=circ12;falsa=true;}
+    let t='';
+    if(m==='dhcp'){
+      t+='DHCP Discover\n  origen MAC (chaddr): '+mac+'\n  giaddr (agente):    0.0.0.0\n';
+      if(linea) t+='  <b>Opción 82</b>\n    1 Agent Circuit ID: '+(falsa?'<i>'+linea+'</i>':'<b>'+linea+'</b>')+'\n    2 Agent Remote ID:  '+(falsa?'<i>EJMP0001A1F0</i>':'<b>EJMP0001A2B3</b>')+'\n';
+      else t+='  (sin opción 82)\n';
+    }else{
+      t+='PPPoE PADI\n  origen MAC: '+mac+'\n  Service-Name: (vacío)\n';
+      if(linea) t+='  <b>Tag 0x0105 Vendor-Specific</b>  empresa 3561 (Broadband Forum)\n    1 Agent Circuit ID: '+(falsa?'<i>'+linea+'</i>':'<b>'+linea+'</b>')+'\n    2 Agent Remote ID:  '+(falsa?'<i>EJMP0001A1F0</i>':'<b>EJMP0001A2B3</b>')+'\n';
+      else t+='  (sin etiqueta de línea)\n';
+      t+='  … después, en la autenticación: usuario casa14@ejemplo.com\n';
+    }
+    let ok, exp;
+    if(idOn){
+      ok='c14';
+      exp='La identificación la escribió la OLT, que sabe por qué puerto entró el pedido: 0/5/3:1. '+(e==='falso'?'La casa 14 intentó poner el puerto del vecino, pero su puerto es no confiable: la OLT descartó la identificación falsa y puso la verdadera. ':'')+(e==='router'?'El router nuevo no importa: la MAC cambió, el puerto no. ':'')+(m==='ppp'?'Además, el BNG puede exigir que el usuario casa14 solo entre desde ese puerto.':'RADIUS sabe que 0/5/3:1 es un cliente con plan de 500 Mbps.');
+    }else if(e==='falso'){
+      ok='c12';
+      exp='Sin la OLT revisando, la identificación que escribió el propio cliente pasa tal cual: el BNG lee 0/5/3:0 y cree que es la casa 12. Por eso la OLT nunca debe dejar pasar una identificación de línea que venga desde una casa.';
+    }else{
+      ok='nose';
+      exp=(m==='dhcp'?'Sin opción 82, el BNG solo ve una dirección MAC. ':'Sin la etiqueta, el BNG solo ve una dirección MAC y, después, un usuario y una clave. ')+(e==='router'?'Esta MAC es nueva y no está registrada en ningún lado: el BNG no sabe de quién es. ':'Esta MAC coincide con la registrada, pero una MAC se puede copiar en cualquier equipo. ')+(m==='ppp'?'El usuario y la clave también se pueden copiar en otra ONT, en otro barrio.':'Una red DHCP sin identificación de línea no tiene cómo reconocer al cliente con certeza.');
+    }
+    return {t,ok,exp,linea};
+  }
+  function dibujar(){
+    const s=estado();
+    let h='<rect x="10" y="30" width="140" height="56" rx="8" class="o10b-box"/><text x="80" y="54" text-anchor="middle" class="o10b-tn">Casa 14</text><text x="80" y="72" text-anchor="middle" class="o10b-tx">ONT 0/5/3/1</text>';
+    h+='<rect x="240" y="30" width="140" height="56" rx="8" class="o10b-olt"/><text x="310" y="54" text-anchor="middle" class="o10b-tn">OLT</text><text x="310" y="72" text-anchor="middle" class="o10b-tx">'+(idOn?'agrega la línea':'no agrega nada')+'</text>';
+    h+='<rect x="470" y="30" width="140" height="56" rx="8" class="o10b-box"/><text x="540" y="54" text-anchor="middle" class="o10b-tn">BNG</text><text x="540" y="72" text-anchor="middle" class="o10b-tx">decide quién es</text>';
+    h+='<path d="M150 58 H240" class="o10b-ln"/><path d="M380 58 H470" class="o10b-ln"/>';
+    if(s.linea){const warn=!idOn; h+='<rect x="'+(idOn?388:158)+'" y="8" width="74" height="20" rx="4" style="fill:'+(warn?'var(--warm)':'var(--c-enl)')+'"/><text x="'+(idOn?425:195)+'" y="22" text-anchor="middle" style="fill:var(--card);font-size:11px;font-weight:700">'+(warn?'0/5/3:0 ?':'0/5/3:1')+'</text>';}
+    h+='<text x="10" y="110" class="o10b-tx">'+(idOn?'la etiqueta verde la pone la OLT':(s.linea?'la etiqueta roja la puso el cliente y nadie la revisó':'el pedido llega sin decir de qué puerto viene'))+'</text>';
+    $('#o10b-svg').innerHTML=h;
+    $('#o10b-pkt').innerHTML=s.t;
+    if(!resp){$('#o10b-out').innerHTML='<span>Mira el pedido y elige tu respuesta.</span>';return;}
+    const bien=resp===s.ok;
+    $('#o10b-out').innerHTML='<span class="big '+(bien?'ok':'warn')+'">'+(bien?'Correcto':'No exactamente')+'</span><span>'+s.exp+'</span>';
+  }
+  $('#o10b-id').addEventListener('click',()=>{idOn=!idOn;const b=$('#o10b-id');b.setAttribute('aria-pressed',idOn);b.textContent='Identificación de línea en la OLT: '+(idOn?'activada':'desactivada');resp=null;marcar();dibujar();});
+  function marcar(){document.querySelectorAll('[id="10-lab-2"] [data-r]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===resp));}
+  document.querySelectorAll('[id="10-lab-2"] [data-r]').forEach(b=>b.addEventListener('click',()=>{resp=b.dataset.r;marcar();dibujar();}));
+  ['#o10b-m','#o10b-e'].forEach(x=>$(x).addEventListener('change',()=>{resp=null;marcar();dibujar();}));
+  marcar();dibujar();
+})();
+</script>
+</body>
+</html>

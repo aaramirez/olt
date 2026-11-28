@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 12 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> Curso completo: los 12 capítulos tienen sus laboratorios, diagramas y prácticas. Empieza por la <a href="temario.html">tabla de contenido</a> o por el primer capítulo.</p>
     <p><b>Para quién es.</b> Cualquier persona de un operador de telecomunicaciones: ventas, finanzas, atención, NOC, aprovisionamiento, campo o sistemas. No hace falta formación técnica: cada idea entra por una analogía y la sigla llega después. Conviene haber leído «La PON por dentro» y «De la casa al core» de «Cómo funciona un telco»; la fibra y el estándar a fondo están en «GPON: la red óptica pasiva».</p>
     <p><b>Cómo está hecho.</b> El mismo operador FTTH ficticio de la región del curso de GPON pone en marcha la OLT del barrio nuevo de 512 casas: arma el chasis, define los perfiles de sus planes de 200 y 500 Mbps, separa los servicios en VLAN, autoriza a sus primeros clientes y sobrevive a la falla de una tarjeta. Los laboratorios corren en la página: armas un chasis, repartes turnos con DBA, asignas VLAN o autorizas una ONT y ves el resultado. Los fabricantes y los gestores de OLT del mercado (SmartOLT y los sistemas de cada fabricante) aparecen solo como ejemplos públicos.</p>
   </div>
@@ -52,33 +52,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-1" open><summary><h2><span class="pn">Parte 1</span> El equipo</h2><span class="cuenta" data-etapa-cuenta="1"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="que-es-una-olt"><span class="n">01</span><b>Qué es una OLT y dónde vive</b><p>El equipo que está en la punta de la central de cada PON: qué hace, qué no hace y qué formas tiene en el mercado.</p></div>
-    <div class="mod soon" data-id="chasis-y-tarjetas"><span class="n">02</span><b>El chasis por dentro: tarjetas, fuentes y módulos</b><p>Las piezas de una OLT de chasis, cómo se numeran y cuál de ellas, si falla, apaga a cuántos clientes.</p></div>
-    <div class="mod soon" data-id="puertos-pon-y-subida"><span class="n">03</span><b>Puertos PON y enlaces de subida: dimensionar la OLT</b><p>Cuántas ONT caben en un puerto, cuánta capacidad suman todas y qué tan grueso tiene que ser el enlace hacia la red.</p></div>
+    <a class="mod" data-id="que-es-una-olt" href="01-que-es-una-olt.html"><span class="n">01</span><b>Qué es una OLT y dónde vive</b><p>El equipo que está en la punta de la central de cada PON: qué hace, qué no hace y qué formas tiene en el mercado.</p></a>
+    <a class="mod" data-id="chasis-y-tarjetas" href="02-chasis-y-tarjetas.html"><span class="n">02</span><b>El chasis por dentro: tarjetas, fuentes y módulos</b><p>Las piezas de una OLT de chasis, cómo se numeran y cuál de ellas, si falla, apaga a cuántos clientes.</p></a>
+    <a class="mod" data-id="puertos-pon-y-subida" href="03-puertos-pon-y-subida.html"><span class="n">03</span><b>Puertos PON y enlaces de subida: dimensionar la OLT</b><p>Cuántas ONT caben en un puerto, cuánta capacidad suman todas y qué tan grueso tiene que ser el enlace hacia la red.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-2" open><summary><h2><span class="pn">Parte 2</span> Los perfiles: cómo se reparte la capacidad</h2><span class="cuenta" data-etapa-cuenta="2"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="gem-y-t-cont"><span class="n">04</span><b>GEM y T-CONT: los canales de cada cliente dentro de la PON</b><p>Cómo la OLT abre, para cada casa, carriles separados para Internet, voz, TV y gestión sobre la misma fibra.</p></div>
-    <div class="mod soon" data-id="dba"><span class="n">05</span><b>DBA: repartir los turnos según la demanda</b><p>La asignación dinámica de ancho de banda decide, mil veces por segundo, cuánto puede hablar cada casa en la subida.</p></div>
-    <div class="mod soon" data-id="perfiles"><span class="n">06</span><b>Perfiles y plantillas: del plan comercial a la configuración</b><p>Perfiles de línea, de servicio y de tráfico: configurar una vez y aplicar a miles de clientes sin errores.</p></div>
+    <a class="mod" data-id="gem-y-t-cont" href="04-gem-y-t-cont.html"><span class="n">04</span><b>GEM y T-CONT: los canales de cada cliente dentro de la PON</b><p>Cómo la OLT abre, para cada casa, carriles separados para Internet, voz, TV y gestión sobre la misma fibra.</p></a>
+    <a class="mod" data-id="dba" href="05-dba.html"><span class="n">05</span><b>DBA: repartir los turnos según la demanda</b><p>La asignación dinámica de ancho de banda decide, mil veces por segundo, cuánto puede hablar cada casa en la subida.</p></a>
+    <a class="mod" data-id="perfiles" href="06-perfiles.html"><span class="n">06</span><b>Perfiles y plantillas: del plan comercial a la configuración</b><p>Perfiles de línea, de servicio y de tráfico: configurar una vez y aplicar a miles de clientes sin errores.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-3" open><summary><h2><span class="pn">Parte 3</span> Los servicios: VLAN y aprovisionamiento</h2><span class="cuenta" data-etapa-cuenta="3"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="vlan-y-servicios"><span class="n">07</span><b>VLAN y servicios: separar Internet, voz, TV y gestión</b><p>Cómo la OLT etiqueta el tráfico de cada cliente para que el resto de la red sepa de quién es y qué servicio lleva.</p></div>
-    <div class="mod soon" data-id="tv-en-la-olt"><span class="n">08</span><b>La TV en la OLT: multicast, IGMP y el cambio de canal</b><p>Cómo la OLT copia un canal de TV solo hacia las casas que lo están viendo y por qué ahí se juega la velocidad del zapping.</p></div>
-    <div class="mod soon" data-id="aprovisionamiento"><span class="n">09</span><b>Aprovisionamiento: dar de alta a un cliente en la OLT</b><p>Del equipo que aparece sin configurar al cliente navegando: los pasos, quién los hace y cómo se automatizan.</p></div>
-    <div class="mod soon" data-id="seguridad-del-acceso"><span class="n">10</span><b>Seguridad del acceso: vecinos aislados y líneas identificadas</b><p>Lo que hace la OLT para que un cliente no vea al otro, no se haga pasar por otro y siempre se sepa de qué puerto viene.</p></div>
+    <a class="mod" data-id="vlan-y-servicios" href="07-vlan-y-servicios.html"><span class="n">07</span><b>VLAN y servicios: separar Internet, voz, TV y gestión</b><p>Cómo la OLT etiqueta el tráfico de cada cliente para que el resto de la red sepa de quién es y qué servicio lleva.</p></a>
+    <a class="mod" data-id="tv-en-la-olt" href="08-tv-en-la-olt.html"><span class="n">08</span><b>La TV en la OLT: multicast, IGMP y el cambio de canal</b><p>Cómo la OLT copia un canal de TV solo hacia las casas que lo están viendo y por qué ahí se juega la velocidad del zapping.</p></a>
+    <a class="mod" data-id="aprovisionamiento" href="09-aprovisionamiento.html"><span class="n">09</span><b>Aprovisionamiento: dar de alta a un cliente en la OLT</b><p>Del equipo que aparece sin configurar al cliente navegando: los pasos, quién los hace y cómo se automatizan.</p></a>
+    <a class="mod" data-id="seguridad-del-acceso" href="10-seguridad-del-acceso.html"><span class="n">10</span><b>Seguridad del acceso: vecinos aislados y líneas identificadas</b><p>Lo que hace la OLT para que un cliente no vea al otro, no se haga pasar por otro y siempre se sepa de qué puerto viene.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-4" open><summary><h2><span class="pn">Parte 4</span> Operar la OLT</h2><span class="cuenta" data-etapa-cuenta="4"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="vigilar-la-olt"><span class="n">11</span><b>Vigilar la OLT: alarmas, potencias y estadísticas del puerto</b><p>Lo que la OLT sabe de cada puerto y de cada ONT, y cómo leerlo para encontrar un problema antes que el cliente.</p></div>
-    <div class="mod soon" data-id="alta-disponibilidad"><span class="n">12</span><b>Alta disponibilidad: que una falla no apague el barrio</b><p>Tarjetas dobles, enlaces dobles, fibras de respaldo, actualizaciones sin corte y respaldo de la configuración.</p></div>
+    <a class="mod" data-id="vigilar-la-olt" href="11-vigilar-la-olt.html"><span class="n">11</span><b>Vigilar la OLT: alarmas, potencias y estadísticas del puerto</b><p>Lo que la OLT sabe de cada puerto y de cada ONT, y cómo leerlo para encontrar un problema antes que el cliente.</p></a>
+    <a class="mod" data-id="alta-disponibilidad" href="12-alta-disponibilidad.html"><span class="n">12</span><b>Alta disponibilidad: que una falla no apague el barrio</b><p>Tarjetas dobles, enlaces dobles, fibras de respaldo, actualizaciones sin corte y respaldo de la configuración.</p></a>
   </div>
 </details>
 

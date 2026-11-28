@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vigilar la OLT · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="vigilar-la-olt">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 12</span><h1>Vigilar la OLT: alarmas, potencias y estadísticas del puerto</h1><p class="lede">La OLT ve a cada ONT miles de veces por segundo: sabe si llega su luz, con cuánta fuerza, cuántos errores trae y cuándo se apagó. Este capítulo enseña a leer esos datos para encontrar una falla antes de que el cliente llame.</p></header>
+<section><div class="prose"><p>Las Acacias lleva tres semanas encendido. Fibra Ejemplo ya tiene 214 casas en servicio, repartidas en los ocho puertos de la tarjeta de la ranura 5, del <code>0/5/0</code> al <code>0/5/7</code>. Un martes a las siete de la mañana, la supervisora del NOC abre el tablero de la OLT de la central Norte. No hay ningún cliente quejándose. Y, sin embargo, en el puerto <code>0/5/3</code> hay algo raro: una ONT que hace diez días recibía la luz a −20 dBm hoy la recibe a −25,6, y cada día un poco peor.</p><p>Nadie la llamó. La OLT lo sabía desde hace días, porque mide la luz de cada casa todo el tiempo. Lo que faltaba era alguien, o algo, que leyera ese dato a tiempo. Este capítulo es sobre eso: qué sabe la OLT de cada puerto y de cada ONT, cómo lo dice y cómo poner los límites para que avise lo justo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la enfermera de guardia de una sala de hospital. Cada paciente tiene su monitor: pulso, presión, temperatura. Algunos avisos son urgentes y suenan solos: un paciente sin pulso. Otros son tendencias que solo se ven mirando la hoja: la fiebre que sube medio grado cada tarde. Si el monitor pita por cada décima, la enfermera deja de escucharlo; si solo pita cuando el paciente ya está grave, llega tarde. Su oficio es saber qué mirar y dónde poner el límite.</p></div><div class="prose"><p>La OLT es esa sala con 64 camas por puerto. Sus «monitores» son de tres tipos: las <b>alarmas</b>, que suenan solas; las <b>potencias ópticas</b>, que son la presión y la temperatura de cada casa; y las <b>estadísticas</b>, los contadores de tráfico y de errores que se leen como una hoja de evolución. Se ven en ese orden.</p></div></section>
+<section><h2>Las alarmas de la OLT: puerto sin luz, ONT caída, ONT sin energía y tarjeta en falla</h2><div class="prose"><p>Una <b>alarma</b> (<i>alarm</i>) es un aviso que la OLT levanta sola cuando detecta una condición anormal, y que baja sola cuando la condición desaparece. Cada alarma tiene un nombre, un lugar (el chasis, una tarjeta, un puerto o una ONT), una <b>severidad</b> (<i>severity</i>), que dice qué tan grave es, y dos horas: cuándo se levantó y cuándo se <b>despejó</b> (<i>cleared</i>).</p><p>Las alarmas de la parte óptica no las inventa cada fabricante: la Recomendación <b>UIT-T G.984.3</b>, la que define cómo conversan la OLT y las ONT en GPON, trae la lista de lo que la OLT debe detectar de cada ONT y de lo que la ONT detecta por su lado. Los nombres que aparecen en los gestores del mercado salen casi siempre de ahí, aunque cada marca les ponga su propia etiqueta.</p><p>Las que más se ven, ordenadas por cuántos clientes tocan:</p><div class="tbl"><table><thead><tr><th>Alarma</th><th>Qué dice</th><th>A quién afecta</th><th>Causa típica</th></tr></thead><tbody><tr><td><b>LOS de una ONT</b> (<i>Loss of Signal</i>, pérdida de señal)</td><td>La OLT esperaba la ráfaga de esa ONT en su turno y no llegó luz</td><td>Una casa</td><td>Fibra cortada o doblada en la acometida, conector suelto, ONT desconectada de la fibra</td></tr><tr><td><b>Dying gasp</b> (último aliento)</td><td>La ONT avisó «me quedo sin energía» antes de apagarse</td><td>Una casa</td><td>Corte de luz en la casa, equipo desenchufado</td></tr><tr><td><b>LOF de una ONT</b> (<i>Loss of Frame</i>, pérdida de trama)</td><td>Llega luz, pero la OLT no logra reconocer el comienzo de las ráfagas</td><td>Una casa</td><td>Señal demasiado débil o deformada, ONT defectuosa</td></tr><tr><td><b>SD y SF</b> (<i>Signal Degraded</i>, señal degradada, y <i>Signal Fail</i>, señal en falla)</td><td>Llegan demasiados bits con error</td><td>Una casa, todavía con servicio (SD) o ya sin él (SF)</td><td>Conector sucio, curva, empalme malo</td></tr><tr><td><b>ONT que transmite fuera de turno</b> (<i>rogue ONT</i>, ONT rebelde)</td><td>Hay luz donde no le toca a nadie</td><td>Todo el puerto</td><td>Láser de una ONT dañado que no se apaga</td></tr><tr><td><b>LOS del puerto PON</b></td><td>No llega luz de ninguna ONT del puerto</td><td>Todo el puerto (hasta 64 casas)</td><td>Corte de la fibra troncal o del splitter de primera etapa, módulo SFP dañado</td></tr><tr><td><b>Falla de tarjeta</b></td><td>Una tarjeta no responde, se reinicia o fue retirada</td><td>Todos los puertos de la tarjeta</td><td>Falla de hardware, temperatura, retiro sin aviso</td></tr><tr><td><b>Fuente, ventilador o temperatura</b></td><td>Una pieza del chasis falla o se calienta</td><td>Nadie todavía, si hay respaldo</td><td>Fuente dañada, filtro sucio, aire acondicionado caído</td></tr></tbody></table></div><p>Hay más alarmas en la norma (de desfase de turnos, de errores de mensajes, de claves de cifrado), pero esta tabla cubre casi todo lo que ve un turno del NOC.</p><h3>Dos maneras de desaparecer</h3><p>La pareja que más se repite es <b>dying gasp</b> y <b>LOS</b>, y vale la pena entender por qué son distintas, porque separan dos mundos con arreglos muy diferentes. El capítulo <a href="https://aaramirez.github.io/telco/45-cuando-se-corta-la-fibra.html" target="_blank" rel="noopener">45 de <i>Cómo funciona un telco</i></a> la cuenta desde el monitoreo de toda la red; aquí se ve desde adentro de la OLT.</p><p>La ONT tiene un pequeño <b>condensador</b> (<i>capacitor</i>), una reserva de energía que le alcanza para unos milisegundos después de que se corta la luz de la casa. Con esa reserva manda un último mensaje por el canal de mantenimiento de la PON, el <b>PLOAM</b> (<i>Physical Layer Operations, Administration and Maintenance</i>, operación, administración y mantenimiento de la capa física): «me apago». La OLT lo recibe y, cuando la ONT deja de transmitir, ya sabe por qué: es electricidad, no fibra.</p><p>Si en cambio se corta la fibra, la ONT no alcanza a decir nada: sigue encendida, pero su luz no llega. La OLT simplemente nota que, en los turnos que le asignó, no aparece ninguna ráfaga, y después de unos pocos turnos seguidos vacíos levanta el LOS de esa ONT.</p></div><figure class="fig fig-flujo" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 1000 640" style="min-width:740px" role="img" aria-label="Flujo de cómo nace una alarma en la OLT, con tres participantes: la ONT, la OLT y el gestor. Caso de corte de luz en la casa: uno, la ONT manda su último aliento por el canal PLOAM; dos, deja de transmitir; tres, la OLT levanta la alarma de dying gasp; cuatro, la envía al gestor por SNMP o syslog. Caso de corte de fibra: cinco, la OLT sigue dando turnos a la ONT; seis, los turnos llegan vacíos, sin luz; siete, la OLT levanta la alarma LOS de esa ONT; ocho, avisa al gestor. Nueve: cuando la ONT vuelve, la OLT despeja la alarma y avisa otra vez. A la derecha, en el primer caso la OLT sabe que la causa es la energía; en el segundo solo sabe que perdió la luz.">
+  <defs>
+    <marker id="o111-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o111-fl-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="o111-fl-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+    <symbol id="o111-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o111-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o111-mon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M6 12l3-3 3 2 5-5"/></g></symbol>
+  </defs>
+
+  
+  <rect x="80" y="14" width="170" height="56" rx="10" class="caja"/><use href="#o111-ont" x="90" y="26" width="32" height="32" class="ico"/>
+  <text x="130" y="38" class="t t-b">ONT 12</text><text x="130" y="56" class="t t-s t-m">puerto 0/5/3</text>
+  <rect x="340" y="14" width="170" height="56" rx="10" class="c-enl"/><use href="#o111-olt" x="350" y="26" width="32" height="32" class="ico"/>
+  <text x="390" y="38" class="t t-b">OLT</text><text x="390" y="56" class="t t-s">central Norte</text>
+  <rect x="600" y="14" width="170" height="56" rx="10" class="caja"/><use href="#o111-mon" x="610" y="26" width="32" height="32" class="ico"/>
+  <text x="650" y="38" class="t t-b">Gestor</text><text x="650" y="56" class="t t-s t-m">recibe los avisos</text>
+  <line x1="165" y1="70" x2="165" y2="590" class="vida"/>
+  <line x1="425" y1="70" x2="425" y2="590" class="vida"/>
+  <line x1="685" y1="70" x2="685" y2="590" class="vida"/>
+
+  
+  <text x="20" y="100" class="t t-xs t-b t-m">CASO 1: SE CORTA LA LUZ EN LA CASA</text>
+  <line x1="165" y1="134" x2="422" y2="136" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o111-fl-enl)"/>
+  <text x="176" y="126" class="t t-s">①  PLOAM «Dying_Gasp»: me apago</text>
+  <line x1="165" y1="176" x2="300" y2="176" class="ln ln-d s-fis" style="stroke-width:2"/>
+  <text x="176" y="168" class="t t-s k-fis">②  la ONT deja de emitir</text>
+  <rect x="320" y="190" width="210" height="40" rx="8" class="c-enl"/>
+  <text x="425" y="208" text-anchor="middle" class="t t-s t-b">③  alarma: dying gasp</text>
+  <text x="425" y="223" text-anchor="middle" class="t t-s">ONT 0/5/3/12, menor</text>
+  <line x1="425" y1="252" x2="682" y2="254" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o111-fl-apl)"/>
+  <text x="436" y="244" class="t t-s k-apl">④  aviso SNMP o línea de syslog</text>
+
+  <line x1="20" y1="282" x2="790" y2="282" class="ln ln-d"/>
+
+  
+  <text x="20" y="310" class="t t-xs t-b t-m">CASO 2: SE CORTA LA FIBRA DE LA ACOMETIDA</text>
+  <line x1="425" y1="344" x2="168" y2="346" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o111-fl-enl)"/>
+  <text x="176" y="336" class="t t-s">⑤  mapa de turnos: «ONT 12, sube ahora»</text>
+  <line x1="200" y1="380" x2="422" y2="382" class="ln ln-d s-fis" style="stroke-width:2" marker-end="url(#o111-fl-fis)"/>
+  <text x="176" y="398" class="t t-s k-fis">⑥  turno vacío: no llega luz (varios seguidos)</text>
+  <text x="182" y="384" class="t t-b k-fis">✕</text>
+  <rect x="320" y="412" width="210" height="40" rx="8" class="c-enl"/>
+  <text x="425" y="430" text-anchor="middle" class="t t-s t-b">⑦  alarma: LOS de la ONT</text>
+  <text x="425" y="445" text-anchor="middle" class="t t-s">ONT 0/5/3/12, mayor</text>
+  <line x1="425" y1="474" x2="682" y2="476" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o111-fl-apl)"/>
+  <text x="436" y="466" class="t t-s k-apl">⑧  aviso: LOS levantada</text>
+
+  
+  <line x1="165" y1="520" x2="422" y2="522" class="ln s-fis" style="stroke-width:3" marker-end="url(#o111-fl-fis)"/>
+  <text x="176" y="512" class="t t-s k-fis">la luz vuelve: la ONT se registra otra vez</text>
+  <line x1="425" y1="562" x2="682" y2="564" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o111-fl-apl)"/>
+  <text x="436" y="554" class="t t-s k-apl">⑨  aviso: alarma despejada</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M820 110v156" class="ln s-enl" style="stroke-width:3"/>
+    <text x="832" y="170" class="k-enl">LA OLT SABE</text><text x="832" y="186" class="t-m">la causa:</text><text x="832" y="202" class="t-m">energía, no fibra</text>
+    <path d="M820 320v260" class="ln s-fis" style="stroke-width:3"/>
+    <text x="832" y="430" class="k-fis">LA OLT SOLO</text><text x="832" y="446" class="k-fis">SABE</text><text x="832" y="462" class="t-m">que perdió</text><text x="832" y="478" class="t-m">la luz</text>
+  </g>
+  <text x="500" y="626" text-anchor="middle" class="t t-s t-m">Verde: mensajes dentro de la PON. Naranja: la luz. Azul: avisos hacia los sistemas de gestión.</text>
+</svg></div><figcaption><b>Cómo nace una alarma en la OLT.</b> Tres participantes: la ONT de una casa, la OLT y el gestor que recibe los avisos; el tiempo corre hacia abajo. Arriba, el caso de un corte de luz en la casa: la ONT manda su último aliento por el PLOAM (①), deja de transmitir (②), la OLT levanta la alarma de dying gasp (③) y la envía al gestor como un aviso SNMP o una línea de syslog (④). Abajo, un corte de fibra: la OLT sigue dando turnos a la ONT (⑤), los turnos llegan vacíos (⑥), la OLT levanta el LOS de esa ONT (⑦) y avisa al gestor (⑧). Cuando la ONT vuelve, la OLT despeja la alarma y manda otro aviso (⑨). A la derecha, cuánto sabe la OLT de la causa en cada caso.</figcaption></figure><div class="prose"><p>La regla para atención y para el NOC es sencilla: <b>dying gasp en una casa sola, casi siempre es el cliente; dying gasp en muchas casas a la vez, es un corte de luz en el barrio; LOS en muchas casas del mismo puerto a la vez, es un corte de fibra.</b> Que muchas alarmas apunten a una sola causa, y cómo los sistemas las juntan, es tarea de la <b>correlación</b> (<i>correlation</i>), que se ve a fondo en el curso <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS: el sistema de gestión de red</a>.</p><h3>El radio de la alarma</h3><p>La tabla tiene un orden a propósito. Cada alarma lleva escrito, en su lugar, a cuántos clientes afecta: una ONT es una casa; un puerto de Las Acacias son hasta 64; la tarjeta de la ranura 5 son todo el barrio. Por eso las alarmas de puerto y de tarjeta se tratan como <b>críticas</b> (<i>critical</i>) y las de una ONT, como <b>menores</b> (<i>minor</i>) o <b>de aviso</b> (<i>warning</i>): no porque una casa no importe, sino porque el NOC no puede atender diez mil casas una por una y necesita ver primero lo que toca a muchas. El capítulo 12 mide ese radio pieza por pieza.</p></div><figure class="fig fig-comparacion" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 1000 540" style="min-width:740px" role="img" aria-label="Las alarmas según su radio. Cinco anillos concéntricos, del más chico al más grande: una ONT, una casa; un splitter de segunda etapa, 8 casas; un puerto PON con su splitter de primera etapa, 64 casas; la tarjeta de la ranura 5, 512 casas de Las Acacias; y el chasis entero. A la derecha, una tabla con las alarmas que nacen en cada anillo y su severidad habitual: en la ONT, LOS, dying gasp, LOF y señal degradada, de severidad menor o mayor; en el splitter de segunda etapa no hay alarma propia, se ve como ocho LOS juntas; en el puerto, LOS del puerto y ONT rebelde, críticas; en la tarjeta, falla de tarjeta, crítica; en el chasis, control, fuentes, ventiladores y temperatura. Abajo, la pista: muchas alarmas chicas juntas dentro de un mismo anillo grande apuntan a ese anillo.">
+  
+  <circle cx="250" cy="270" r="240" class="caja"/>
+  <circle cx="250" cy="290" r="200" class="c-enl" style="opacity:.35"/>
+  <circle cx="250" cy="310" r="155" class="c-enl" style="opacity:.55"/>
+  <circle cx="250" cy="335" r="108" class="c-fis" style="opacity:.5"/>
+  <circle cx="250" cy="360" r="60" class="c-fis"/>
+  <text x="250" y="58" text-anchor="middle" class="t t-xs t-b">CHASIS</text>
+  <text x="250" y="74" text-anchor="middle" class="t t-s t-m">todas las tarjetas</text>
+  <text x="250" y="112" text-anchor="middle" class="t t-xs t-b k-enl">TARJETA RANURA 5</text>
+  <text x="250" y="128" text-anchor="middle" class="t t-s">512 casas</text>
+  <text x="250" y="178" text-anchor="middle" class="t t-xs t-b k-enl">PUERTO 0/5/3</text>
+  <text x="250" y="194" text-anchor="middle" class="t t-s">64 casas</text>
+  <text x="250" y="250" text-anchor="middle" class="t t-xs t-b k-fis">SPLITTER 2.ª ETAPA</text>
+  <text x="250" y="266" text-anchor="middle" class="t t-s">8 casas</text>
+  <text x="250" y="358" text-anchor="middle" class="t t-xs t-b">UNA ONT</text>
+  <text x="250" y="374" text-anchor="middle" class="t t-s">1 casa</text>
+
+  
+  <g class="t t-s">
+    <text x="540" y="40" class="t t-xs t-b t-m">ANILLO</text><text x="690" y="40" class="t t-xs t-b t-m">ALARMAS QUE NACEN AHÍ</text><text x="900" y="40" class="t t-xs t-b t-m">SEVERIDAD</text>
+    <line x1="540" y1="50" x2="990" y2="50" class="ln"/>
+    <rect x="540" y="60" width="450" height="66" rx="6" class="c-fis" style="opacity:.6"/>
+    <text x="552" y="84" class="t-b">Una ONT</text><text x="690" y="84">LOS, dying gasp, LOF,</text><text x="690" y="102">señal degradada (SD/SF),</text><text x="690" y="120">potencia baja</text>
+    <text x="900" y="84">menor o</text><text x="900" y="102">mayor</text>
+    <rect x="540" y="134" width="450" height="56" rx="6" class="c-fis" style="opacity:.3"/>
+    <text x="552" y="158" class="t-b">Splitter 2.ª</text><text x="552" y="176" class="t-b">etapa</text><text x="690" y="158">sin alarma propia: se ve</text><text x="690" y="176">como 8 LOS a la vez</text>
+    <text x="900" y="158">se deduce</text>
+    <rect x="540" y="198" width="450" height="56" rx="6" class="c-enl" style="opacity:.55"/>
+    <text x="552" y="222" class="t-b">Puerto PON</text><text x="690" y="222">LOS del puerto, ONT rebelde,</text><text x="690" y="240">módulo SFP en falla</text>
+    <text x="900" y="222" class="t-b">crítica</text>
+    <rect x="540" y="262" width="450" height="56" rx="6" class="c-enl" style="opacity:.35"/>
+    <text x="552" y="286" class="t-b">Tarjeta PON</text><text x="690" y="286">tarjeta en falla, retirada</text><text x="690" y="304">o reiniciándose</text>
+    <text x="900" y="286" class="t-b">crítica</text>
+    <rect x="540" y="326" width="450" height="56" rx="6" class="caja"/>
+    <text x="552" y="350" class="t-b">Chasis</text><text x="690" y="350">control, fuente, ventilador,</text><text x="690" y="368">temperatura, enlace de subida</text>
+    <text x="900" y="350">según el</text><text x="900" y="368">respaldo</text>
+  </g>
+  <g class="t t-s">
+    <rect x="540" y="402" width="450" height="76" rx="8" class="d-oper"/>
+    <text x="556" y="426" class="t-b k-oper">Pista de lectura</text>
+    <text x="556" y="446">Muchas alarmas chicas juntas dentro de un mismo</text>
+    <text x="556" y="464">anillo grande apuntan a ese anillo, no a cada casa.</text>
+  </g>
+  <text x="500" y="528" text-anchor="middle" class="t t-s t-m">Las severidades son las habituales; cada operador las ajusta en su gestor.</text>
+</svg></div><figcaption><b>Las alarmas según su radio.</b> Círculos anidados, del más chico al más grande: una ONT (una casa), un splitter de segunda etapa (8 casas en Las Acacias), un puerto PON con su splitter de primera etapa (64 casas), la tarjeta de la ranura 5 (los 8 puertos del barrio, 512 casas) y el chasis entero. En cada anillo, las alarmas que nacen ahí y su severidad habitual. A la derecha, la pista de lectura: cuantas más alarmas de anillos chicos aparecen juntas dentro de un mismo anillo grande, más probable es que la causa esté en el anillo grande.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el diario de alarmas de tu propia computadora</h3></div><p>Tu computadora, como la OLT, registra eventos con fecha, origen y severidad. Vas a mirar los más recientes y filtrar solo los graves. Solo se lee: no se borra ni se cambia nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-WinEvent -LogName System -MaxEvents 15</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2,3} -MaxEvents 15</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>log show --last 10m --predicate 'messageType == error' --style compact</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>journalctl -n 15</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>journalctl -p warning -n 15</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el primer comando y mira las columnas: hora, nivel (información, advertencia, error) y quién lo generó.</span></li><li><span>Corre el segundo, que filtra por severidad, y compara cuántas líneas quedan.</span></li><li><span>Busca un evento que se repita muchas veces con el mismo número o el mismo texto.</span></li></ol><p><b>Qué observar:</b> la mayoría de los eventos son informativos y nadie los mira; los que importan son pocos y se encuentran filtrando por severidad. Lo que se repite muchas veces suele ser el mismo problema avisando una y otra vez, y es justo lo que una buena configuración de alarmas agrupa o silencia. Una OLT hace lo mismo con su registro: lo envía con <b>syslog</b>, el formato estándar de registro de eventos de los equipos de red, con niveles de severidad del 0 (emergencia) al 7 (depuración). La lista de eventos cambia de una computadora a otra.</p></div></section>
+<section><h2>Potencias vistas desde la OLT: lo que llega de cada ONT</h2><div class="prose"><p>Una alarma avisa cuando algo ya se rompió. La <b>potencia óptica</b> (<i>optical power</i>), en cambio, avisa mientras se está rompiendo. Es el dato más valioso de toda la OLT.</p><p>La potencia de la luz se mide en <b>dBm</b> (decibelios referidos a un milivatio). No hace falta la cuenta: basta saber que es una escala donde <b>0 dBm es un milivatio, los números negativos son luz más débil y cada 3 dB menos es la mitad de la luz.</b> Una ONT que recibe −20 dBm está bien; una que recibe −27 está en el borde; una que recibe −30 casi no ve nada.</p><p>Hay dos potencias por cada casa, una en cada sentido, y conviene no confundirlas:</p><ul><li><b>La que recibe la ONT</b> (<i>ONT Rx</i>), la luz de bajada que manda la OLT. La mide la propia ONT y se la informa a la OLT cuando esta se la pide por <b>OMCI</b> (<i>ONT Management and Control Interface</i>, interfaz de gestión y control de la ONT). La norma <b>UIT-T G.984.2</b>, la de la capa física de GPON, fija para una ONT de <b>clase B+</b> una ventana de <b>−8 a −27 dBm</b>: con menos de −27 puede perder la señal, y con más de −8 su receptor se encandila.</li><li><b>La que recibe la OLT</b> (<i>OLT Rx</i>), la luz de subida que manda cada ONT. La mide el módulo óptico del puerto, ráfaga por ráfaga, y por eso la OLT sabe la potencia de cada ONT por separado aunque todas compartan la misma fibra. Para un receptor de OLT de clase B+, la norma pide que entienda señales de hasta −28 dBm.</li></ul><p>La OLT de Las Acacias usa módulos <b>SFP</b> (<i>Small Form-factor Pluggable</i>, módulo enchufable de formato pequeño) de <b>clase C+</b>, que la enmienda 2 de G.984.2 agregó para dar <b>4 dB más de presupuesto óptico</b> que la clase B+: 32 dB en vez de 28. Ese margen extra es la razón por la que el barrio, con dos etapas de splitters y 9 km de fibra, queda cómodo. La cuenta completa es del curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON: la red óptica pasiva</a>; aquí basta con el resultado.</p></div><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 1000 540" style="min-width:740px" role="img" aria-label="Dónde se pierde la luz en Las Acacias: escalera de potencia en los dos sentidos. Bajada, línea naranja continua de izquierda a derecha: la OLT emite unos más 5 dBm; 9 kilómetros de fibra restan unos 2,3 dB; el splitter 1:8 de primera etapa resta 10,5 dB; el de segunda etapa otros 10,5; conectores y empalmes 1,5 dB; a la ONT llegan unos menos 20 dBm, dentro de la ventana verde de menos 8 a menos 27 dBm. Subida, línea punteada de derecha a izquierda: la ONT emite unos más 2 dBm y a la OLT llegan unos menos 24 dBm. Una franja de alerta entre menos 25 y menos 27 dBm marca dónde todavía hay servicio pero se acaba el margen.">
+  <defs>
+    <marker id="o113-fl-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+  </defs>
+  
+  <g class="t t-s t-m">
+    <line x1="80" y1="126" x2="900" y2="126" class="ln ln-d"/><text x="70" y="130" text-anchor="end">0 dBm</text>
+    <line x1="80" y1="236" x2="900" y2="236" class="ln ln-d"/><text x="70" y="240" text-anchor="end">−10</text>
+    <line x1="80" y1="346" x2="900" y2="346" class="ln ln-d"/><text x="70" y="350" text-anchor="end">−20</text>
+    <line x1="80" y1="456" x2="900" y2="456" class="ln ln-d"/><text x="70" y="460" text-anchor="end">−30</text>
+  </g>
+  
+  <rect x="800" y="214" width="90" height="209" rx="6" class="c-enl" style="opacity:.45"/>
+  <text x="845" y="206" text-anchor="middle" class="t t-xs t-b">VENTANA B+</text>
+  <text x="896" y="218" class="t t-s">−8</text>
+  <text x="896" y="427" class="t t-s">−27</text>
+  
+  <rect x="80" y="401" width="820" height="22" class="c-tra" style="opacity:.45"/>
+  <text x="96" y="417" class="t t-s t-b k-tra">alerta: entre −25 y −27 dBm hay servicio, pero se acaba el margen</text>
+  
+  <polyline points="140,71 280,71 280,95.75 420,95.75 420,211.25 560,211.25 560,326.75 700,326.75 700,343.25 840,343.25" fill="none" class="ln s-fis" style="stroke-width:3"/>
+  <circle cx="140" cy="71" r="5" class="c-fis"/><circle cx="840" cy="343.25" r="6" class="c-fis"/>
+  <text x="150" y="62" class="t t-s t-b k-fis">bajada: +5 dBm</text>
+  <text x="790" y="366" text-anchor="end" class="t t-s t-b k-fis">≈ −20 dBm en la ONT</text>
+  
+  <polyline points="840,104 700,104 700,120.5 560,120.5 560,236 420,236 420,351.5 280,351.5 280,386.15 140,386.15" fill="none" class="ln ln-d s-fis" style="stroke-width:2.4"/>
+  <circle cx="840" cy="104" r="5" class="c-fis"/><circle cx="140" cy="386.15" r="6" class="c-fis"/>
+  <text x="830" y="95" text-anchor="end" class="t t-s k-fis">subida: +2 dBm</text>
+  <text x="150" y="378" class="t t-s t-b k-fis">≈ −24 dBm en la OLT</text>
+  
+  <g class="t t-s" text-anchor="middle">
+    <text x="140" y="482" class="t-b">OLT (SFP C+)</text>
+    <text x="350" y="482" class="t-b">fibra 9 km</text><text x="350" y="500">−2,3 dB baja · −3,2 dB sube</text>
+    <text x="490" y="482" class="t-b">splitter 1:8</text><text x="490" y="500">−10,5 dB</text>
+    <text x="630" y="482" class="t-b">splitter 1:8</text><text x="630" y="500">−10,5 dB</text>
+    <text x="770" y="482" class="t-b">conectores</text><text x="770" y="500">−1,5 dB</text>
+    <text x="850" y="482" class="t-b">ONT</text>
+  </g>
+  <text x="500" y="534" text-anchor="middle" class="t t-xs t-m">VALORES DE EJEMPLO · 0,25 dB/KM A 1490 NM Y 0,35 dB/KM A 1310 NM</text>
+</svg></div><figcaption><b>Dónde se pierde la luz en Las Acacias.</b> Una escalera de potencia en cada sentido, de izquierda a derecha en la bajada y de derecha a izquierda en la subida. Bajada: la OLT emite unos +5 dBm; 9 km de fibra restan unos 2,3 dB, el splitter 1:8 de primera etapa 10,5 dB, el de segunda etapa otros 10,5 dB y los conectores y empalmes 1,5 dB; a la ONT llegan unos −20 dBm, dentro de la ventana de −8 a −27 dBm (franja verde). Subida: la ONT emite unos +2 dBm y a la OLT llegan unos −24 dBm. Abajo, la franja de alerta entre −25 y −27 dBm, donde todavía hay servicio pero el margen se acaba. Los valores de emisión y de pérdida por kilómetro son de ejemplo, en el orden de las hojas de datos públicas.</figcaption></figure><div class="prose"><p>En un puerto sano, las ONT de un mismo splitter reciben potencias parecidas, con uno o dos dB de diferencia. Por eso el dato más elocuente no es el valor de una ONT sola, sino <b>la ONT que se aparta de sus vecinas</b> o <b>la que baja con los días</b>. Una ONT a −24 que siempre estuvo a −24 no preocupa; una que estaba a −20 y hoy está a −24 tiene un conector que se ensucia, una curva que se cierra o un empalme que se moja.</p><p>Las dos potencias juntas también ayudan a ubicar el problema. Si bajan las dos, el daño está en la fibra, que pierde en ambos sentidos. Si baja solo la que mide la OLT, puede ser el láser de la ONT que se gasta. Si bajan todas las ONT de un splitter a la vez, el problema es del splitter o de la fibra que lo alimenta, no de ningún cliente.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tablero del puerto PON</h3></div><p class="hint">Es el puerto <code>0/5/3</code> de Las Acacias, con sus ONT en servicio. Cada cuadro es una ONT, con el color de la potencia que recibe. Haz clic en una para ver sus dos potencias, su estado, su última caída y su historia de diez días. Ordena por potencia o por tendencia y encuentra la ONT que está a punto de fallar: hay una que todavía funciona, pero no por mucho.</p><style>
+[id="11-lab-1"] .o11a-grid{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:4px;align-items:center;font:500 .8rem var(--f-display)}
+[id="11-lab-1"] .o11a-grid .o11a-fila{color:var(--muted);font-size:.72rem;padding-right:4px;white-space:nowrap}
+[id="11-lab-1"] .o11a-c{border:1.5px solid var(--line);border-radius:6px;min-height:40px;padding:2px;background:var(--paper);color:var(--ink);font:600 .72rem var(--f-mono);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+[id="11-lab-1"] .o11a-c small{font-weight:400;font-size:.66rem}
+[id="11-lab-1"] .o11a-c.libre{cursor:default;color:var(--muted);border-style:dashed;opacity:.6}
+[id="11-lab-1"] .o11a-c.ok{background:var(--good-soft);border-color:var(--good)}
+[id="11-lab-1"] .o11a-c.alerta{background:var(--warm-soft);border-color:var(--warm)}
+[id="11-lab-1"] .o11a-c.caida{background:var(--grid);border-color:var(--ink);color:var(--ink)}
+[id="11-lab-1"] .o11a-c[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+[id="11-lab-1"] .o11a-det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin-top:10px}
+@media (max-width:640px){[id="11-lab-1"] .o11a-det{grid-template-columns:1fr}}
+[id="11-lab-1"] .o11a-det svg{width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="11-lab-1"] svg .o11a-tx{fill:var(--muted);font-size:11px}
+[id="11-lab-1"] svg .o11a-ln{fill:none;stroke-width:2.4}
+[id="11-lab-1"] table.o11a-tbl{width:100%;border-collapse:collapse;font:.8rem var(--f-mono)}
+[id="11-lab-1"] .o11a-tbl td,[id="11-lab-1"] .o11a-tbl th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="11-lab-1"] .o11a-tbl tr{cursor:pointer}
+[id="11-lab-1"] .o11a-tbl tr.sel td{background:var(--accent-soft)}
+[id="11-lab-1"] .o11a-lista{overflow-x:auto}
+</style>
+<div class="opciones">
+  <label>Vista
+    <select id="o11a-vista">
+      <option value="mapa">Mapa del puerto (por splitter)</option>
+      <option value="pot">Lista: peor potencia primero</option>
+      <option value="ten">Lista: la que más bajó en 10 días primero</option>
+      <option value="cai">Lista: más caídas en la semana primero</option>
+    </select></label>
+</div>
+<div id="o11a-zona"></div>
+<div class="o11a-det">
+  <div class="readout texto" id="o11a-info" aria-live="polite"></div>
+  <div><svg id="o11a-svg" viewBox="0 0 360 190" role="img" aria-label="Potencia de la ONT elegida en los últimos diez días, en los dos sentidos"></svg></div>
+</div>
+<div class="btns" style="margin-top:8px"><button type="button" id="o11a-marca">Esta es la que va a fallar</button></div>
+<div class="readout texto" id="o11a-out" aria-live="polite"></div>
+<p class="hint">Verde: dentro de la ventana con margen. Naranja: entre −25 y −27 dBm, o con muchos errores. Gris oscuro: fuera de línea. Las filas son los splitters de segunda etapa (8 casas cada uno). Datos de ejemplo.</p></div></section>
+<section><h2>Estadísticas por puerto y por ONT: tráfico, errores y caídas</h2><div class="prose"><p>La tercera fuente de datos son los <b>contadores</b> (<i>counters</i>): números que la OLT va sumando sin parar, como el cuentakilómetros de un auto. Ninguno dice mucho en un momento dado; lo que habla es <b>cuánto creció entre dos lecturas</b>.</p><p>Por cada puerto PON, por cada enlace de subida y por cada ONT, la OLT cuenta tres familias de cosas:</p><ul><li><b>Tráfico</b>: bytes y tramas que entraron y salieron, en cada sentido. Divididos por el tiempo entre dos lecturas dan la velocidad promedio: si en cinco minutos el puerto <code>0/5/3</code> sumó 300 gigabytes de bajada, eso es un promedio de 8 Gbps... que no puede ser, porque un puerto GPON baja a 2,5 Gbps. Un número imposible como ese delata un error de lectura, no un récord, y es buena costumbre desconfiar de él.</li><li><b>Errores</b>: tramas con errores de verificación y, en la PON, los <b>errores BIP</b> (<i>Bit Interleaved Parity</i>, paridad de bits entrelazados), una suma de control que GPON agrega a cada trama para que el receptor cuente cuántos bits llegaron dañados. Pocos errores aislados son normales; un contador de errores que crece todos los días en una sola ONT es la señal de una fibra que empeora, a veces antes de que la potencia lo muestre.</li><li><b>Descartes</b> (<i>discards</i>): tramas buenas que la OLT tuvo que tirar porque una cola estaba llena. No son fallas de la fibra sino de capacidad: un enlace de subida al límite o una ONT que pide más de lo que su perfil le deja, temas de los capítulos 3, 5 y 6.</li></ul><p>Hay un cuarto dato que no es un contador de bytes pero se lee igual: <b>las caídas</b>. La OLT anota cada vez que una ONT se desconecta y se vuelve a conectar, con la hora y la causa (LOS, dying gasp, reinicio ordenado). Una ONT que se cayó una vez en un mes no dice nada. Una que se cae y vuelve doce veces por noche, cada vez con LOS, tiene un problema físico intermitente, como un conector flojo que el viento mueve; a eso se le dice que la ONT <b>parpadea</b> (<i>flapping</i>), y es una de las causas de reclamo más difíciles de diagnosticar por teléfono, porque cuando el técnico llega todo funciona.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira los contadores de tu propia tarjeta de red</h3></div><p>Tu computadora lleva los mismos contadores que la OLT lleva por cada puerto: bytes, tramas, errores y descartes. Vas a leerlos dos veces y calcular cuánto tráfico pasó entre las dos lecturas. Solo se lee.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-NetAdapterStatistics | Format-List Name,ReceivedBytes,SentBytes,ReceivedPacketErrors,ReceivedDiscardedPackets</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>netstat -ib</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>ip -s link</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el comando y anota, para tu interfaz principal, los bytes recibidos y los errores.</span></li><li><span>Abre un video unos 60 segundos y vuelve a correr el comando.</span></li><li><span>Resta: bytes de la segunda lectura menos bytes de la primera, multiplicado por 8 y dividido por 60. Ese es tu promedio de bits por segundo en ese minuto.</span></li></ol><p><b>Qué observar:</b> los contadores nunca bajan, solo suben (salvo que se reinicie el equipo o la interfaz); el dato útil es la diferencia entre dos lecturas, igual que en la OLT. Los errores casi siempre están en cero en un cable sano, y los descartes pueden no estarlo: son tramas que el equipo decidió no procesar, no daños del medio. En macOS las columnas <code>Ierrs</code> y <code>Oerrs</code> son los errores de entrada y salida. Los nombres de las interfaces cambian de una computadora a otra.</p></div></section>
+<section><h2>Umbrales: cuándo una potencia baja merece una alarma</h2><div class="prose"><p>Las alarmas de la norma, como LOS o dying gasp, se levantan solas. Las de potencia, en cambio, las define el operador: la OLT o el sistema que la vigila comparan cada medición con un <b>umbral</b> (<i>threshold</i>), un valor límite fijado de antemano, y avisan cuando se cruza. Elegir ese número es más difícil de lo que parece, porque hay dos errores posibles y se tiran en direcciones opuestas.</p><ul><li><b>Umbral muy estricto</b>, por ejemplo −22 dBm. Avisa de todo lo que se degrada, pero también de las ONT que siempre estuvieron a −23 y están perfectamente: son las <b>falsas alarmas</b> (<i>false positives</i>). El NOC recibe cien avisos por día, aprende que casi todos son ruido y deja de mirarlos. El día que llega el aviso de verdad, nadie lo ve.</li><li><b>Umbral muy flojo</b>, por ejemplo −27,5 dBm. Casi no hay falsas alarmas, pero cuando suena la ONT ya está fuera de la ventana y el cliente ya llamó: es una <b>falla no avisada</b> (<i>false negative</i>), aunque la alarma llegue.</li></ul><p>El punto justo depende del puerto. Con la ventana de −8 a −27 dBm de la clase B+, muchos operadores ponen una alerta temprana unos 2 dB antes del borde, alrededor de −25, y una alarma mayor en −27. Pero el número no es lo único que se ajusta. Hay dos herramientas más que bajan las falsas alarmas sin llegar tarde:</p><ul><li><b>La persistencia</b> (<i>persistence</i>): el valor tiene que quedarse bajo el umbral durante varias lecturas seguidas antes de que suene la alarma. Así no suena por una medición suelta, ni por una ONT que oscila medio dB alrededor del límite.</li><li><b>La histéresis</b> (<i>hysteresis</i>): la alarma se levanta al cruzar el umbral, pero solo se despeja cuando la potencia vuelve uno o dos dB por encima. Sin histéresis, una ONT que oscila alrededor de −25 levanta y despeja la alarma cada pocos minutos: otro tipo de parpadeo, esta vez del sistema y no de la fibra.</li></ul></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Umbrales: útiles, falsas y tardías</h3></div><p class="hint">Hay 512 ONT de ejemplo con una lectura de potencia cada seis horas durante un mes. Dieciséis de ellas, en naranja, se degradan y van a fallar. Mueve el umbral de alarma y las lecturas seguidas que exige la persistencia, y mira cuántas alarmas útiles, cuántas falsas y cuántas fallas sin aviso genera cada combinación. Busca el punto en que el NOC recibe pocas alarmas y casi todas valen la pena.</p><style>
+[id="11-lab-2"] svg{min-width:480px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="11-lab-2"] svg .o11b-tx{fill:var(--muted);font-size:12px}
+[id="11-lab-2"] svg .o11b-sano{fill:none;stroke:var(--muted);stroke-width:1;opacity:.35}
+[id="11-lab-2"] svg .o11b-falla{fill:none;stroke:var(--c-fis);stroke-width:1.8}
+[id="11-lab-2"] svg .o11b-um{stroke:var(--accent);stroke-width:2.4}
+[id="11-lab-2"] svg .o11b-util{fill:var(--good);stroke:var(--card);stroke-width:1}
+[id="11-lab-2"] svg .o11b-tarde{fill:var(--ink);stroke:var(--card);stroke-width:1}
+[id="11-lab-2"] svg .o11b-falsa{fill:var(--warm);stroke:var(--card);stroke-width:1}
+[id="11-lab-2"] .o11b-cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+@media (max-width:560px){[id="11-lab-2"] .o11b-cifras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[id="11-lab-2"] .o11b-cifras div{background:var(--paper);border-radius:8px;padding:6px 8px;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="11-lab-2"] .o11b-cifras b{display:block;font:700 1.2rem var(--f-mono);color:var(--ink)}
+</style>
+<div class="ctls">
+  <label class="ctl">Umbral de alarma de potencia <output id="o11b-uv">−27,0 dBm</output><input type="range" id="o11b-u" min="-28" max="-22" step="0.5" value="-27" aria-label="Umbral de alarma de potencia en dBm"></label>
+  <label class="ctl">Persistencia: lecturas seguidas bajo el umbral <output id="o11b-pv">1</output><input type="range" id="o11b-p" min="1" max="8" step="1" value="1" aria-label="Número de lecturas seguidas bajo el umbral para levantar la alarma"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o11b-svg" viewBox="0 0 600 300" role="img" aria-label="Potencia de las ONT a lo largo de un mes, con la línea del umbral y los puntos donde se levanta cada alarma"></svg></div>
+<div class="o11b-cifras" aria-live="polite">
+  <div>Útiles (a tiempo)<b id="o11b-a">0</b></div>
+  <div>Tardías (ya sin servicio)<b id="o11b-t">0</b></div>
+  <div>Fallas sin aviso<b id="o11b-m">0</b></div>
+  <div>Falsas alarmas<b id="o11b-f">0</b></div>
+</div>
+<div class="readout texto" id="o11b-out" aria-live="polite"></div>
+<p class="hint">512 ONT de ejemplo, una lectura de potencia cada 6 horas durante 30 días. En naranja, las 16 que se degradan este mes; en gris, una muestra de las sanas, incluidas las de acometida larga que viven cerca de −25 dBm. Punto verde: alarma útil; negro: tardía; rojo: falsa. Sin servicio por debajo de −27,5 dBm.</p></div><div class="prose"><p>Hay una tercera forma de alertar que no mira el valor sino el cambio: <b>la alerta por tendencia</b>, que suena cuando una ONT pierde varios dB en pocos días aunque siga lejos del umbral. Es la que habría encontrado la ONT del martes en el puerto <code>0/5/3</code> una semana antes. Pero necesita guardar la historia de cada ONT, y eso ya no lo hace la OLT sola.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía configurada la alarma de potencia baja en el mismo valor que el borde de la ventana del receptor. Cada alarma de potencia llegaba junto con el reclamo del cliente: avisaba, pero tarde. Al revisar el historial vio que la mayoría de las fallas por conectores sucios y curvas habían pasado semanas entre −24 y −27 dBm antes de caerse. Agregó una alerta temprana unos dB antes del borde, con persistencia de varias lecturas, y una alerta por caída brusca. Las alertas tempranas se convirtieron en visitas programadas de limpieza de conectores, en horario normal, y los reclamos por cortes intermitentes en esas zonas bajaron de forma notoria en los meses siguientes.</p></div></section>
+<section><h2>Los datos que la OLT entrega a otros sistemas</h2><div class="prose"><p>Todo lo anterior vive dentro de la OLT, y una OLT sola no es un sistema de monitoreo: guarda poca historia, no compara con otras OLT y no sabe a quién llamar. Por eso entrega sus datos a otros sistemas, por cuatro caminos que el operador elige según la marca y la edad del equipo:</p><ul><li><b>SNMP</b> (<i>Simple Network Management Protocol</i>, protocolo simple de gestión de red). El sistema de gestión pregunta los contadores y las potencias cada pocos minutos (consulta, en el puerto UDP 161), y la OLT le avisa por su cuenta cada vez que levanta o despeja una alarma (un <b>trap</b>, aviso, en el puerto UDP 162). Cada dato tiene un número fijo en un catálogo llamado <b>MIB</b> (<i>Management Information Base</i>, base de información de gestión); las de interfaces son comunes a todos los equipos, y las de la PON suelen ser de cada fabricante.</li><li><b>Syslog</b>: el registro de eventos en texto, una línea por suceso, enviado a un servidor que los guarda (puerto UDP 514; formato en la <a href="https://www.rfc-editor.org/rfc/rfc5424" target="_blank" rel="noopener">RFC 5424</a>).</li><li><b>NETCONF y YANG</b>: la forma más nueva de leer y configurar, con datos estructurados en lugar de números sueltos. <b>NETCONF</b> (<i>Network Configuration Protocol</i>, protocolo de configuración de red) es el mensajero y <b>YANG</b> (<i>Yet Another Next Generation</i>, el nombre del lenguaje) describe los datos; el Broadband Forum publicó modelos YANG para las PON de la UIT-T (TR-385), para que distintas marcas hablen igual.</li><li><b>Telemetría</b> (<i>streaming telemetry</i>): en lugar de esperar a que le pregunten, la OLT empuja sus contadores cada pocos segundos a un colector. Es lo que permite ver un pico de tráfico de diez segundos que una consulta cada cinco minutos promedia y esconde.</li></ul></div><figure class="fig fig-arquitectura" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1000 420" style="min-width:740px" role="img" aria-label="Adónde van los datos de la OLT. A la izquierda, en la red del operador, el chasis de la central Norte con su puerto de gestión en la VLAN 50. De él salen cuatro flechas: consultas y avisos SNMP por UDP 161 y 162, líneas de syslog por UDP 514, NETCONF con modelos YANG por el puerto 830, y telemetría empujada cada pocos segundos. Llegan a la franja de sistemas: el gestor del fabricante o multimarca, que guarda la historia de cada ONT; el NMS, que junta y correlaciona las alarmas de toda la red; y los sistemas de tickets y de atención, que reciben solo lo filtrado. Lo que está a la derecha de la OLT va atenuado porque es tema del curso de NMS.">
+  <defs>
+    <marker id="o114-fl-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="o114-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+    <symbol id="o114-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o114-mon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M6 12l3-3 3 2 5-5"/></g></symbol>
+  </defs>
+  <rect x="10" y="20" width="330" height="360" rx="12" class="d-oper" style="opacity:.55"/>
+  <rect x="560" y="20" width="430" height="360" rx="12" class="d-sis" style="opacity:.55"/>
+  <text x="175" y="44" text-anchor="middle" class="t t-xs t-b k-oper">RED DEL OPERADOR</text>
+  <text x="775" y="44" text-anchor="middle" class="t t-xs t-b k-sis">SISTEMAS DE GESTIÓN</text>
+
+  
+  <rect x="50" y="120" width="200" height="160" rx="10" class="c-enl"/>
+  <use href="#o114-olt" x="66" y="136" width="40" height="40" class="ico"/>
+  <text x="116" y="156" class="t t-b">OLT</text><text x="116" y="174" class="t t-s">central Norte</text>
+  <text x="66" y="206" class="t t-s">alarmas · potencias</text>
+  <text x="66" y="224" class="t t-s">contadores · caídas</text>
+  <text x="66" y="242" class="t t-s">registro de eventos</text>
+  <rect x="250" y="186" width="44" height="30" rx="4" class="caja"/>
+  <text x="272" y="206" text-anchor="middle" class="t t-xs t-b">GEST</text>
+  <text x="150" y="304" text-anchor="middle" class="t t-s t-m">puerto de gestión, VLAN 50</text>
+
+  
+  <g class="t t-s">
+    <line x1="294" y1="194" x2="592" y2="96" class="ln s-apl" style="stroke-width:2" marker-end="url(#o114-fl-apl)"/>
+    <text x="320" y="96" class="k-apl t-b">SNMP</text><text x="320" y="112" class="t-m">consulta UDP 161 · aviso 162</text>
+    <line x1="294" y1="200" x2="592" y2="176" class="ln s-apl" style="stroke-width:2" marker-end="url(#o114-fl-apl)"/>
+    <text x="400" y="176" class="k-apl t-b">syslog</text><text x="452" y="176" class="t-m">UDP 514</text>
+    <line x1="294" y1="208" x2="592" y2="250" class="ln s-apl" style="stroke-width:2" marker-end="url(#o114-fl-apl)"/>
+    <text x="380" y="214" class="k-apl t-b">NETCONF + YANG</text><text x="510" y="222" class="t-m">puerto 830</text>
+    <line x1="294" y1="214" x2="592" y2="330" class="ln ln-d s-apl" style="stroke-width:2" marker-end="url(#o114-fl-apl)"/>
+    <text x="352" y="300" class="k-apl t-b">telemetría</text><text x="352" y="316" class="t-m">empujada cada pocos s</text>
+  </g>
+
+  
+  <g class="apagado">
+    <rect x="600" y="70" width="220" height="70" rx="10" class="caja"/>
+    <use href="#o114-mon" x="612" y="82" width="30" height="30" class="ico"/>
+    <text x="650" y="96" class="t t-b">Gestor de OLT</text><text x="650" y="114" class="t t-s">del fabricante o multimarca</text><text x="650" y="130" class="t t-s t-m">historia de cada ONT</text>
+    <rect x="600" y="180" width="220" height="70" rx="10" class="caja"/>
+    <use href="#o114-mon" x="612" y="192" width="30" height="30" class="ico"/>
+    <text x="650" y="206" class="t t-b">NMS</text><text x="650" y="224" class="t t-s">alarmas de toda la red</text><text x="650" y="240" class="t t-s t-m">correlación y NOC</text>
+    <rect x="600" y="290" width="220" height="60" rx="10" class="caja"/>
+    <text x="616" y="316" class="t t-b">Colector de telemetría</text><text x="616" y="334" class="t t-s t-m">series de tiempo</text>
+    <line x1="820" y1="105" x2="870" y2="200" class="ln" marker-end="url(#o114-fl)"/>
+    <line x1="820" y1="215" x2="866" y2="215" class="ln" marker-end="url(#o114-fl)"/>
+    <line x1="820" y1="320" x2="870" y2="232" class="ln" marker-end="url(#o114-fl)"/>
+    <rect x="872" y="180" width="108" height="70" rx="10" class="caja"/>
+    <text x="926" y="204" text-anchor="middle" class="t t-s t-b">Tickets y</text><text x="926" y="220" text-anchor="middle" class="t t-s t-b">atención</text><text x="926" y="238" text-anchor="middle" class="t t-s t-m">lo filtrado</text>
+  </g>
+  <text x="500" y="406" text-anchor="middle" class="t t-s t-m">Lo atenuado es tema del curso «NMS»: aquí importa qué sabe la OLT y por dónde lo entrega.</text>
+</svg></div><figcaption><b>Adónde van los datos de la OLT.</b> A la izquierda, el chasis de la central Norte, con su puerto de gestión en la VLAN 50. De él salen cuatro flechas: consultas y avisos SNMP, líneas de syslog, NETCONF con modelos YANG y telemetría. Llegan a la franja de sistemas: el gestor del fabricante o el gestor multimarca, que guarda la historia de cada ONT; el NMS, que junta las alarmas de toda la red y las correlaciona; y, más a la derecha, los sistemas de tickets y de atención, que reciben solo lo que ya fue filtrado. Todo lo que está a la derecha de la OLT va atenuado: es tema del curso de NMS.</figcaption></figure><div class="prose"><p>Todos estos caminos viajan por la <b>red de gestión</b> del operador, separada del tráfico de los clientes: en Fibra Ejemplo, la VLAN 50. Así, un cliente no puede ver ni tocar la gestión de la OLT, y la gestión sigue funcionando aunque el tráfico de clientes esté saturado. El capítulo 10 cuenta cómo se protege ese acceso.</p><p>¿Quién recibe esos datos? Primero, el <b>gestor de OLT</b>: el sistema de gestión de cada fabricante o un gestor multimarca como SmartOLT, como ejemplos del mercado, que guardan la historia de potencias de cada ONT y dibujan los tableros. Después, el <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red), que junta las alarmas de todas las OLT, routers y switches, las correlaciona y las convierte en incidentes para el NOC; plataformas como Zabbix o LibreNMS son ejemplos públicos. Ese mundo, con SNMP, syslog, telemetría, severidades y guardias, es entero del curso <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS</a>, y el resumen está en los capítulos <a href="https://aaramirez.github.io/telco/27-gestion-de-red.html" target="_blank" rel="noopener">27</a> y <a href="https://aaramirez.github.io/telco/31-el-noc.html" target="_blank" rel="noopener">31</a> de <i>Cómo funciona un telco</i>. Lo que toca a este curso es saber qué sabe la OLT y qué puede entregar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Busca un contador en el catálogo de SNMP</h3></div><p>Cada contador que entrega un equipo por SNMP tiene un número fijo, el mismo en todos los equipos del mundo. Vas a buscar en un catálogo público el contador de errores de entrada de una interfaz, el mismo que la OLT entrega por cada enlace de subida.</p><ol class="steps"><li><span>Abre <a href="https://oidref.com/1.3.6.1.2.1.2.2.1.14" target="_blank" rel="noopener">oidref.com/1.3.6.1.2.1.2.2.1.14</a>, que es el contador <code>ifInErrors</code> de la MIB de interfaces (<a href="https://www.rfc-editor.org/rfc/rfc2863" target="_blank" rel="noopener">RFC 2863</a>).</span></li><li><span>Lee su descripción y su tipo (<code>Counter32</code>).</span></li><li><span>Sube un nivel en el árbol, a <code>ifEntry</code> (<code>1.3.6.1.2.1.2.2.1</code>), y busca los contadores de bytes (<code>ifInOctets</code>, <code>ifOutOctets</code>), de descartes (<code>ifInDiscards</code>) y el estado de la interfaz (<code>ifOperStatus</code>).</span></li></ol><p><b>Qué observar:</b> cada dato de la tarjeta de red de tu computadora en la práctica anterior tiene su equivalente aquí, con un número que cualquier sistema de gestión entiende. Fíjate en que <code>ifInOctets</code> es un contador de 32 bits: en un enlace de 10 Gbps da la vuelta y vuelve a cero en pocos segundos, y por eso existen versiones de 64 bits (<code>ifHCInOctets</code>). Los datos propios de la PON, como la potencia de cada ONT, no están en esta MIB común: están en las MIB privadas de cada fabricante.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un cliente de Las Acacias llama diciendo «se me corta Internet», el agente que puede ver el tablero de la OLT responde tres preguntas en un minuto: ¿la ONT está en línea?, ¿con qué potencia?, ¿cuántas veces se cayó esta semana y por qué? Con dying gasp repetidos, se habla de la energía de la casa. Con LOS repetidos y potencia baja, se agenda una visita a la fibra. Con todo normal, el problema no es la luz: está en la sesión o en el Wi-Fi de la casa. Ninguna de las tres respuestas requiere reiniciar nada.</p></div><div class="prose"><p>Volviendo al martes: la supervisora abrió el historial de la ONT del puerto <code>0/5/3</code>, vio que su potencia bajaba más de medio dB por día y que la de sus siete vecinas del mismo splitter de segunda etapa estaba estable. El problema era solo de esa acometida. Agendó la visita para la tarde; el técnico encontró el conector de la roseta de la casa con polvo, lo limpió, y la potencia volvió a −20 dBm. El cliente nunca supo que estuvo a una semana de quedarse sin servicio.</p><p>La idea con la que cierra este capítulo es la que ordena toda la vigilancia: <b>la OLT ve cada ONT todo el tiempo: leer sus datos con umbrales bien puestos adelanta las fallas.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>Una ONT desaparece con un dying gasp. ¿Qué indica sobre la fibra?</summary><p>Que la fibra probablemente está bien: la ONT avisó que se quedaba sin energía. Si es una casa sola, el equipo se desenchufó o se cortó la luz en la casa; si son muchas a la vez, hay un corte de luz en la zona.</p></details><details><summary>Treinta ONT del mismo puerto levantan LOS en el mismo minuto. ¿Dónde buscas el problema?</summary><p>Aguas arriba de todas ellas: la fibra troncal del puerto o el splitter de primera etapa. Que muchas alarmas chicas aparezcan juntas en un mismo anillo grande apunta a ese anillo.</p></details><details><summary>¿Qué potencia mide la ONT y cuál mide la OLT?</summary><p>La ONT mide la luz de bajada que recibe y la informa por OMCI; la OLT mide, ráfaga por ráfaga, la luz de subida de cada ONT.</p></details><details><summary>Una ONT recibe −24 dBm. ¿Es un problema?</summary><p>Depende de su historia: si siempre estuvo en −24, está dentro de la ventana de −8 a −27 dBm de la clase B+ y no preocupa; si hace diez días estaba en −20, algo se degrada y conviene revisarla.</p></details><details><summary>¿Para qué sirven la persistencia y la histéresis en una alarma de potencia?</summary><p>La persistencia exige varias lecturas seguidas bajo el umbral, para no alarmar por una medición suelta; la histéresis exige que la potencia vuelva claramente por encima antes de despejar, para que la alarma no parpadee.</p></details><details><summary>¿Por qué un contador de bytes solo sirve comparando dos lecturas?</summary><p>Porque acumula desde que se encendió el equipo: lo que dice algo es cuánto creció en un intervalo, que dividido por el tiempo da la velocidad promedio.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un decibelio y por qué restar 3 dB equivale a quedarse con la mitad de la potencia?<small>Pista: busca «decibel logaritmo potencia mitad 3 dB».</small></li><li>¿Cómo funciona una paridad de bits entrelazados (BIP) y qué tipo de errores no detecta?<small>Pista: busca «bit interleaved parity BIP-8».</small></li><li>¿Qué diferencias hay entre SNMP v2c y SNMP v3 en seguridad?<small>Pista: busca «SNMPv3 USM autenticación cifrado».</small></li><li>¿Qué es una ONT «rebelde» (rogue ONT) y cómo la encuentra una OLT sin desconectar a todas las casas del puerto?<small>Pista: busca «rogue ONU detection isolation».</small></li><li>¿Qué es un OTDR y por qué sirve para ubicar el punto de un corte de fibra?<small>Pista: busca «reflectómetro óptico en el dominio del tiempo».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/45-cuando-se-corta-la-fibra.html" target="_blank" rel="noopener">Cuando se corta la fibra, capítulo 45 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.2" target="_blank" rel="noopener">Recomendación UIT-T G.984.2: capa física de GPON, con las clases B+ y C+ (inglés) <small>norma</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.3" target="_blank" rel="noopener">Recomendación UIT-T G.984.3: convergencia de transmisión de GPON, con la lista de alarmas (inglés) <small>norma</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc5424" target="_blank" rel="noopener">RFC 5424: el protocolo syslog (inglés) <small>norma</small></a><a class="vid" href="https://www.broadband-forum.org/pdfs/tr-385-2-0-0.pdf" target="_blank" rel="noopener">TR-385: modelos YANG para las PON de la UIT-T, Broadband Forum (inglés) <small>norma</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
+  const OCUP=[0,1,2,3,5,7,8,9,11,12,14,16,17,19,20,22,24,26,27,30,33,35,38,41,44,49,52];
+  const f1=x=>x.toFixed(1).replace('.',',').replace('-','−');
+  const onts={};
+  OCUP.forEach(id=>{
+    const g=Math.floor(id/8);
+    let base=-19.2-g*0.35-rnd()*1.8; if(g===4)base-=1.6;
+    const h=[];for(let d=0;d<10;d++)h.push(base+(rnd()-.5)*0.4);
+    onts[id]={id,h,up:h.map(v=>v-3.9+(rnd()-.5)*.3),est:'en línea',cai:0,ult:'hace 19 días: reinicio ordenado',bip:Math.round(rnd()*30),causa:''};
+  });
+  // la que se degrada
+  onts[12].h=[];for(let d=0;d<10;d++)onts[12].h.push(-20.1-(d<2?0:(d-1)*0.69)+(rnd()-.5)*.2);
+  onts[12].up=onts[12].h.map(v=>v-3.8);onts[12].bip=410;onts[12].ult='hace 21 días: alta';
+  // estable baja
+  onts[33].h=onts[33].h.map(()=>-25.8+(rnd()-.5)*.3);onts[33].up=onts[33].h.map(v=>v-3.9);onts[33].ult='hace 15 días: alta';
+  // dying gasp
+  onts[5].cai=1;onts[5].ult='ayer 21:14: dying gasp (volvió 22:02)';
+  // caída LOS
+  onts[20].est='fuera de línea';onts[20].cai=1;onts[20].ult='hoy 06:12: LOS';onts[20].h[9]=null;onts[20].up[9]=null;
+  // parpadea
+  onts[41].h=onts[41].h.map(v=>v-1.2+(rnd()-.5)*1.6);onts[41].up=onts[41].h.map(v=>v-3.9);onts[41].cai=9;onts[41].bip=5200;onts[41].ult='hoy 02:47: LOS (volvió 02:49)';
+  const hoy=o=>o.h[9], baja=o=>o.h[9]===null?0:o.h[0]-o.h[9];
+  function clase(o){if(o.est!=='en línea')return 'caida';if(hoy(o)<-25||o.bip>1000)return 'alerta';return 'ok';}
+  let sel=null, marcada=null;
+  function celda(id){
+    const o=onts[id];
+    if(!o)return '<div class="o11a-c libre" aria-hidden="true">'+id+'</div>';
+    const v=o.est==='en línea'?f1(hoy(o)):'LOS';
+    return '<button type="button" class="o11a-c '+clase(o)+'" data-id="'+id+'" aria-pressed="'+(sel===id)+'" aria-label="ONT '+id+', '+(o.est==='en línea'?f1(hoy(o))+' dBm':'fuera de línea')+'">'+id+'<small>'+v+'</small></button>';
+  }
+  function pintarZona(){
+    const v=$('#o11a-vista').value;let h='';
+    if(v==='mapa'){
+      h='<div class="o11a-grid">';
+      for(let g=0;g<8;g++){h+='<span class="o11a-fila">spl '+(g+1)+'</span>';for(let k=0;k<8;k++)h+=celda(g*8+k);}
+      h+='</div>';
+    }else{
+      const L=Object.values(onts).slice();
+      if(v==='pot')L.sort((a,b)=>(hoy(a)===null?-99:hoy(a))-(hoy(b)===null?-99:hoy(b)));
+      if(v==='ten')L.sort((a,b)=>baja(b)-baja(a));
+      if(v==='cai')L.sort((a,b)=>b.cai-a.cai);
+      h='<div class="o11a-lista"><table class="o11a-tbl"><thead><tr><th>ONT</th><th>Rx ONT hoy</th><th>bajó en 10 días</th><th>caídas 7 d</th></tr></thead><tbody>';
+      L.slice(0,8).forEach(o=>{h+='<tr data-id="'+o.id+'" tabindex="0" class="'+(sel===o.id?'sel':'')+'"><td>0/5/3/'+o.id+'</td><td>'+(hoy(o)===null?'LOS':f1(hoy(o))+' dBm')+'</td><td>'+(hoy(o)===null?'—':f1(baja(o))+' dB')+'</td><td>'+o.cai+'</td></tr>';});
+      h+='</tbody></table></div>';
+    }
+    $('#o11a-zona').innerHTML=h;
+  }
+  function pintarDet(){
+    const o=onts[sel];
+    if(!o){$('#o11a-info').innerHTML='<span>Elige una ONT en el mapa o en la lista.</span>';$('#o11a-svg').innerHTML='<text x="180" y="100" text-anchor="middle" class="o11a-tx">sin ONT elegida</text>';return;}
+    $('#o11a-info').innerHTML='<span class="big">ONT 0/5/3/'+o.id+'</span>'+
+      '<span>Estado: <b>'+o.est+'</b></span>'+
+      '<span>Recibe la ONT (bajada): '+(hoy(o)===null?'—':f1(hoy(o))+' dBm')+'</span>'+
+      '<span>Recibe la OLT (subida): '+(o.up[9]===null?'—':f1(o.up[9])+' dBm')+'</span>'+
+      '<span>Errores BIP hoy: '+String(o.bip).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'</span>'+
+      '<span>Caídas en 7 días: '+o.cai+'</span>'+
+      '<span>Última caída: '+o.ult+'</span>';
+    // gráfico
+    const X=d=>40+d*33, Y=v=>18+(-16-v)*11;
+    let g='';
+    [-18,-22,-26,-30].forEach(v=>{g+='<line x1="40" y1="'+Y(v)+'" x2="345" y2="'+Y(v)+'" style="stroke:var(--grid)"/><text x="34" y="'+(Y(v)+4)+'" text-anchor="end" class="o11a-tx">'+f1(v).replace(',0','')+'</text>';});
+    g+='<rect x="40" y="'+Y(-25)+'" width="305" height="'+(Y(-27)-Y(-25))+'" style="fill:var(--warm-soft)"/>';
+    g+='<line x1="40" y1="'+Y(-27)+'" x2="345" y2="'+Y(-27)+'" style="stroke:var(--warm);stroke-dasharray:4 3"/><text x="344" y="'+(Y(-27)-3)+'" text-anchor="end" class="o11a-tx">−27: borde de la ventana B+</text>';
+    const linea=(arr,est,dash)=>{let p='';arr.forEach((v,d)=>{if(v!==null)p+=(p?' ':'')+X(d)+','+Y(v);});return '<polyline points="'+p+'" class="o11a-ln" style="stroke:'+est+(dash?';stroke-dasharray:5 4':'')+'"/>';};
+    g+=linea(o.h,'var(--c-fis)',false)+linea(o.up,'var(--accent)',true);
+    for(let d=0;d<10;d+=3)g+='<text x="'+X(d)+'" y="182" text-anchor="middle" class="o11a-tx">'+(d===9?'hoy':'día '+(d+1))+'</text>';
+    g+='<text x="44" y="14" class="o11a-tx">— bajada (en la ONT)   - - subida (en la OLT), dBm</text>';
+    $('#o11a-svg').innerHTML=g;
+  }
+  function evaluar(){
+    const t=$('#o11a-out');
+    if(marcada===null){t.innerHTML='<span>Busca la ONT que todavía funciona pero va a dejar de hacerlo. Pista: no siempre es la de peor potencia.</span>';return;}
+    const m={12:['ok','¡Esa es! La ONT 12 todavía está dentro de la ventana, pero bajó más de 5 dB en diez días, unos 0,7 dB por día, en los dos sentidos a la vez: la fibra de su acometida se degrada. Sus vecinas del mismo splitter están estables, así que el problema es solo de su tramo. A este ritmo cruza los −27 dBm en dos o tres días: se agenda una visita hoy, en horario normal.'],
+      33:['warn','La ONT 33 tiene la peor potencia en línea, pero lleva diez días clavada en −25,8 dBm: es una acometida larga, no una fibra que empeora. Conviene vigilarla, pero no es la que va a fallar. Mira la tendencia, no solo el valor.'],
+      41:['warn','La ONT 41 ya falla: se cayó nueve veces esta semana y tiene miles de errores BIP. Parpadea, probablemente por un conector flojo. Merece una visita, pero no es la que «todavía funciona»: esa ya molesta al cliente.'],
+      20:['warn','La ONT 20 ya está caída desde las 06:12 con LOS: fibra cortada o desconectada. Es una falla, no un aviso anticipado.'],
+      5:['warn','La ONT 5 tuvo un dying gasp ayer: se quedó sin energía y volvió sola. Su potencia es normal; la fibra está bien.']};
+    const r=m[marcada]||['warn','La ONT '+marcada+' está estable y con buena potencia. Mira la vista ordenada por tendencia.'];
+    t.innerHTML='<span class="'+r[0]+'">'+r[1]+'</span>';
+  }
+  function elegir(id){sel=id;pintarZona();pintarDet();}
+  $('#o11a-zona').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)elegir(+b.dataset.id);});
+  $('#o11a-zona').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=e.target.closest('tr[data-id]');if(b)elegir(+b.dataset.id);}});
+  $('#o11a-vista').addEventListener('change',pintarZona);
+  $('#o11a-marca').addEventListener('click',()=>{if(sel===null){$('#o11a-out').innerHTML='<span>Primero elige una ONT.</span>';return;}marcada=sel;evaluar();});
+  const n=Object.keys(onts).length;
+  sel=0;pintarZona();pintarDet();
+  $('#o11a-out').innerHTML='<span class="big">'+n+' ONT en el puerto 0/5/3 · 1 fuera de línea · 1 dying gasp en 24 h</span><span>Busca la ONT que todavía funciona pero va a dejar de hacerlo. Pista: no siempre es la de peor potencia.</span>';
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let s=2026;const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
+  const gau=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return (u-3)/Math.sqrt(.5);};
+  const R=120, CORTE=-27.5;
+  const ont=[];
+  for(let i=0;i<512;i++){
+    let tipo='sano', base=-21+gau()*1.2;
+    if(i<16)tipo='falla'; else if(i<46){tipo='sano';base=-23.4-rnd()*1.4;}
+    base=Math.max(-26.3,Math.min(-16.5,base));
+    const st=Math.floor(rnd()*30), rate=0.05+rnd()*0.09, b0=-21.3-rnd()*1.7;
+    const v=[];
+    for(let k=0;k<R;k++){
+      let x;
+      if(tipo==='falla'){x=b0-(k>st?(k-st)*rate:0);}
+      else x=base;
+      x+=gau()*0.18;
+      if(rnd()<0.012)x-=1.5+rnd()*1.5; // lectura suelta mala
+      v.push(x);
+    }
+    let fallo=-1;if(tipo==='falla'){for(let k=0;k<R;k++)if(v[k]<CORTE){fallo=k;break;}}
+    ont.push({tipo,v,fallo,ver:tipo==='falla'||i<46||i%12===0});
+  }
+  const fmt=x=>x.toFixed(1).replace('.',',').replace('-','−');
+  const X=k=>50+k*(535/(R-1)), Y=v=>20+(-16-v)*17.5;
+  function calc(){
+    const U=+$('#o11b-u').value, P=+$('#o11b-p').value;
+    $('#o11b-uv').textContent=fmt(U)+' dBm';$('#o11b-pv').textContent=P+(P===1?' (6 h)':' ('+(P*6)+' h)');
+    let util=0,tarde=0,sin=0,falsa=0,ant=0,nant=0,eventos=0;
+    let g='';
+    [-18,-21,-24,-27,-30].forEach(v=>{g+='<line x1="50" y1="'+Y(v)+'" x2="585" y2="'+Y(v)+'" style="stroke:var(--grid)"/><text x="44" y="'+(Y(v)+4)+'" text-anchor="end" class="o11b-tx">'+fmt(v).replace(',0','')+'</text>';});
+    [0,10,20,30].forEach(d=>{g+='<text x="'+X(Math.min(R-1,d*4))+'" y="292" text-anchor="middle" class="o11b-tx">día '+d+'</text>';});
+    let lin='',pts='';
+    ont.forEach(o=>{
+      let cnt=0,al=-1;
+      for(let k=0;k<R;k++){cnt=o.v[k]<U?cnt+1:0;if(cnt>=P){al=k;break;}}
+      // eventos (para la carga): cuenta alarmas levantadas con histéresis de 1 dB
+      let on=false;cnt=0;for(let k=0;k<R;k++){if(!on){cnt=o.v[k]<U?cnt+1:0;if(cnt>=P){on=true;eventos++;cnt=0;}}else if(o.v[k]>U+1)on=false;}
+      let cls='';
+      if(o.tipo==='falla'){
+        if(al<0)sin++;
+        else if(o.fallo>=0&&al>=o.fallo){tarde++;cls='o11b-tarde';}
+        else{util++;cls='o11b-util';if(o.fallo>=0){ant+=(o.fallo-al)/4;nant++;}}
+      }else if(al>=0){falsa++;cls='o11b-falsa';}
+      if(o.ver){
+        let p='';for(let k=0;k<R;k+=1)p+=(p?' ':'')+X(k).toFixed(1)+','+Y(Math.max(-30.5,o.v[k])).toFixed(1);
+        lin+='<polyline points="'+p+'" class="'+(o.tipo==='falla'?'o11b-falla':'o11b-sano')+'"/>';
+      }
+      if(al>=0&&(o.ver||o.tipo!=='falla'))pts+='<circle cx="'+X(al).toFixed(1)+'" cy="'+Y(Math.max(-30.5,o.v[al])).toFixed(1)+'" r="4" class="'+cls+'"/>';
+    });
+    g+=lin;
+    g+='<line x1="50" y1="'+Y(CORTE)+'" x2="585" y2="'+Y(CORTE)+'" style="stroke:var(--ink);stroke-dasharray:3 4;opacity:.6"/><text x="584" y="'+(Y(CORTE)+14)+'" text-anchor="end" class="o11b-tx">sin servicio</text>';
+    g+='<line x1="50" y1="'+Y(U)+'" x2="585" y2="'+Y(U)+'" class="o11b-um"/><text x="56" y="'+(Y(U)-5)+'" class="o11b-tx" style="fill:var(--accent);font-weight:700">umbral '+fmt(U)+' dBm</text>';
+    g+=pts;
+    $('#o11b-svg').innerHTML=g;
+    $('#o11b-a').textContent=util+' de 16';$('#o11b-t').textContent=tarde;$('#o11b-m').textContent=sin;$('#o11b-f').textContent=falsa;
+    const porDia=(eventos/30).toFixed(1).replace('.',',');
+    let msg;
+    const antm=nant?ant/nant:0;
+    if(falsa>10)msg='<span class="warn">El NOC recibe unas '+porDia+' alarmas por día y '+falsa+' ONT sanas dieron alarma: acometidas largas o lecturas sueltas. Con tanto ruido, el aviso de verdad se pierde. Baja el umbral o sube la persistencia.</span>';
+    else if(tarde+sin>2)msg='<span class="warn">Casi no hay ruido, pero '+(tarde+sin)+' de las 16 fallas llegan tarde o no llegan: cuando suena la alarma, el cliente ya está sin servicio. Sube el umbral o baja la persistencia.</span>';
+    else if(antm<3)msg='<span class="warn">Las alarmas llegan a tiempo, pero con poca anticipación ('+antm.toFixed(1).replace('.',',')+' días en promedio): apenas alcanza para agendar una visita. Sube un poco el umbral.</span>';
+    else msg='<span class="ok">Buen equilibrio: '+util+' fallas avisadas a tiempo, con '+antm.toFixed(1).replace('.',',')+' días de anticipación en promedio, y solo '+falsa+' falsas en el mes (unas '+porDia+' alarmas por día en total).</span>';
+    $('#o11b-out').innerHTML=msg+'<span>Prueba esto: con el umbral en −25 y persistencia 1, mira los puntos rojos; luego sube la persistencia a 4 y mira cuáles desaparecen y cuánto se retrasan los verdes.</span>';
+  }
+  $('#o11b-u').addEventListener('input',calc);$('#o11b-p').addEventListener('input',calc);
+  calc();
+})();
+</script>
+</body>
+</html>

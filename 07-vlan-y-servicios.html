@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VLAN y servicios · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="vlan-y-servicios">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 12</span><h1>VLAN y servicios: separar Internet, voz, TV y gestión</h1><p class="lede">Dentro de la PON cada servicio viaja por su canal; afuera, por el enlace de subida, solo quedan tramas Ethernet. La OLT le pone a cada una la etiqueta que dice de qué cliente es y qué servicio lleva. Este capítulo explica esas etiquetas, los modelos para repartirlas y por qué Fibra Ejemplo eligió el suyo.</p></header>
+<section><div class="prose"><p>Los primeros vecinos de Las Acacias ya tienen su ONT encendida. En el capítulo 4 Fibra Ejemplo les abrió un canal por servicio dentro de la fibra: el puerto GEM 1 para Internet, el 2 para la voz, el 3 para la gestión y un canal compartido de bajada para la televisión. En el capítulo 6 escribió todo eso en los perfiles «LINEA-200» y «LINEA-500». Dentro de la PON, cada trama sabe por qué canal viaja.</p><p>Pero la PON termina en la OLT. Del otro lado, por los dos enlaces de 10 Gbps que suben hacia la agregación, ya no hay canales GEM: hay tramas Ethernet, todas mezcladas, de 512 casas y de cuatro servicios. El BNG, que está a varios equipos de distancia, recibe una trama y tiene que saber de inmediato de qué casa viene y si es Internet, voz o gestión. La respuesta está en una etiqueta que la OLT le pone a cada trama antes de soltarla.</p></div><figure class="fig fig-arquitectura" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 420" style="min-width:740px" role="img" aria-label="El plan de VLAN de Fibra Ejemplo. A la izquierda, una casa de Las Acacias con su ONT 0/5/3/12 y sus servicios de Internet, voz, TV y gestión. Una fibra naranja la une con la OLT de la central Norte; dentro de la PON los servicios viajan por los canales GEM 1, 2 y 3 y por un canal multicast compartido. De la OLT sale un enlace de subida de dos por 10 gigabits por segundo hacia la agregación, y de ahí cada servicio va por su VLAN: Internet con S-VLAN 2010 y una C-VLAN por cliente hacia el BNG, voz por la VLAN 30 hacia la plataforma de voz, TV por la VLAN 40 desde la cabecera, y gestión por la VLAN 50 hacia el ACS. La letra U marca el borde del cliente y la V el borde de la red.">
+  <defs>
+    <marker id="o71-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <symbol id="o71-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o71-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o71-sw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></g></symbol>
+    <symbol id="o71-srv" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="1.2"/><rect x="4" y="14" width="16" height="7" rx="1.2"/><path d="M8 6.5h.01M8 17.5h.01"/></g></symbol>
+  </defs>
+  <rect x="10" y="20" width="210" height="370" rx="12" class="d-casa"/>
+  <text x="24" y="44" class="t t-b k-casa">CASA</text>
+  <rect x="236" y="20" width="674" height="370" rx="12" class="d-oper"/>
+  <text x="250" y="44" class="t t-b k-oper">RED DE FIBRA EJEMPLO</text>
+
+  
+  <rect x="34" y="140" width="164" height="110" rx="10" class="caja"/>
+  <use href="#o71-ont" x="44" y="150" width="30" height="30" class="ico"/>
+  <text x="80" y="164" class="t t-b">ONT</text><text x="80" y="180" class="t t-mono">0/5/3/12</text>
+  <text x="46" y="204" class="t">Internet · voz</text><text x="46" y="222" class="t">TV · gestión</text>
+  <text x="46" y="240" class="t t-m">VLAN de la casa</text>
+
+  
+  <circle cx="210" cy="195" r="13" class="caja"/><text x="210" y="200" text-anchor="middle" class="t t-b">U</text>
+
+  
+  <line x1="223" y1="195" x2="318" y2="195" class="ln s-fis" style="stroke-width:3"/>
+  <text x="248" y="98" class="t t-b k-fis">PON</text>
+  <text x="248" y="116" class="t">GEM 1, 2, 3</text><text x="248" y="134" class="t">+ multicast</text>
+
+  
+  <rect x="318" y="140" width="128" height="110" rx="10" class="c-enl"/>
+  <use href="#o71-olt" x="328" y="150" width="30" height="30" class="ico"/>
+  <text x="364" y="168" class="t t-b">OLT</text>
+  <text x="330" y="204" class="t">central Norte</text><text x="330" y="222" class="t">tarjeta 5</text><text x="330" y="240" class="t t-m">GEM ↔ VLAN</text>
+  <circle cx="458" cy="195" r="13" class="caja"/><text x="458" y="200" text-anchor="middle" class="t t-b">V</text>
+
+  
+  <line x1="471" y1="195" x2="540" y2="195" class="ln s-enl" style="stroke-width:5"/>
+  <text x="474" y="226" class="t t-s">LAG</text><text x="474" y="241" class="t t-s">2 × 10 Gbps</text>
+
+  
+  <rect x="540" y="160" width="110" height="70" rx="10" class="caja"/>
+  <use href="#o71-sw" x="548" y="166" width="28" height="28" class="ico"/>
+  <text x="580" y="186" class="t t-b">Agre-</text><text x="550" y="216" class="t t-b">gación</text>
+
+  
+  <g class="t">
+    <rect x="738" y="40" width="168" height="58" rx="9" class="caja"/><use href="#o71-srv" x="746" y="54" width="26" height="26" class="ico"/><text x="778" y="64" class="t t-b">BNG</text><text x="778" y="84" class="t t-b k-enl">S 2010 / C cliente</text>
+    <rect x="738" y="122" width="168" height="58" rx="9" class="caja"/><use href="#o71-srv" x="746" y="136" width="26" height="26" class="ico"/><text x="778" y="146" class="t t-b">Plataforma de voz</text><text x="778" y="166" class="t t-b k-enl">VLAN 30</text>
+    <rect x="738" y="204" width="168" height="58" rx="9" class="caja"/><use href="#o71-srv" x="746" y="218" width="26" height="26" class="ico"/><text x="778" y="228" class="t t-b">Cabecera de TV</text><text x="778" y="248" class="t t-b k-enl">VLAN 40 (baja)</text>
+    <rect x="738" y="286" width="168" height="58" rx="9" class="caja"/><use href="#o71-srv" x="746" y="300" width="26" height="26" class="ico"/><text x="778" y="310" class="t t-b">ACS</text><text x="778" y="330" class="t t-b k-enl">VLAN 50</text>
+  </g>
+  <path d="M650 180 C695 180 695 69 734 69" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o71-fl)"/>
+  <path d="M650 190 C695 190 695 151 734 151" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o71-fl)"/>
+  <path d="M736 233 C695 233 695 200 654 200" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o71-fl)"/>
+  <path d="M650 210 C695 210 695 315 734 315" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o71-fl)"/>
+  <text x="250" y="300" class="t t-b">Dentro de la PON: canales GEM.</text>
+  <text x="250" y="320" class="t t-b">En el enlace de subida: VLAN.</text>
+  <text x="250" y="346" class="t t-m">La OLT es la que traduce entre los dos.</text>
+  <text x="250" y="372" class="t t-m">La TV baja por un solo canal compartido por puerto.</text>
+</svg></div><figcaption><b>El plan de VLAN de Fibra Ejemplo.</b> A la izquierda, una casa de Las Acacias con su ONT y sus servicios; en el medio, la OLT de la central Norte; a la derecha, los equipos que reciben cada servicio. Dentro de la PON (línea naranja) los servicios viajan por canales GEM; del lado del enlace de subida (líneas verdes) viajan por VLAN: Internet con doble etiqueta (S-VLAN 2010 de la zona y una C-VLAN por cliente) hacia el BNG, la voz en la VLAN 30 hacia la plataforma de voz, la TV en la VLAN 40 desde la cabecera y la gestión de las ONT en la VLAN 50 hacia el ACS. Las letras U y V marcan los dos bordes del nodo de acceso según el Broadband Forum: U del lado del cliente, V del lado de la red.</figcaption></figure></section>
+<section><h2>Lo básico de VLAN y QinQ, y cómo los usa la OLT</h2><div class="prose"><p>Las VLAN y las etiquetas dobles se explican desde cero en «Ethernet y switching», el <a href="https://aaramirez.github.io/telco/04-ethernet-y-switching.html" target="_blank" rel="noopener">capítulo 4 de <i>Cómo funciona un telco</i></a>. Aquí va el resumen que hace falta.</p><p>Una <b>VLAN</b> (<i>Virtual Local Area Network</i>, red de área local virtual) parte una red Ethernet en varias redes lógicas que no se ven entre sí, aunque compartan los mismos cables y los mismos switches. Cuando una trama tiene que viajar por un cable que lleva muchas VLAN a la vez, como el enlace de subida de la OLT, se le agrega una <b>etiqueta</b> (<i>tag</i>) de 4 bytes definida en la norma <b>IEEE 802.1Q</b>. La etiqueta tiene cuatro campos:</p><ul><li>El <b>TPID</b> (<i>Tag Protocol Identifier</i>, identificador del protocolo de la etiqueta), 2 bytes que avisan «aquí viene una etiqueta». Para una etiqueta común vale <code>0x8100</code>.</li><li>La <b>prioridad</b> o <b>PCP</b> (<i>Priority Code Point</i>, código de prioridad), 3 bits que van del 0 al 7 y dicen qué tramas se atienden primero cuando hay congestión.</li><li>El <b>DEI</b> (<i>Drop Eligible Indicator</i>, indicador de descartable), 1 bit que marca las tramas que se pueden tirar primero.</li><li>El <b>VID</b> (<i>VLAN Identifier</i>, identificador de VLAN), 12 bits con el número de la VLAN. Doce bits dan 4.096 valores, pero el 0 y el 4095 están reservados: quedan <b>4.094 VLAN útiles</b>, del 1 al 4094.</li></ul><p>Cuando 4.094 no alcanzan, se ponen <b>dos etiquetas</b>, una encima de la otra. Es lo que se llama <b>QinQ</b> (una «Q» de 802.1Q dentro de otra), definido originalmente en la norma <b>IEEE 802.1ad</b>, que hoy forma parte de la propia 802.1Q. La etiqueta de afuera es la <b>S-VLAN</b> (<i>Service VLAN</i>, VLAN de servicio) y lleva el TPID <code>0x88A8</code>; la de adentro es la <b>C-VLAN</b> (<i>Customer VLAN</i>, VLAN de cliente) y lleva el <code>0x8100</code> de siempre. Con dos etiquetas caben 4.094 × 4.094, unos 16,7 millones de combinaciones.</p></div><figure class="fig fig-esquema" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:740px" role="img" aria-label="La misma trama Ethernet sin etiqueta, con una y con dos. Sin etiqueta: destino, origen, tipo, datos y cola de control. Con una etiqueta 802.1Q de 4 bytes entre el origen y el tipo, que tiene cuatro campos: TPID 0x8100 de 16 bits, prioridad de 3 bits, DEI de 1 bit y número de VLAN de 12 bits. Con dos etiquetas: la de afuera es la S-VLAN 2010 con TPID 0x88A8, que dice la zona, y la de adentro la C-VLAN 1312 con TPID 0x8100, que dice el cliente.">
+  <g class="t t-b">
+    <text x="10" y="52">Sin etiqueta</text>
+    <text x="10" y="132">Una etiqueta</text><text x="10" y="148" class="t t-s t-m">802.1Q</text>
+    <text x="10" y="302">Dos etiquetas</text><text x="10" y="318" class="t t-s t-m">QinQ, 802.1ad</text>
+  </g>
+  
+  <g>
+    <rect x="130" y="30" width="100" height="36" class="caja"/><text x="180" y="53" text-anchor="middle" class="t">Destino</text>
+    <rect x="230" y="30" width="100" height="36" class="caja"/><text x="280" y="53" text-anchor="middle" class="t">Origen</text>
+    <rect x="330" y="30" width="70" height="36" class="caja"/><text x="365" y="53" text-anchor="middle" class="t">Tipo</text>
+    <rect x="400" y="30" width="200" height="36" class="caja"/><text x="500" y="53" text-anchor="middle" class="t">Datos</text>
+    <rect x="600" y="30" width="60" height="36" class="caja"/><text x="630" y="53" text-anchor="middle" class="t">Cola</text>
+  </g>
+  
+  <g>
+    <rect x="130" y="112" width="100" height="36" class="caja"/><text x="180" y="135" text-anchor="middle" class="t">Destino</text>
+    <rect x="230" y="112" width="100" height="36" class="caja"/><text x="280" y="135" text-anchor="middle" class="t">Origen</text>
+    <rect x="330" y="112" width="100" height="36" class="c-enl"/><text x="380" y="129" text-anchor="middle" class="t t-b">Etiqueta</text><text x="380" y="143" text-anchor="middle" class="t t-s">4 bytes</text>
+    <rect x="430" y="112" width="70" height="36" class="caja"/><text x="465" y="135" text-anchor="middle" class="t">Tipo</text>
+    <rect x="500" y="112" width="200" height="36" class="caja"/><text x="600" y="135" text-anchor="middle" class="t">Datos</text>
+    <rect x="700" y="112" width="60" height="36" class="caja"/><text x="730" y="135" text-anchor="middle" class="t">Cola</text>
+  </g>
+  
+  <path d="M330 148 L250 180 M430 148 L860 180" class="ln s-enl ln-d"/>
+  <rect x="250" y="180" width="300" height="48" class="c-enl"/><text x="400" y="200" text-anchor="middle" class="t t-b">TPID 0x8100</text><text x="400" y="219" text-anchor="middle" class="t t-s">16 bits: «viene una etiqueta»</text>
+  <rect x="550" y="180" width="100" height="48" class="c-enl"/><text x="600" y="200" text-anchor="middle" class="t t-b">Prioridad</text><text x="600" y="219" text-anchor="middle" class="t t-s">3 bits, 0 a 7</text>
+  <rect x="650" y="180" width="50" height="48" class="c-enl"/><text x="675" y="200" text-anchor="middle" class="t t-b">DEI</text><text x="675" y="219" text-anchor="middle" class="t t-s">1 bit</text>
+  <rect x="700" y="180" width="160" height="48" class="c-enl"/><text x="780" y="200" text-anchor="middle" class="t t-b">Número de VLAN</text><text x="780" y="219" text-anchor="middle" class="t t-s">12 bits: 1 a 4094</text>
+  
+  <g>
+    <rect x="130" y="282" width="100" height="44" class="caja"/><text x="180" y="309" text-anchor="middle" class="t">Destino</text>
+    <rect x="230" y="282" width="100" height="44" class="caja"/><text x="280" y="309" text-anchor="middle" class="t">Origen</text>
+    <rect x="330" y="282" width="150" height="44" class="c-enl" style="stroke-width:2.4"/><text x="405" y="300" text-anchor="middle" class="t t-b">S-VLAN 2010</text><text x="405" y="317" text-anchor="middle" class="t t-s">0x88A8 · la zona</text>
+    <rect x="480" y="282" width="150" height="44" class="c-enl"/><text x="555" y="300" text-anchor="middle" class="t t-b">C-VLAN 1312</text><text x="555" y="317" text-anchor="middle" class="t t-s">0x8100 · el cliente</text>
+    <rect x="630" y="282" width="70" height="44" class="caja"/><text x="665" y="309" text-anchor="middle" class="t">Tipo</text>
+    <rect x="700" y="282" width="130" height="44" class="caja"/><text x="765" y="309" text-anchor="middle" class="t">Datos</text>
+    <rect x="830" y="282" width="60" height="44" class="caja"/><text x="860" y="309" text-anchor="middle" class="t">Cola</text>
+  </g>
+  <text x="130" y="262" class="t t-m">Cada etiqueta suma 4 bytes. La de afuera la leen la agregación y el BNG; la de adentro, solo el BNG.</text>
+  <text x="130" y="350" class="t t-s t-m">Los bloques no están a escala: los datos ocupan de 46 a 1.500 bytes; destino y origen, 6 cada uno.</text>
+</svg></div><figcaption><b>La misma trama sin etiqueta, con una y con dos.</b> Tres filas, de arriba abajo. Arriba, una trama Ethernet normal: destino, origen, tipo, datos y la cola de control. En el medio, la misma trama con una etiqueta 802.1Q de 4 bytes metida entre el origen y el tipo; la lupa abre sus cuatro campos: TPID <code>0x8100</code>, prioridad (3 bits), DEI (1 bit) y número de VLAN (12 bits). Abajo, con dos etiquetas: la de afuera (S-VLAN, TPID <code>0x88A8</code>) dice la zona y la de adentro (C-VLAN, <code>0x8100</code>) dice el cliente. Los números son los de Las Acacias: S-VLAN 2010 y C-VLAN 1312.</figcaption></figure><div class="analogia"><b>Imagínalo así</b><p>Piensa en una empresa de mensajería que recibe miles de paquetes en un galpón y los despacha en camiones hacia el resto del país. Mientras los paquetes están en el galpón, cada uno está en su estante y nadie se confunde. Pero en el camión van todos juntos, así que antes de cargarlos alguien les pega una etiqueta de color que dice el tipo de envío (documentos, encomiendas, valores) y, si hace falta, otra con el código del cliente. En el destino nadie abre las cajas para saber qué son: les basta leer las etiquetas. Si alguien pega una etiqueta equivocada, la caja llega intacta, pero a la oficina equivocada.</p></div><div class="prose"><p>La OLT es ese galpón. Del lado de la PON no hay VLAN que hagan falta para separar a los clientes: cada servicio de cada casa ya viaja por su puerto GEM, que es un canal propio. Del lado del enlace de subida no hay puertos GEM: solo hay Ethernet, y lo único que distingue una trama de otra es su etiqueta. Por eso <b>la OLT es la que traduce entre canales GEM y VLAN</b>, en los dos sentidos. Una trama que sube por el GEM 1 de una casa sale con la etiqueta de Internet de esa casa; una trama que baja con esa etiqueta entra al GEM 1 de esa casa y a ningún otro.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira tramas etiquetadas de verdad en Wireshark</h3></div><p>Vas a abrir una captura pública de ejemplo con tramas 802.1Q y leer sus etiquetas. Necesitas <b>Wireshark</b>, el analizador de tráfico gratuito (<a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">wireshark.org</a>). No se captura nada de tu red: solo se abre un archivo.</p><ol class="steps"><li><span>Descarga la captura <a href="https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/vlan.cap.gz" target="_blank" rel="noopener">vlan.cap.gz</a> de la página de capturas de ejemplo de Wireshark y ábrela (Wireshark lee el archivo comprimido sin descomprimirlo).</span></li><li><span>En la barra de filtro escribe <code>vlan</code> y presiona Enter.</span></li><li><span>Haz clic en una trama y despliega la línea <i>802.1Q Virtual LAN</i>: verás <code>PRI</code> (la prioridad), <code>DEI</code> e <code>ID</code> (el número de VLAN).</span></li><li><span>En el panel de bytes, de abajo, busca los dos bytes <code>81 00</code> justo después de las dos direcciones MAC.</span></li><li><span>Haz clic derecho sobre el campo <code>ID</code>, elige <i>Aplicar como columna</i> y cuenta cuántas VLAN distintas hay.</span></li></ol><p><b>Qué observar:</b> en la misma captura conviven tramas de unas diez VLAN distintas, cada una con su número, como en el enlace de subida de una OLT. La etiqueta siempre está en el mismo lugar, después de las direcciones y antes del tipo, y empieza con <code>81 00</code>. Ningún equipo necesita mirar los datos para saber a qué red pertenece la trama.</p></div></section>
+<section><h2>Una VLAN por servicio (N:1) frente a una por cliente (1:1)</h2><div class="prose"><p>La primera decisión de diseño es cuántas casas comparten una etiqueta. Hay dos respuestas, y los nombres los fijó el Broadband Forum.</p><p>En el modelo <b>N:1</b> (muchos a uno), todas las casas comparten la VLAN de un servicio: por ejemplo, la VLAN 30 lleva la voz de todos los clientes de la OLT. Es simple: hay pocas VLAN que crear, el BNG o la plataforma de voz tienen una sola interfaz por servicio y la VLAN no se acaba nunca, porque no depende del número de clientes. A cambio, todas esas casas quedan en una misma red Ethernet, y eso trae dos problemas. El primero es de seguridad: dos vecinos en la misma VLAN podrían verse, así que la OLT tiene que aislarlos a propósito. El segundo es de identificación: la etiqueta solo dice «es voz», no «es la casa 12 del puerto 3»; para saber de quién es una trama, la OLT tiene que agregar la dirección del puerto dentro de los pedidos del cliente. Las dos cosas son el tema del capítulo 10.</p><p>En el modelo <b>1:1</b> (uno a uno), cada casa tiene su propia VLAN para ese servicio. La separación es total sin hacer nada: lo que entra por la VLAN de un cliente no puede llegar a otro. Y la etiqueta ya identifica al cliente, así que el BNG sabe de quién es la trama antes de mirar cualquier otra cosa. Hasta se puede apagar el <b>aprendizaje de MAC</b> (<i>MAC learning</i>), la tabla en la que un switch anota qué dirección física vive detrás de cada puerto: en cada VLAN hay un solo cliente. El precio es el número: una etiqueta sola da 4.094 VLAN, y un operador con cien mil clientes las agota enseguida.</p></div><figure class="fig fig-comparacion" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 510" style="min-width:740px" role="img" aria-label="Tres maneras de etiquetar el Internet de cinco vecinos. En N:1, las cinco casas entran a una sola VLAN de Internet compartida: usa una VLAN, el BNG no reconoce al cliente por la etiqueta y los vecinos quedan en la misma red, así que hay que aislarlos. En 1:1 con una etiqueta, cada casa tiene su VLAN, de la 1300 a la 1304: usa cinco VLAN, el BNG reconoce al cliente y caben hasta 4.094 clientes. En doble etiqueta, las cinco VLAN de cliente van dentro de la S-VLAN 2010 de la zona: el BNG reconoce zona y cliente y caben más de 16 millones de combinaciones.">
+<defs><symbol id="o73-casa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/><path d="M10 21v-6h4v6"/></g></symbol></defs>
+<rect x="6" y="8" width="288" height="494" rx="12" class="caja"/>
+<text x="150" y="36" text-anchor="middle" class="t t-b">N:1</text>
+<use href="#o73-casa" x="20" y="64" width="26" height="26" class="ico"/>
+<text x="50" y="82" class="t t-s t-mono">ONT 0</text>
+<use href="#o73-casa" x="20" y="108" width="26" height="26" class="ico"/>
+<text x="50" y="126" class="t t-s t-mono">ONT 1</text>
+<use href="#o73-casa" x="20" y="152" width="26" height="26" class="ico"/>
+<text x="50" y="170" class="t t-s t-mono">ONT 2</text>
+<use href="#o73-casa" x="20" y="196" width="26" height="26" class="ico"/>
+<text x="50" y="214" class="t t-s t-mono">ONT 3</text>
+<use href="#o73-casa" x="20" y="240" width="26" height="26" class="ico"/>
+<text x="50" y="258" class="t t-s t-mono">ONT 4</text>
+<rect x="306" y="8" width="288" height="494" rx="12" class="caja"/>
+<text x="450" y="36" text-anchor="middle" class="t t-b">1:1, una etiqueta</text>
+<use href="#o73-casa" x="320" y="64" width="26" height="26" class="ico"/>
+<text x="350" y="82" class="t t-s t-mono">ONT 0</text>
+<use href="#o73-casa" x="320" y="108" width="26" height="26" class="ico"/>
+<text x="350" y="126" class="t t-s t-mono">ONT 1</text>
+<use href="#o73-casa" x="320" y="152" width="26" height="26" class="ico"/>
+<text x="350" y="170" class="t t-s t-mono">ONT 2</text>
+<use href="#o73-casa" x="320" y="196" width="26" height="26" class="ico"/>
+<text x="350" y="214" class="t t-s t-mono">ONT 3</text>
+<use href="#o73-casa" x="320" y="240" width="26" height="26" class="ico"/>
+<text x="350" y="258" class="t t-s t-mono">ONT 4</text>
+<rect x="606" y="8" width="288" height="494" rx="12" class="caja"/>
+<text x="750" y="36" text-anchor="middle" class="t t-b">Doble etiqueta</text>
+<use href="#o73-casa" x="620" y="64" width="26" height="26" class="ico"/>
+<text x="650" y="82" class="t t-s t-mono">ONT 0</text>
+<use href="#o73-casa" x="620" y="108" width="26" height="26" class="ico"/>
+<text x="650" y="126" class="t t-s t-mono">ONT 1</text>
+<use href="#o73-casa" x="620" y="152" width="26" height="26" class="ico"/>
+<text x="650" y="170" class="t t-s t-mono">ONT 2</text>
+<use href="#o73-casa" x="620" y="196" width="26" height="26" class="ico"/>
+<text x="650" y="214" class="t t-s t-mono">ONT 3</text>
+<use href="#o73-casa" x="620" y="240" width="26" height="26" class="ico"/>
+<text x="650" y="258" class="t t-s t-mono">ONT 4</text>
+<rect x="170" y="110" width="108" height="110" rx="10" class="c-enl"/>
+<text x="224" y="152" text-anchor="middle" class="t t-b">VLAN</text><text x="224" y="170" text-anchor="middle" class="t t-b">Internet</text><text x="224" y="188" text-anchor="middle" class="t t-s">todas las casas</text>
+<path d="M100 77 C135 77 135 165 168 165" class="ln s-enl" style="stroke-width:2"/>
+<path d="M100 121 C135 121 135 165 168 165" class="ln s-enl" style="stroke-width:2"/>
+<path d="M100 165 C135 165 135 165 168 165" class="ln s-enl" style="stroke-width:2"/>
+<path d="M100 209 C135 209 135 165 168 165" class="ln s-enl" style="stroke-width:2"/>
+<path d="M100 253 C135 253 135 165 168 165" class="ln s-enl" style="stroke-width:2"/>
+<line x1="400" y1="77" x2="470" y2="77" class="ln s-enl" style="stroke-width:2"/>
+<rect x="470" y="63" width="106" height="28" rx="6" class="c-enl"/><text x="523" y="82" text-anchor="middle" class="t t-b t-mono">1300</text>
+<line x1="400" y1="121" x2="470" y2="121" class="ln s-enl" style="stroke-width:2"/>
+<rect x="470" y="107" width="106" height="28" rx="6" class="c-enl"/><text x="523" y="126" text-anchor="middle" class="t t-b t-mono">1301</text>
+<line x1="400" y1="165" x2="470" y2="165" class="ln s-enl" style="stroke-width:2"/>
+<rect x="470" y="151" width="106" height="28" rx="6" class="c-enl"/><text x="523" y="170" text-anchor="middle" class="t t-b t-mono">1302</text>
+<line x1="400" y1="209" x2="470" y2="209" class="ln s-enl" style="stroke-width:2"/>
+<rect x="470" y="195" width="106" height="28" rx="6" class="c-enl"/><text x="523" y="214" text-anchor="middle" class="t t-b t-mono">1303</text>
+<line x1="400" y1="253" x2="470" y2="253" class="ln s-enl" style="stroke-width:2"/>
+<rect x="470" y="239" width="106" height="28" rx="6" class="c-enl"/><text x="523" y="258" text-anchor="middle" class="t t-b t-mono">1304</text>
+<rect x="752" y="52" width="132" height="220" rx="10" class="c-enl" style="stroke-width:2.6"/>
+<text x="818" y="292" text-anchor="middle" class="t t-b k-enl">S-VLAN 2010</text>
+<line x1="700" y1="77" x2="764" y2="77" class="ln s-enl" style="stroke-width:2"/>
+<rect x="764" y="64" width="108" height="26" rx="6" class="caja"/><text x="818" y="82" text-anchor="middle" class="t t-mono">C 1300</text>
+<line x1="700" y1="121" x2="764" y2="121" class="ln s-enl" style="stroke-width:2"/>
+<rect x="764" y="108" width="108" height="26" rx="6" class="caja"/><text x="818" y="126" text-anchor="middle" class="t t-mono">C 1301</text>
+<line x1="700" y1="165" x2="764" y2="165" class="ln s-enl" style="stroke-width:2"/>
+<rect x="764" y="152" width="108" height="26" rx="6" class="caja"/><text x="818" y="170" text-anchor="middle" class="t t-mono">C 1302</text>
+<line x1="700" y1="209" x2="764" y2="209" class="ln s-enl" style="stroke-width:2"/>
+<rect x="764" y="196" width="108" height="26" rx="6" class="caja"/><text x="818" y="214" text-anchor="middle" class="t t-mono">C 1303</text>
+<line x1="700" y1="253" x2="764" y2="253" class="ln s-enl" style="stroke-width:2"/>
+<rect x="764" y="240" width="108" height="26" rx="6" class="caja"/><text x="818" y="258" text-anchor="middle" class="t t-mono">C 1304</text>
+<text x="150" y="318" text-anchor="middle" class="t t-s t-m">VLAN usadas</text>
+<text x="150" y="336" text-anchor="middle" class="t t-b">1</text>
+<text x="450" y="318" text-anchor="middle" class="t t-s t-m">VLAN usadas</text>
+<text x="450" y="336" text-anchor="middle" class="t t-b">5</text>
+<text x="750" y="318" text-anchor="middle" class="t t-s t-m">VLAN usadas</text>
+<text x="750" y="336" text-anchor="middle" class="t t-b">1 + 5</text>
+<text x="150" y="362" text-anchor="middle" class="t t-s t-m">¿El BNG sabe quién es?</text>
+<text x="150" y="380" text-anchor="middle" class="t t-b k-warm">no: necesita</text>
+<text x="150" y="396" text-anchor="middle" class="t t-b k-warm">la identificación</text>
+<text x="450" y="362" text-anchor="middle" class="t t-s t-m">¿El BNG sabe quién es?</text>
+<text x="450" y="380" text-anchor="middle" class="t t-b">sí, por</text>
+<text x="450" y="396" text-anchor="middle" class="t t-b">la etiqueta</text>
+<text x="750" y="362" text-anchor="middle" class="t t-s t-m">¿El BNG sabe quién es?</text>
+<text x="750" y="380" text-anchor="middle" class="t t-b">sí: zona</text>
+<text x="750" y="396" text-anchor="middle" class="t t-b">y cliente</text>
+<text x="150" y="420" text-anchor="middle" class="t t-s t-m">¿Vecinos separados?</text>
+<text x="150" y="438" text-anchor="middle" class="t t-b k-warm">hay que aislar</text>
+<text x="450" y="420" text-anchor="middle" class="t t-s t-m">¿Vecinos separados?</text>
+<text x="450" y="438" text-anchor="middle" class="t t-b">sí</text>
+<text x="750" y="420" text-anchor="middle" class="t t-s t-m">¿Vecinos separados?</text>
+<text x="750" y="438" text-anchor="middle" class="t t-b">sí</text>
+<text x="150" y="462" text-anchor="middle" class="t t-s t-m">Clientes que caben</text>
+<text x="150" y="480" text-anchor="middle" class="t t-b">sin límite de VLAN</text>
+<text x="450" y="462" text-anchor="middle" class="t t-s t-m">Clientes que caben</text>
+<text x="450" y="480" text-anchor="middle" class="t t-b">hasta 4.094</text>
+<text x="750" y="462" text-anchor="middle" class="t t-s t-m">Clientes que caben</text>
+<text x="750" y="480" text-anchor="middle" class="t t-b">más de 16 millones</text>
+</svg></div><figcaption><b>Tres maneras de etiquetar a cinco vecinos.</b> Tres columnas. En N:1, las cinco casas entran a la misma VLAN de Internet: una sola tubería compartida, con un aviso de que los vecinos quedan en la misma red y hay que aislarlos. En 1:1 con una etiqueta, cada casa tiene su tubería, numerada del 1300 al 1304: la separación es completa, pero las tuberías se acaban en 4.094. En doble etiqueta, las cinco tuberías de cliente van dentro de una tubería de zona, la S-VLAN 2010: la separación es completa y el número de tuberías deja de ser un problema. Debajo de cada columna, cuántas VLAN usa, si el BNG reconoce al cliente por la etiqueta y cuántos clientes caben.</figcaption></figure></section>
+<section><h2>Doble etiqueta: la de afuera dice la zona, la de adentro el cliente</h2><div class="prose"><p>La doble etiqueta junta lo mejor de los dos modelos. Fibra Ejemplo la usa para Internet así:</p><ul><li>La <b>S-VLAN</b> dice la <b>zona</b>. Las 512 casas de Las Acacias, en los puertos 0/5/0 al 0/5/7, comparten la S-VLAN <b>2010</b>. Otra zona de la misma OLT tendrá otra.</li><li>La <b>C-VLAN</b> dice el <b>cliente</b> dentro de esa zona. Fibra Ejemplo eligió una regla que se lee a simple vista: mil, más cien por el número de puerto, más el número de ONT. La ONT 12 del puerto 0/5/3, que se escribe 0/5/3/12, tiene la C-VLAN <b>1312</b>; la ONT 40 del puerto 0/5/7, la 1740. La regla no es una norma: es una costumbre útil, porque quien ve la etiqueta en el BNG sabe en qué puerto buscar.</li></ul><p>Como las C-VLAN solo tienen que ser únicas dentro de su S-VLAN, la zona vecina puede reusar los mismos números 1000 a 1763 con otra S-VLAN. El techo pasa de 4.094 clientes a más de 16 millones.</p><p>Hay un beneficio más, que se nota en la red de agregación. Los switches que están entre la OLT y el BNG <b>solo miran la etiqueta de afuera</b>: para ellos, todo Las Acacias es una sola VLAN, la 2010, y la llevan entera de un lado a otro. No tienen que conocer a cada cliente ni guardar sus direcciones. El que lee las dos etiquetas es el BNG, que al recibir la pareja 2010/1312 sabe que la trama viene de la casa 0/5/3/12 y de su servicio de Internet.</p></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1060 600" style="min-width:740px" role="img" aria-label="Flujo de las etiquetas de Internet de ida y de vuelta. Uno: la computadora manda la trama sin etiqueta a la ONT. Dos: la ONT le pone la VLAN 100 y la sube por el GEM 1 hasta la OLT. Tres: la OLT cambia la 100 por la C-VLAN 1312, le agrega encima la S-VLAN 2010 y la manda por el enlace de subida; la agregación la reenvía mirando solo la 2010. Cuatro: el BNG lee las dos etiquetas, reconoce al cliente 0/5/3/12 y las quita. Cinco: la respuesta sale del BNG con 2010 y 1312. Seis: la OLT quita la 2010, cambia la 1312 por la 100 y elige el GEM 1 de la ONT 12. Siete: la trama baja por la PON con la VLAN 100. Ocho: la ONT quita la etiqueta y la entrega a la computadora.">
+  <defs>
+    <marker id="o74-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="130" height="46" rx="10" class="caja"/><text x="85" y="42" text-anchor="middle">Computadora</text>
+    <rect x="190" y="14" width="130" height="46" rx="10" class="caja"/><text x="255" y="35" text-anchor="middle">ONT</text><text x="255" y="52" text-anchor="middle" class="t t-s t-mono">0/5/3/12</text>
+    <rect x="370" y="14" width="130" height="46" rx="10" class="c-enl"/><text x="435" y="42" text-anchor="middle">OLT</text>
+    <rect x="550" y="14" width="130" height="46" rx="10" class="caja"/><text x="615" y="42" text-anchor="middle">Agregación</text>
+    <rect x="730" y="14" width="130" height="46" rx="10" class="caja"/><text x="795" y="42" text-anchor="middle">BNG</text>
+  </g>
+  <line x1="85" y1="60" x2="85" y2="560" class="vida"/>
+  <line x1="255" y1="60" x2="255" y2="560" class="vida"/>
+  <line x1="435" y1="60" x2="435" y2="560" class="vida"/>
+  <line x1="615" y1="60" x2="615" y2="560" class="vida"/>
+  <line x1="795" y1="60" x2="795" y2="560" class="vida"/>
+
+  <line x1="85" y1="104" x2="252" y2="104" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o74-fl)"/>
+  <text x="96" y="96" class="t">① sin etiqueta</text>
+  <line x1="255" y1="150" x2="432" y2="150" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o74-fl)"/>
+  <text x="264" y="142" class="t">② VLAN 100, GEM 1</text>
+  <rect x="345" y="166" width="180" height="44" rx="8" class="c-enl"/>
+  <text x="435" y="184" text-anchor="middle" class="t t-b">100 → C 1312</text><text x="435" y="201" text-anchor="middle" class="t">+ S 2010 encima</text>
+  <line x1="435" y1="246" x2="792" y2="246" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o74-fl)"/>
+  <circle cx="615" cy="246" r="4" class="k-enl"/>
+  <text x="446" y="238" class="t">③ S 2010 / C 1312</text>
+  <text x="626" y="266" class="t t-s t-m">solo mira la 2010</text>
+  <rect x="700" y="276" width="190" height="56" rx="8" class="caja"/>
+  <text x="795" y="296" text-anchor="middle" class="t t-b">④ 2010/1312 =</text><text x="795" y="312" text-anchor="middle" class="t">cliente 0/5/3/12, Internet</text><text x="795" y="327" text-anchor="middle" class="t t-s t-m">quita las dos</text>
+
+  <line x1="795" y1="372" x2="438" y2="372" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o74-fl)"/>
+  <circle cx="615" cy="372" r="4" class="k-enl"/>
+  <text x="626" y="364" class="t">⑤ S 2010 / C 1312</text>
+  <rect x="320" y="388" width="230" height="56" rx="8" class="c-enl"/>
+  <text x="435" y="406" text-anchor="middle" class="t t-b">⑥ quita la 2010,</text><text x="435" y="422" text-anchor="middle" class="t">1312 → 100</text><text x="435" y="437" text-anchor="middle" class="t t-s">al GEM 1 de la ONT 12</text>
+  <line x1="435" y1="482" x2="258" y2="482" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o74-fl)"/>
+  <text x="268" y="474" class="t">⑦ VLAN 100, GEM 1</text>
+  <line x1="255" y1="530" x2="88" y2="530" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o74-fl)"/>
+  <text x="96" y="522" class="t">⑧ sin etiqueta</text>
+
+  <g class="t t-xs t-b">
+    <path d="M910 90v250" class="ln s-enl" style="stroke-width:3"/>
+    <text x="922" y="190" class="k-enl">IDA</text>
+    <path d="M910 356v190" class="ln s-enl" style="stroke-width:3"/>
+    <text x="922" y="440" class="k-enl">VUELTA</text>
+  </g>
+  <g class="t t-s">
+    <text x="922" y="214" class="t-m">casa: ninguna</text>
+    <text x="922" y="230" class="t-m">PON: 100</text>
+    <text x="922" y="246" class="t-m">subida: 2010</text>
+    <text x="922" y="262" class="t-m">y 1312</text>
+    <text x="922" y="460" class="t-m">cada equipo</text>
+    <text x="922" y="476" class="t-m">deshace lo</text>
+    <text x="922" y="492" class="t-m">que hizo</text>
+  </g>
+  <text x="530" y="590" text-anchor="middle" class="t t-s t-m">Todas las flechas son de la capa de enlace. Las VLAN son las de Las Acacias.</text>
+</svg></div><figcaption><b>El viaje de las etiquetas de Internet, de ida y de vuelta.</b> Cinco participantes: la computadora de la casa, la ONT, la OLT, la agregación y el BNG; el tiempo corre hacia abajo. De ida (① a ④): la computadora manda la trama sin etiqueta; la ONT le pone la VLAN 100 y la sube por el GEM 1; la OLT cambia la 100 por la C-VLAN 1312 y le agrega encima la S-VLAN 2010; la agregación la lleva mirando solo la 2010; el BNG lee las dos, reconoce al cliente 0/5/3/12 y quita ambas. De vuelta (⑤ a ⑧) cada equipo deshace lo que hizo: el BNG pone 2010/1312, la OLT quita la 2010, cambia la 1312 por la 100 y mete la trama en el GEM 1 de esa ONT, y la ONT quita la 100. Las flechas son de la capa de enlace; a la derecha, qué etiquetas lleva la trama en cada tramo.</figcaption></figure><div class="prose"><p>Cada etiqueta suma 4 bytes a la trama. Con dos, una trama de 1.518 bytes pasa a 1.526, y todos los equipos del camino tienen que aceptar ese tamaño. Olvidarlo produce fallas raras: páginas que cargan a medias y descargas que se cortan.</p><p>Ahora prueba los tres modelos con cinco vecinos de Las Acacias.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Asignación de VLAN</h3></div><p class="hint">Elige el modelo para Internet (N:1, 1:1 con una etiqueta o doble etiqueta) y da de alta, uno por uno, a cinco clientes de Las Acacias con tres servicios: Internet, voz y TV. Mira las líneas que salen de cada casa, las VLAN que aparecen en el enlace de subida y la lectura: cuántas VLAN usa el modelo, si el BNG reconoce al cliente por la etiqueta, si los vecinos quedan en la misma red y cuántos clientes caben antes de que se acaben las VLAN.</p><style>
+[id="07-lab-1"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="07-lab-1"] .o7a-desl{overflow-x:auto}
+[id="07-lab-1"] svg .caja{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="07-lab-1"] svg .apag{opacity:.3}
+[id="07-lab-1"] svg .olt{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.6}
+[id="07-lab-1"] svg .tx{fill:var(--ink);font-size:13px}
+[id="07-lab-1"] svg .tm{fill:var(--muted);font-size:12px}
+[id="07-lab-1"] svg .tb{fill:var(--ink);font-size:13px;font-weight:700}
+[id="07-lab-1"] svg .mono{font-family:var(--f-mono);font-size:12px;fill:var(--ink)}
+[id="07-lab-1"] .o7a-ley i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+<div class="btns" role="group" aria-label="Modelo de VLAN para Internet">
+  <button type="button" data-m="n1" aria-pressed="false">N:1 (una VLAN para todos)</button>
+  <button type="button" data-m="11" aria-pressed="false">1:1 con una etiqueta</button>
+  <button type="button" data-m="qq" aria-pressed="true">Doble etiqueta (QinQ)</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Clientes dados de alta <output id="o7a-nv">3</output><input type="range" id="o7a-n" min="1" max="5" step="1" value="3" aria-label="Número de clientes dados de alta"></label>
+</div>
+<div class="o7a-desl"><svg id="o7a-svg" viewBox="0 0 640 340" role="img" aria-label="Cinco casas de Las Acacias, la OLT y las VLAN que salen por el enlace de subida según el modelo elegido"></svg></div>
+<div class="legend o7a-ley"><span><i style="background:var(--c-red)"></i>Internet</span><span><i style="background:var(--c-apl)"></i>Voz</span><span><i style="background:var(--c-tra)"></i>TV (baja)</span></div>
+<div class="readout texto" id="o7a-out" aria-live="polite"></div>
+<p class="hint">Regla de Fibra Ejemplo para la C-VLAN: 1.000 + 100 × puerto + ONT. En N:1, la VLAN 10 de Internet es un ejemplo; Fibra Ejemplo no la usa.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe tú las etiquetas en bytes</h3></div><p>Vas a pedirle a Python que arme las etiquetas de un cliente de Las Acacias y las muestre como bytes, tal como viajan por el cable. Necesitas Python 3 instalado. No se envía nada a la red.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python -c "import struct; print(struct.pack('!HHHH', 0x88A8, 2010, 0x8100, 1312).hex(' '))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import struct; print(struct.pack('!HH', 0x8100, (5 &lt;&lt; 13) | 30).hex(' '))"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -c "import struct; print(struct.pack('!HHHH', 0x88A8, 2010, 0x8100, 1312).hex(' '))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import struct; print(struct.pack('!HH', 0x8100, (5 &lt;&lt; 13) | 30).hex(' '))"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>El primer comando arma la doble etiqueta de Internet del cliente 0/5/3/12: S-VLAN 2010 y C-VLAN 1312, sin prioridad. Anota los ocho bytes que imprime.</span></li><li><span>Separa los bytes de a dos: el TPID de afuera, el número de la S-VLAN, el TPID de adentro y el número de la C-VLAN. Convierte <code>07 da</code> y <code>05 20</code> a decimal con la calculadora del sistema en modo programador.</span></li><li><span>El segundo comando arma la etiqueta de la voz: VLAN 30 con prioridad 5. Compara sus dos últimos bytes con los de una VLAN 30 sin prioridad (que serían <code>00 1e</code>).</span></li></ol><p><b>Qué observar:</b> la primera línea es <code>88 a8 07 da 81 00 05 20</code>: <code>88 a8</code> anuncia la etiqueta de afuera, <code>07 da</code> es 2010, <code>81 00</code> anuncia la de adentro y <code>05 20</code> es 1312. En la segunda, <code>81 00 a0 1e</code>, el número 30 (<code>1e</code>) sigue en su lugar y la prioridad 5 ocupa los tres bits más altos, por eso el primer byte pasa de <code>00</code> a <code>a0</code>. Así de poco ocupa decirle a toda la red «esto es voz, atiéndelo primero».</p></div></section>
+<section><h2>El puerto de servicio: la regla que une un canal GEM con una VLAN</h2><div class="prose"><p>Hasta aquí, la idea. En la OLT, esa idea se escribe con una pieza de configuración que la mayoría de las marcas llama <b>puerto de servicio</b> (<i>service port</i>); otras la llaman flujo de servicio (<i>service flow</i>) o puerto virtual. No es un puerto físico: es <b>una regla</b>, una línea en una tabla, que dice:</p><blockquote><p>lo que llegue de <b>esta ONT</b>, por <b>este puerto GEM</b>, con <b>esta VLAN de la casa</b>, sale por el enlace de subida con <b>esta VLAN de la red</b> (y al revés).</p></blockquote><p>Cada puerto de servicio une, entonces, cinco datos: la ubicación de la ONT (marco/ranura/puerto/ONT), el puerto GEM, la VLAN que pone la ONT, la VLAN o el par de VLAN de la red y, casi siempre, un perfil de tráfico con los límites que vimos en el capítulo 6. Para el cliente 0/5/3/12 de Las Acacias quedan así:</p><div class="tbl"><table><thead><tr><th>Servicio</th><th>ONT</th><th>GEM</th><th>VLAN de la casa</th><th>VLAN de la red</th><th>Recibe</th></tr></thead><tbody><tr><td>Internet</td><td>0/5/3/12</td><td>1</td><td>100</td><td>S 2010 / C 1312</td><td>el BNG</td></tr><tr><td>Voz</td><td>0/5/3/12</td><td>2</td><td>30</td><td>30</td><td>la plataforma de voz</td></tr><tr><td>Gestión</td><td>0/5/3/12</td><td>3</td><td>50</td><td>50</td><td>el ACS</td></tr><tr><td>TV</td><td>todo el puerto 0/5/3</td><td>multicast</td><td>—</td><td>40</td><td>(baja desde la cabecera)</td></tr></tbody></table></div><p>La TV es distinta: no tiene un puerto de servicio por cliente, porque el canal multicast de bajada es uno solo para todo el puerto PON. Se configura una vez por puerto, y el capítulo 8 explica cómo.</p><p>La cuenta para Las Acacias es sencilla: 512 casas con tres puertos de servicio cada una son <b>1.536 reglas</b>, más la configuración de TV de los ocho puertos. Nadie las escribe a mano: las crea el aprovisionamiento a partir del perfil del plan, como se verá en el capítulo 9. Pero conviene saber que existen, por dos razones. La primera es que las OLT tienen un máximo de puertos de servicio por tarjeta y por equipo, que se consulta en la hoja de datos y puede limitar cuántos servicios por cliente se pueden ofrecer. La segunda es que <b>un puerto de servicio que falta es un servicio que no funciona</b>, aunque la ONT esté en línea con luz perfecta. Es una de las primeras cosas que mira el NOC cuando un cliente tiene Internet pero no tono.</p></div><figure class="fig fig-esquema" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:740px" role="img" aria-label="Los puertos de servicio de una casa. A la izquierda la ONT 0/5/3/12 con sus canales: GEM 1 de Internet con la VLAN 100, GEM 2 de voz con la VLAN 30, GEM 3 de gestión con la VLAN 50, y el canal multicast compartido de TV. En el medio, la tabla de puertos de servicio de la OLT con una fila por regla: Internet de la VLAN 100 a S 2010 y C 1312, voz de la 30 a la 30, gestión de la 50 a la 50, y la TV configurada una vez para todo el puerto en la VLAN 40. A la derecha, las VLAN que salen y entran por el enlace de subida. Si se borra una fila, se corta solo ese servicio.">
+  <defs>
+    <marker id="o75-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o75-ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+  </defs>
+  <rect x="14" y="40" width="200" height="300" rx="12" class="caja"/>
+  <text x="114" y="66" text-anchor="middle" class="t t-b">ONT 0/5/3/12</text>
+  <g class="t">
+    <rect x="28" y="88" width="172" height="44" rx="7" class="c-fis"/><text x="40" y="106" class="t-b">GEM 1 · Internet</text><text x="40" y="123" class="t-s">VLAN de la casa 100</text>
+    <rect x="28" y="150" width="172" height="44" rx="7" class="c-fis"/><text x="40" y="168" class="t-b">GEM 2 · Voz</text><text x="40" y="185" class="t-s">VLAN de la casa 30</text>
+    <rect x="28" y="212" width="172" height="44" rx="7" class="c-fis"/><text x="40" y="230" class="t-b">GEM 3 · Gestión</text><text x="40" y="247" class="t-s">VLAN de la casa 50</text>
+    <rect x="28" y="274" width="172" height="44" rx="7" class="c-fis" style="stroke-dasharray:5 4"/><text x="40" y="292" class="t-b">Multicast · TV</text><text x="40" y="309" class="t-s">compartido, solo bajada</text>
+  </g>
+  <text x="114" y="362" text-anchor="middle" class="t t-s k-fis">canales dentro de la PON</text>
+
+  <rect x="258" y="14" width="440" height="330" rx="12" class="c-enl"/>
+  <text x="478" y="38" text-anchor="middle" class="t t-b">Puertos de servicio de la OLT</text>
+  <g class="t t-s t-b t-m">
+    <text x="276" y="72">ONT</text><text x="376" y="72">GEM</text><text x="430" y="72">VLAN casa</text><text x="540" y="72">VLAN de la red</text>
+  </g>
+  <g class="t">
+    <rect x="268" y="88" width="420" height="44" rx="6" class="caja"/>
+    <text x="276" y="115" class="t-mono">0/5/3/12</text><text x="384" y="115">1</text><text x="448" y="115">100</text><text x="500" y="115">→</text><text x="540" y="115" class="t-b">S 2010 / C 1312</text>
+    <rect x="268" y="150" width="420" height="44" rx="6" class="caja"/>
+    <text x="276" y="177" class="t-mono">0/5/3/12</text><text x="384" y="177">2</text><text x="448" y="177">30</text><text x="500" y="177">→</text><text x="540" y="177" class="t-b">30</text>
+    <rect x="268" y="212" width="420" height="44" rx="6" class="caja"/>
+    <text x="276" y="239" class="t-mono">0/5/3/12</text><text x="384" y="239">3</text><text x="448" y="239">50</text><text x="500" y="239">→</text><text x="540" y="239" class="t-b">50</text>
+    <rect x="268" y="274" width="420" height="44" rx="6" class="caja" style="stroke-dasharray:5 4"/>
+    <text x="276" y="293" class="t-mono">todo 0/5/3</text><text x="376" y="301" class="t-s">mult.</text><text x="448" y="301">—</text><text x="500" y="301">←</text><text x="540" y="301" class="t-b">40</text>
+    <text x="276" y="311" class="t-s t-m">una vez por puerto</text>
+  </g>
+  <line x1="200" y1="110" x2="266" y2="110" class="ln s-fis" style="stroke-width:2"/>
+  <line x1="200" y1="172" x2="266" y2="172" class="ln s-fis" style="stroke-width:2"/>
+  <line x1="200" y1="234" x2="266" y2="234" class="ln s-fis" style="stroke-width:2"/>
+  <line x1="266" y1="296" x2="204" y2="296" class="ln s-fis" style="stroke-width:2" marker-end="url(#o75-ff)"/>
+
+  <rect x="760" y="40" width="186" height="300" rx="12" class="caja"/>
+  <text x="853" y="66" text-anchor="middle" class="t t-b">Enlace de subida</text>
+  <g class="t t-b k-enl">
+    <text x="798" y="115">2010/1312 → BNG</text>
+    <text x="798" y="177">30 → voz</text>
+    <text x="798" y="239">50 → ACS</text>
+    <text x="798" y="301">40 ← cabecera</text>
+  </g>
+  <line x1="688" y1="110" x2="790" y2="110" class="ln s-enl" style="stroke-width:2" marker-end="url(#o75-fl)"/>
+  <line x1="688" y1="172" x2="790" y2="172" class="ln s-enl" style="stroke-width:2" marker-end="url(#o75-fl)"/>
+  <line x1="688" y1="234" x2="790" y2="234" class="ln s-enl" style="stroke-width:2" marker-end="url(#o75-fl)"/>
+  <line x1="790" y1="296" x2="692" y2="296" class="ln s-enl" style="stroke-width:2" marker-end="url(#o75-fl)"/>
+  <text x="478" y="380" text-anchor="middle" class="t t-m">Cada fila es una regla, y sirve en los dos sentidos. Si falta una, se corta solo ese servicio.</text>
+</svg></div><figcaption><b>Los puertos de servicio de una casa.</b> A la izquierda, la ONT 0/5/3/12 con sus tres canales GEM de subida y bajada y el canal multicast compartido. En el medio, la tabla de puertos de servicio de la OLT: una fila por regla, que une el canal y la VLAN de la casa con la VLAN de la red. A la derecha, el enlace de subida con las VLAN que salen: el par 2010/1312, la 30 y la 50, y la 40 que entra. Si se borra una fila, se corta solo ese servicio: las otras dos siguen funcionando.</figcaption></figure></section>
+<section><h2>Traducir etiquetas: la VLAN de la casa no tiene por qué ser la de la red</h2><div class="prose"><p>En la tabla anterior hay un detalle a propósito: la ONT etiqueta Internet con la VLAN <b>100</b>, pero el BNG recibe <b>2010/1312</b>. Alguien cambió la etiqueta por el camino. Eso se llama <b>traducción de VLAN</b> (<i>VLAN translation</i>), y es una de las herramientas más útiles de la OLT.</p><p>¿Para qué tomarse la molestia? Porque así <b>todas las ONT del operador se configuran igual</b>. Las 512 de Las Acacias, y las cien mil de Fibra Ejemplo, ponen la VLAN 100 a Internet, la 30 a la voz y la 50 a la gestión. Nadie que instale, mire o configure una ONT tiene que saber en qué zona está. La numeración de la red, en cambio, la decide el área de red como más le convenga, y puede cambiarla sin tocar ninguna casa. La VLAN 100 que aparecía en el diagrama del capítulo 1 era justamente esa: la de la casa.</p><p>La OLT sabe hacer tres operaciones con las etiquetas, y cada una tiene su contraria en el sentido de vuelta:</p><div class="tbl"><table><thead><tr><th>Operación</th><th>En inglés</th><th>De subida</th><th>De bajada</th></tr></thead><tbody><tr><td>Agregar una etiqueta</td><td><i>push</i></td><td>pone la S-VLAN 2010 encima</td><td>la quita</td></tr><tr><td>Cambiar el número</td><td><i>translate</i> o <i>swap</i></td><td>cambia la 100 por la 1312</td><td>cambia la 1312 por la 100</td></tr><tr><td>Quitar una etiqueta</td><td><i>pop</i></td><td>quita la etiqueta de la casa</td><td>la vuelve a poner</td></tr></tbody></table></div><p>Las tres pueden tocar también la prioridad: la OLT puede copiar la que trae la trama o escribir una propia, por ejemplo un 5 para toda la voz, sin confiar en lo que diga la casa.</p><p>Hay un matiz sobre <b>dónde</b> se hace cada cosa. Lo que describe el Broadband Forum para GPON es que la ONT pone o traduce la etiqueta de adentro y la OLT agrega la de afuera. En la práctica, según la marca y el diseño, la traducción de la 100 a la 1312 la puede hacer la ONT, por orden de la OLT, o la propia OLT. Para el resto de la red da igual: lo que sale por el enlace de subida es lo mismo. Cómo recibe la ONT esas órdenes, por OMCI, está en el curso <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT: el equipo en casa del cliente</a>.</p></div></section>
+<section><h2>Los modelos de referencia del Broadband Forum (TR-101 y TR-156)</h2><div class="prose"><p>Todo esto no lo inventó cada operador por su cuenta. El <b>Broadband Forum</b>, el consorcio de fabricantes y operadores de banda ancha que también publica TR-069, escribió las reglas en dos informes técnicos que casi todas las OLT del mercado siguen.</p><p><b>TR-101</b> (<i>Migration to Ethernet-Based Broadband Aggregation</i>, migración a una agregación de banda ancha basada en Ethernet) es de 2006, cuando todavía se llamaba «agregación DSL», y su segunda edición, de 2011, le dio el nombre actual. Nació cuando los operadores de DSL pasaron a Ethernet, y definió la arquitectura que todavía se usa: un <b>nodo de acceso</b> (<i>Access Node</i>), que en ese entonces era el equipo de DSL de la central, una red de agregación Ethernet y un BNG. Ahí están definidos los modelos N:1 y 1:1, el uso de dos etiquetas para escalar el espacio de VLAN «a unos 16 millones», la identificación de la línea en los pedidos del cliente y el manejo de IGMP para la TV en el nodo de acceso. También nombra los dos bordes del nodo de acceso: el <b>punto U</b>, del lado del cliente, y el <b>punto V</b>, del lado de la red.</p><p><b>TR-156</b> (<i>Using GPON Access in the context of TR-101</i>, uso del acceso GPON en el contexto de TR-101) es de 2008, y su cuarta edición, de 2017, suma XGS-PON. Su idea central cabe en una frase: <b>en GPON, el nodo de acceso de TR-101 está repartido entre la OLT y la ONT</b>. La ONT se encarga del punto U, donde se enchufa la casa, y la OLT del punto V, el enlace de subida. TR-156 dice qué le toca a cada una: la ONT etiqueta o traduce lo que entra de la casa, la OLT agrega o pasa la etiqueta de afuera, las C-VLAN de cada S-VLAN tienen que ser únicas, la OLT tiene que poder apagar el aprendizaje de MAC en las VLAN 1:1 y la TV se manda por un único canal multicast compartido.</p><p>Sirven para algo concreto: cuando dos marcas usan palabras distintas para lo mismo, o un proveedor promete que su equipo «cumple TR-156», hay un documento público con el que comparar.</p></div></section>
+<section><h2>Elegir un modelo: costo, seguridad y facilidad de diagnóstico</h2><div class="prose"><p>No hay un modelo correcto para todo. Cada servicio tiene sus necesidades, y por eso lo común es mezclar.</p><div class="tbl"><table><thead><tr><th>Criterio</th><th>N:1</th><th>1:1 con una etiqueta</th><th>Doble etiqueta</th></tr></thead><tbody><tr><td>VLAN que hay que crear</td><td>una por servicio</td><td>una por cliente</td><td>una por zona, más una por cliente dentro</td></tr><tr><td>Clientes que caben</td><td>sin límite de VLAN</td><td>hasta 4.094</td><td>más de 16 millones</td></tr><tr><td>Separación entre vecinos</td><td>hay que configurarla</td><td>viene sola</td><td>viene sola</td></tr><tr><td>El BNG reconoce al cliente por la etiqueta</td><td>no: necesita la identificación de línea</td><td>sí</td><td>sí</td></tr><tr><td>Diagnóstico desde la red</td><td>buscar entre todas las direcciones de la VLAN</td><td>la etiqueta dice el cliente</td><td>la etiqueta dice la zona y el cliente</td></tr><tr><td>Sirve para TV multicast</td><td>sí: una copia para todos</td><td>no: haría una copia por cliente</td><td>no, por la misma razón</td></tr><tr><td>Trabajo en el BNG</td><td>poco</td><td>mucho, y con techo</td><td>mucho, pero ordenado por zona</td></tr></tbody></table></div><p>Con esa tabla, la decisión de Fibra Ejemplo se explica sola:</p><ul><li><b>Internet, doble etiqueta 1:1.</b> Es el servicio donde más importa saber de quién es cada trama: el BNG reconoce al cliente por la pareja de etiquetas, cada casa queda aislada sin configuración extra y el NOC encuentra un problema leyendo dos números. La S-VLAN por zona deja que la agregación no se entere de cada cliente.</li><li><b>Voz, N:1 en la VLAN 30.</b> Todos los teléfonos hablan con una misma plataforma de voz, que tiene sus propias claves para reconocer a cada línea. Una VLAN compartida es más simple, y la prioridad 5 de la etiqueta la protege.</li><li><b>TV, N:1 en la VLAN 40.</b> No hay otra forma razonable: el multicast funciona porque todos comparten el mismo canal. Es el tema del capítulo 8.</li><li><b>Gestión de las ONT, N:1 en la VLAN 50.</b> Todas las ONT hablan con el mismo servidor de gestión, el <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración), y conviene que esa red esté apartada de la del cliente. Cómo trabaja el ACS está en <a href="https://aaramirez.github.io/gestion-remota-de-equipos/temario.html" target="_blank" rel="noopener">Gestión remota de equipos</a>.</li></ul><p>Como cada servicio sale por su VLAN hacia un equipo distinto, una VLAN equivocada no rompe la luz ni los otros servicios: manda ese servicio a la puerta equivocada. El cliente lo vive como «tengo Internet pero no tono» o «el técnico dice que todo está bien, pero no navego». Pruébalo.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El cruce</h3></div><p class="hint">Una casa de Las Acacias, la 0/5/3/12, tiene sus tres servicios bien configurados, y su vecina de puerto, la 0/5/3/13, también. Cambia la VLAN de red de cualquiera de los servicios, por ejemplo pon la voz en la VLAN de Internet o la gestión en la VLAN de voz, o dale a la vecina la misma C-VLAN que a la casa. Mira a qué equipo llega cada servicio, qué ve el BNG y qué siente el cliente.</p><style>
+[id="07-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="07-lab-2"] .o7b-desl{overflow-x:auto}
+[id="07-lab-2"] svg .caja{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="07-lab-2"] svg .olt{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.6}
+[id="07-lab-2"] svg .mal{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2}
+[id="07-lab-2"] svg .tx{fill:var(--ink);font-size:13px}
+[id="07-lab-2"] svg .tm{fill:var(--muted);font-size:12px}
+[id="07-lab-2"] svg .tb{fill:var(--ink);font-size:13px;font-weight:700}
+[id="07-lab-2"] svg .tw{fill:var(--warm);font-size:12px;font-weight:700}
+</style>
+<div class="opciones">
+  <label>Internet de la casa 0/5/3/12 sale por
+    <select id="o7b-i">
+      <option value="q" selected>S 2010 / C 1312 (correcta)</option>
+      <option value="30">VLAN 30 (la de voz)</option>
+      <option value="50">VLAN 50 (la de gestión)</option>
+    </select></label>
+  <label>Voz de la casa sale por
+    <select id="o7b-v">
+      <option value="30" selected>VLAN 30 (correcta)</option>
+      <option value="q">S 2010 / C 1312 (la de Internet)</option>
+      <option value="50">VLAN 50 (la de gestión)</option>
+    </select></label>
+  <label>Gestión de la ONT sale por
+    <select id="o7b-g">
+      <option value="50" selected>VLAN 50 (correcta)</option>
+      <option value="q">S 2010 / C 1312 (la de Internet)</option>
+      <option value="30">VLAN 30 (la de voz)</option>
+    </select></label>
+  <label>Internet de la vecina 0/5/3/13 sale por
+    <select id="o7b-x">
+      <option value="1313" selected>S 2010 / C 1313 (correcta)</option>
+      <option value="1312">S 2010 / C 1312 (la misma de la casa)</option>
+    </select></label>
+</div>
+<div class="btns"><button type="button" id="o7b-r">Volver a la configuración correcta</button></div>
+<div class="o7b-desl"><svg id="o7b-svg" viewBox="0 0 640 330" role="img" aria-label="Los servicios de la casa y de la vecina, la OLT y el equipo al que llega cada servicio según la VLAN elegida"></svg></div>
+<div class="readout texto" id="o7b-out" aria-live="polite"></div>
+<p class="hint">Cada VLAN de red lleva a un equipo distinto: el par 2010/C al BNG, la 30 a la plataforma de voz y la 50 al ACS. Las consecuencias son las típicas; cada marca y cada BNG tienen sus matices.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región habilitó una tarjeta nueva para un barrio y, para ganar tiempo, copió la plantilla de puertos de servicio de otra zona. La plantilla traía la S-VLAN de esa otra zona. Los clientes nuevos navegaban sin problema, porque el BNG aceptaba esa S-VLAN, pero sus sesiones aparecían registradas con la ubicación del otro barrio. El error salió a la luz semanas después, cuando un corte programado en la otra zona generó reclamos de clientes que, según los sistemas, no deberían haberse enterado. La corrección fue cambiar la plantilla y volver a aplicarla al barrio nuevo en una ventana de madrugada; la lección fue revisar la S-VLAN en cada alta de tarjeta, y dejar que el sistema de aprovisionamiento la calcule a partir de la zona en lugar de copiarla.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un cliente tiene un servicio y no otro, la pregunta útil es qué VLAN lleva cada uno. Si la OLT ve la ONT en línea, la luz está bien; si Internet funciona y la voz no, lo primero es mirar el puerto de servicio de la voz de esa ONT: que exista, que use el GEM 2 y que salga por la VLAN 30. Para el NOC, la doble etiqueta tiene una ventaja diaria: una alarma o un registro del BNG que diga «2010/1312» ya dice la zona y el puerto donde buscar.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la que vuelve a aparecer en todo el aprovisionamiento: <b>cada servicio y cada cliente salen de la OLT con una etiqueta que dice quién es; un error de etiqueta es un servicio que no llega.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la OLT tiene que traducir entre canales GEM y VLAN?</summary><p>Porque dentro de la PON los servicios se separan por puertos GEM, pero en el enlace de subida solo hay tramas Ethernet; la etiqueta VLAN es lo único que dice de quién es cada trama y qué servicio lleva.</p></details><details><summary>¿Cuántas VLAN útiles da una etiqueta 802.1Q y cuántas combinaciones dan dos?</summary><p>4.094 (del 1 al 4094, porque el 0 y el 4095 están reservados); con dos etiquetas, 4.094 × 4.094, unos 16,7 millones.</p></details><details><summary>¿Qué gana un operador con el modelo 1:1 frente al N:1, y qué pierde?</summary><p>Gana separación total entre clientes e identificación por la etiqueta, sin configuración extra; pierde simplicidad y, con una sola etiqueta, se queda sin VLAN a partir de 4.094 clientes.</p></details><details><summary>En la doble etiqueta de Fibra Ejemplo, ¿qué dice la S-VLAN 2010 y qué dice la C-VLAN 1312?</summary><p>La S-VLAN 2010 dice que la trama es de la zona Las Acacias; la C-VLAN 1312, que es del cliente de la ONT 12 del puerto 0/5/3.</p></details><details><summary>¿Qué une un puerto de servicio?</summary><p>Una ONT (marco/ranura/puerto/ONT), un puerto GEM y la VLAN de la casa con la VLAN de la red, en los dos sentidos, normalmente con un perfil de tráfico.</p></details><details><summary>¿Por qué todas las ONT de Fibra Ejemplo usan la VLAN 100 para Internet si el BNG recibe otra?</summary><p>Para que todas se configuren igual; la OLT traduce la 100 a la VLAN de la red de cada cliente y zona, que el área de red puede numerar y cambiar sin tocar las casas.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué en muchas redes se evita usar la VLAN 1?<small>Pista: busca «VLAN 1 default VLAN best practices».</small></li><li>¿Por qué algunos equipos usan el TPID 0x9100 para la etiqueta de afuera, en lugar del 0x88A8?<small>Pista: busca «QinQ TPID 0x9100».</small></li><li>¿Qué es la MTU y qué pasa en una red cuando un enlace no acepta tramas de más de 1.518 bytes?<small>Pista: busca «MTU baby giant frames QinQ».</small></li><li>¿Qué es un LAG y cómo decide LACP por cuál de los enlaces va cada trama?<small>Pista: busca «IEEE 802.1AX LACP hashing».</small></li><li>¿Qué es IEEE 802.1ah (PBB, <i>MAC-in-MAC</i>) y en qué se diferencia de la doble etiqueta?<small>Pista: busca «Provider Backbone Bridges 802.1ah».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/04-ethernet-y-switching.html" target="_blank" rel="noopener">Ethernet y switching, capítulo 4 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://www.broadband-forum.org/pdfs/tr-101-2-0-0.pdf" target="_blank" rel="noopener">TR-101: Migration to Ethernet-Based Broadband Aggregation, edición 2 (Broadband Forum, inglés) <small>norma</small></a><a class="vid" href="https://www.broadband-forum.org/pdfs/tr-156-4-0-0.pdf" target="_blank" rel="noopener">TR-156: Using GPON Access in the context of TR-101, edición 4 (Broadband Forum, inglés) <small>norma</small></a><a class="vid" href="https://en.wikipedia.org/wiki/IEEE_802.1ad" target="_blank" rel="noopener">IEEE 802.1ad (Wikipedia, inglés) <small>lectura</small></a><a class="vid" href="https://wiki.wireshark.org/VLAN" target="_blank" rel="noopener">VLAN en la wiki de Wireshark (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const root=document.querySelector('[id="07-lab-1"]');
+  const CL=[{p:0,o:1},{p:0,o:2},{p:3,o:12},{p:3,o:13},{p:7,o:40}].map(c=>Object.assign(c,{id:'0/5/'+c.p+'/'+c.o,c:1000+100*c.p+c.o}));
+  const COL={i:'var(--c-red)',v:'var(--c-apl)',t:'var(--c-tra)'};
+  let modo='qq';
+  const fmt=x=>x.toLocaleString('es');
+  function dibujar(){
+    const n=+$('#o7a-n').value; $('#o7a-nv').textContent=n;
+    let h='';
+    // tuberías
+    const pipes=[];
+    if(modo==='n1'){pipes.push({k:'i',lab:'VLAN 10 · Internet de todos',y:70,h:60});}
+    else if(modo==='11'){for(let i=0;i<n;i++)pipes.push({k:'i'+i,lab:'VLAN '+CL[i].c,y:30+i*36,h:26});}
+    else {pipes.push({k:'S',lab:'',y:24,h:Math.max(60,n*34+28)});for(let i=0;i<n;i++)pipes.push({k:'i'+i,lab:'C '+CL[i].c,y:48+i*34,h:26,in:true});}
+    pipes.push({k:'v',lab:'VLAN 30 · voz',y:226,h:30});
+    pipes.push({k:'t',lab:'VLAN 40 · TV',y:276,h:30});
+    const P={};pipes.forEach(p=>P[p.k]=p);
+    // OLT
+    h+='<rect x="220" y="14" width="76" height="312" rx="10" class="olt"/><text x="258" y="36" text-anchor="middle" class="tb">OLT</text>';
+    h+='<text x="258" y="318" text-anchor="middle" class="tm">GEM→VLAN</text>';
+    // pipes
+    pipes.forEach(p=>{
+      if(p.k==='S'){h+='<rect x="400" y="'+p.y+'" width="232" height="'+p.h+'" rx="10" style="fill:var(--c-red);fill-opacity:.12;stroke:var(--c-red);stroke-width:2.4"/><text x="626" y="'+(p.y+16)+'" text-anchor="end" class="tb">S-VLAN 2010</text>';return;}
+      const c=p.k[0]==='i'?COL.i:p.k==='v'?COL.v:COL.t;
+      const x=p.in?414:400,w=p.in?150:232;
+      h+='<rect x="'+x+'" y="'+p.y+'" width="'+w+'" height="'+p.h+'" rx="6" style="fill:var(--card);stroke:'+c+';stroke-width:1.6"/>';
+      h+='<text x="'+(x+10)+'" y="'+(p.y+p.h/2+5)+'" class="'+(p.k[0]==='i'&&modo!=='n1'?'mono':'tx')+'">'+p.lab+'</text>';
+    });
+    // casas
+    const tvPorts=new Set();
+    CL.forEach((c,i)=>{
+      const y=24+i*62, on=i<n;
+      h+='<g class="'+(on?'':'apag')+'"><rect x="8" y="'+y+'" width="132" height="50" rx="8" class="caja"/>';
+      h+='<text x="18" y="'+(y+20)+'" class="tb">Casa '+(i+1)+'</text><text x="18" y="'+(y+40)+'" class="mono">'+c.id+'</text></g>';
+      if(!on)return;
+      tvPorts.add(c.p);
+      const ys=[y+12,y+25,y+38];
+      const dest=[modo==='n1'?P.i:P['i'+i],P.v,P.t];
+      ['i','v','t'].forEach((k,j)=>{
+        const d=dest[j], ty=d.y+d.h/2+(k==='i'&&modo==='n1'?(i-2)*8:0)+(k!=='i'?(i-2)*4:0);
+        h+='<line x1="140" y1="'+ys[j]+'" x2="220" y2="'+ys[j]+'" style="stroke:'+COL[k]+';stroke-width:2;'+(k==='t'?'stroke-dasharray:4 3':'')+'"/>';
+        h+='<path d="M296 '+ys[j]+' C350 '+ys[j]+' 350 '+ty+' '+(d.in?414:400)+' '+ty+'" fill="none" style="stroke:'+COL[k]+';stroke-width:1.8;'+(k==='t'?'stroke-dasharray:4 3':'')+'"/>';
+      });
+    });
+    $('#o7a-svg').innerHTML=h;
+    // lectura
+    const nV= modo==='n1'?3:modo==='11'?n+2:n+3;
+    const L=[];
+    L.push('<span class="big">'+nV+' VLAN en el enlace de subida para '+n+' cliente'+(n>1?'s':'')+'</span>');
+    const ej=CL.slice(0,n).map(c=>c.id+' → '+(modo==='n1'?'VLAN 10':modo==='11'?'VLAN '+c.c:'S 2010 / C '+c.c)).join(' · ');
+    L.push('<span>Internet sale así: '+ej+'</span>');
+    if(modo==='n1'){
+      L.push('<span class="warn">El BNG no sabe de quién es cada trama: todas llegan con la VLAN 10. La OLT tiene que agregar la identificación de línea a los pedidos del cliente (capítulo 10).</span>');
+      L.push('<span class="warn">Los '+n+' clientes están en la misma red Ethernet: la OLT tiene que aislarlos para que no se vean.</span>');
+      L.push('<span>Las VLAN no se acaban nunca: con 512 casas o con 100.000 clientes sigue siendo la VLAN 10. El límite pasa a ser la tabla de direcciones MAC de esa VLAN.</span>');
+    }else if(modo==='11'){
+      L.push('<span class="ok">El BNG reconoce al cliente por la etiqueta, y cada casa queda separada sin configurar nada más.</span>');
+      L.push('<span>Con una sola etiqueta caben 4.094 VLAN en todo el dominio. Las Acacias sola se lleva 512 más la de voz y la de TV; los 100.000 clientes de Fibra Ejemplo no caben: faltarían unas '+fmt(100000-4092)+'.</span>');
+    }else{
+      L.push('<span class="ok">El BNG lee la zona (2010) y el cliente (C-VLAN), y cada casa queda separada. La agregación solo ve la S-VLAN 2010.</span>');
+      L.push('<span>Las Acacias usa 1 S-VLAN y 512 C-VLAN. Otra zona reusa los mismos números con otra S-VLAN: caben 4.094 zonas de hasta 4.094 clientes, unos 16,7 millones.</span>');
+    }
+    const pts=[...tvPorts].sort().map(p=>'0/5/'+p);
+    L.push('<span>Voz: todos en la VLAN 30 (N:1). TV: baja una vez por puerto en la VLAN 40, aquí '+pts.length+' puerto'+(pts.length>1?'s':'')+' ('+pts.join(', ')+'), sin importar el modelo de Internet.</span>');
+    $('#o7a-out').innerHTML=L.join('');
+  }
+  root.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.m;root.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dibujar();}));
+  $('#o7a-n').addEventListener('input',dibujar);
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const DEST={q:'bng','30':'voz','50':'acs'};
+  const OK={i:'q',v:'30',g:'50'};
+  const NOM={i:'Internet',v:'Voz',g:'Gestión'};
+  const SRV={bng:{n:'BNG',y:40},voz:{n:'Plataforma de voz',y:140},acs:{n:'ACS (gestión)',y:240}};
+  const TXT={
+    'i-voz':'El router de la casa pide su conexión en la red de voz, donde ningún BNG le contesta: el cliente no navega. Además, su router queda en la misma VLAN que los teléfonos de toda la zona.',
+    'i-acs':'El router de la casa queda dentro de la red de gestión de las ONT: no navega, y es un riesgo serio, porque desde esa casa se alcanza la red que controla los equipos de todos los clientes.',
+    'v-bng':'El adaptador de voz pide dirección por la línea de Internet de la casa: el BNG ve dos equipos en la línea 2010/1312 y, según su regla, lo rechaza o le da una dirección de Internet. La plataforma de voz no lo ve: sin tono, o llamadas sin prioridad que se entrecortan.',
+    'v-acs':'Los mensajes del teléfono llegan a la red de gestión y la plataforma de voz nunca los ve: la línea queda sin tono.',
+    'g-bng':'La ONT busca al ACS por la línea de Internet de la casa y el BNG ve un equipo de más en esa línea. El ACS no la alcanza por su red protegida: atención no puede ver ni cambiar el equipo a distancia.',
+    'g-voz':'La ONT busca al ACS en la red de voz y no lo encuentra: los cambios que pide atención quedan pendientes para siempre.'
+  };
+  function calc(){
+    const s={i:$('#o7b-i').value,v:$('#o7b-v').value,g:$('#o7b-g').value}, vec=$('#o7b-x').value;
+    let h='';
+    h+='<rect x="8" y="14" width="150" height="250" rx="10" class="caja"/><text x="18" y="34" class="tb">Casa 0/5/3/12</text>';
+    h+='<rect x="8" y="276" width="150" height="44" rx="10" class="caja"/><text x="18" y="296" class="tb">Vecina</text><text x="18" y="312" class="tm">0/5/3/13 · Internet</text>';
+    h+='<rect x="228" y="14" width="70" height="306" rx="10" class="olt"/><text x="263" y="36" text-anchor="middle" class="tb">OLT</text>';
+    const usados={};
+    ['i','v','g'].forEach(k=>{const d=DEST[s[k]];(usados[d]=usados[d]||[]).push(k);});
+    (usados.bng=usados.bng||[]).push(vec==='1312'?'x':'y');
+    Object.keys(SRV).forEach(d=>{
+      const u=usados[d]||[], S=SRV[d];
+      const mal=u.some(k=>k==='x'||(k!=='y'&&DEST[OK[k]]!==d))||u.filter(k=>k!=='x'&&k!=='y').length>1;
+      h+='<rect x="440" y="'+S.y+'" width="194" height="56" rx="10" class="'+(mal?'mal':'caja')+'"/><text x="452" y="'+(S.y+24)+'" class="tb">'+S.n+'</text>';
+      const q=(usados[d]||[]).map(k=>k==='x'||k==='y'?'vecina':NOM[k]).join(', ');
+      h+='<text x="452" y="'+(S.y+44)+'" class="'+(mal?'tw':'tm')+'"'+(q.length>24?' style="font-size:10.5px"':'')+'>'+(q?q:'no recibe nada')+'</text>';
+    });
+    const filas={i:70,v:140,g:210};
+    ['i','v','g'].forEach(k=>{
+      const y=filas[k], d=DEST[s[k]], bien=s[k]===OK[k];
+      const ty=SRV[d].y+28+(k==='i'?-8:k==='g'?8:0);
+      const col=bien?'var(--good)':'var(--warm)';
+      h+='<text x="22" y="'+(y+5)+'" class="tx">'+NOM[k]+'</text><circle cx="150" cy="'+y+'" r="5" style="fill:'+col+'"/>';
+      h+='<line x1="155" y1="'+y+'" x2="228" y2="'+y+'" style="stroke:'+col+';stroke-width:2"/>';
+      h+='<path d="M298 '+y+' C380 '+y+' 370 '+ty+' 438 '+ty+'" fill="none" style="stroke:'+col+';stroke-width:2.2;'+(bien?'':'stroke-dasharray:6 4')+'"/>';
+      h+='<text x="306" y="'+(y-6)+'" class="'+(bien?'tm':'tw')+'">'+(s[k]==='q'?'2010/1312':'VLAN '+s[k])+'</text>';
+    });
+    const vb=vec==='1313', vy=298, vcol=vb?'var(--good)':'var(--warm)';
+    h+='<line x1="158" y1="'+vy+'" x2="228" y2="'+vy+'" style="stroke:'+vcol+';stroke-width:2"/>';
+    h+='<path d="M298 '+vy+' C400 '+vy+' 360 80 438 80" fill="none" style="stroke:'+vcol+';stroke-width:2;'+(vb?'':'stroke-dasharray:6 4')+'"/>';
+    h+='<text x="306" y="'+(vy+18)+'" class="'+(vb?'tm':'tw')+'">2010/'+vec+'</text>';
+    $('#o7b-svg').innerHTML=h;
+    // lectura
+    const L=[];
+    const malos=['i','v','g'].filter(k=>s[k]!==OK[k]);
+    const funciona={i:s.i==='q',v:s.v==='30',g:s.g==='50'};
+    const dup=Object.keys(usados).filter(d=>usados[d].filter(k=>k!=='x'&&k!=='y').length>1);
+    if(!malos.length&&vb){L.push('<span class="big ok">Todo en su lugar: cada servicio llega a su equipo.</span><span>El BNG ve una sola casa por pareja de etiquetas, la voz llega a su plataforma con prioridad y el ACS alcanza a la ONT por su red.</span>');}
+    else{
+      const caidos=['i','v','g'].filter(k=>!funciona[k]).map(k=>NOM[k]);
+      L.push('<span class="big">'+(caidos.length?'El cliente se queda sin: '+caidos.join(', '):'La casa funciona, pero la vecina no')+'</span>');
+      malos.forEach(k=>L.push('<span class="warn">'+NOM[k]+': </span><span>'+TXT[k+'-'+DEST[s[k]]]+'</span>'));
+      dup.forEach(d=>L.push('<span class="warn">Dos servicios en la misma VLAN de red: </span><span>'+usados[d].filter(k=>k!=='x'&&k!=='y').map(k=>NOM[k]).join(' y ')+' salen con la misma etiqueta. Muchas OLT rechazan esa configuración; si la aceptan, las respuestas vuelven todas por uno solo de los dos canales GEM, y el otro servicio queda mudo.</span>'));
+      if(!vb){L.push('<span class="warn">La vecina con la C-VLAN 1312: </span><span>el BNG ve dos routers en una sola línea, la 2010/1312. Si admite una sesión por línea, la casa que se conecte segunda se queda sin Internet; si admite las dos, ambas quedan registradas como la misma casa, y el soporte y la identificación del cliente quedan mal.</span>');}
+      const bienes=['i','v','g'].filter(k=>funciona[k]).map(k=>NOM[k]);
+      L.push('<span>Lo que sigue funcionando: '+(bienes.length?bienes.join(', '):'nada')+'. La luz está perfecta: la OLT ve la ONT en línea. Por eso «tengo un servicio y el otro no» casi siempre es una etiqueta.</span>');
+    }
+    $('#o7b-out').innerHTML=L.join('');
+  }
+  ['#o7b-i','#o7b-v','#o7b-g','#o7b-x'].forEach(x=>$(x).addEventListener('change',calc));
+  $('#o7b-r').addEventListener('click',()=>{$('#o7b-i').value='q';$('#o7b-v').value='30';$('#o7b-g').value='50';$('#o7b-x').value='1313';calc();});
+  calc();
+})();
+</script>
+</body>
+</html>

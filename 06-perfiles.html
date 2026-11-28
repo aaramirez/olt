@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perfiles · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="perfiles">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 12</span><h1>Perfiles y plantillas: del plan comercial a la configuración</h1><p class="lede">Fibra Ejemplo ya sabe qué canales y qué turnos necesita cada casa. Ahora tiene que escribirlos para 512 clientes sin equivocarse ni una vez. La respuesta no es teclear más rápido: es escribir la regla una sola vez, ponerle nombre y asignársela a todos.</p></header>
+<section><div class="prose"><p>En los capítulos 4 y 5, Fibra Ejemplo decidió cómo viaja el tráfico de cada casa de Las Acacias dentro de la PON. Cada ONT tiene dos colas de subida: el <b>T-CONT</b> (<i>Transmission Container</i>, contenedor de transmisión) 1, con turno asegurado, para la voz y la gestión, y el T-CONT 2, de mejor esfuerzo, para Internet. Y tiene tres canales, los <b>puertos GEM</b> (de <i>GPON Encapsulation Method</i>, método de encapsulado de GPON): el 1 para Internet, el 2 para la voz y el 3 para la gestión. La TV llega por un canal multicast que comparten todas las casas del puerto.</p><p>Eso, para una casa, son una docena de líneas de configuración. Para 512 casas son más de seis mil. Y el área de ventas no vende «T-CONT tipo 2 con un GEM mapeado a la VLAN 30»: vende «Hogar 500», un plan con nombre, precio y velocidad. Este capítulo trata del puente entre los dos mundos: los <b>perfiles</b>, las plantillas con nombre donde la OLT guarda la configuración que comparten muchos clientes.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:740px" role="img" aria-label="Sin perfiles y con perfiles. A la izquierda, tres ONT configuradas una por una, cada una con su copia completa de T-CONT, puertos GEM, turnos y límites; en la tercera, un techo tecleado como 55 en lugar de 550 aparece resaltado como error. A la derecha, las mismas tres ONT y 509 más guardan solo su número de serie y su dirección en el puerto, y apuntan con flechas a tres perfiles con nombre: el perfil de línea LINEA-500, el perfil de servicio SRV-HGU y los perfiles de tráfico. Corregir un perfil cambia a todas las ONT que lo usan.">
+  <defs>
+    <marker id="o61-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  
+  <rect x="10" y="10" width="440" height="370" rx="12" class="d-oper" style="opacity:.5"/>
+  <text x="230" y="38" text-anchor="middle" class="t t-b">Sin perfiles: una copia por casa</text>
+  <g>
+    <rect x="30" y="56" width="400" height="92" rx="8" class="caja"/>
+    <text x="44" y="78" class="t t-b t-mono">ONT 0/5/3/10</text>
+    <text x="44" y="98" class="t t-s t-mono">tcont 1 tipo 2 asegurado 2M · tcont 2 tipo 4 máx 550M</text>
+    <text x="44" y="116" class="t t-s t-mono">gem 1 → tcont 2 · gem 2 → tcont 1 · gem 3 → tcont 1</text>
+    <text x="44" y="134" class="t t-s t-mono">vlan 30 → gem 2 · vlan 50 → gem 3 · eth 4 · pots 2 …</text>
+  </g>
+  <g>
+    <rect x="30" y="160" width="400" height="92" rx="8" class="caja"/>
+    <text x="44" y="182" class="t t-b t-mono">ONT 0/5/3/11</text>
+    <text x="44" y="202" class="t t-s t-mono">tcont 1 tipo 2 asegurado 2M · tcont 2 tipo 4 máx 550M</text>
+    <text x="44" y="220" class="t t-s t-mono">gem 1 → tcont 2 · gem 2 → tcont 1 · gem 3 → tcont 1</text>
+    <text x="44" y="238" class="t t-s t-mono">vlan 30 → gem 2 · vlan 50 → gem 3 · eth 4 · pots 2 …</text>
+  </g>
+  <g>
+    <rect x="30" y="264" width="400" height="92" rx="8" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+    <text x="44" y="286" class="t t-b t-mono">ONT 0/5/3/12</text>
+    <text x="44" y="306" class="t t-s t-mono">tcont 1 tipo 2 asegurado 2M · tcont 2 tipo 4 máx <tspan class="k-warm t-b">55M</tspan></text>
+    <text x="44" y="324" class="t t-s t-mono">gem 1 → tcont 2 · gem 2 → tcont 1 · gem 3 → tcont 1</text>
+    <text x="44" y="342" class="t t-s t-mono">vlan 30 → gem 2 · vlan 50 → gem 3 · eth 4 · pots 2 …</text>
+  </g>
+  <text x="230" y="404" text-anchor="middle" class="t t-s t-m">× 512 casas: más de 6.000 líneas, y un dígito mal puesto pasa inadvertido</text>
+
+  
+  <rect x="470" y="10" width="480" height="370" rx="12" class="d-sis" style="opacity:.5"/>
+  <text x="710" y="38" text-anchor="middle" class="t t-b">Con perfiles: la regla, una vez</text>
+  
+  <g>
+    <rect x="490" y="70" width="170" height="48" rx="8" class="caja"/>
+    <text x="502" y="90" class="t t-s t-b t-mono">ONT 0/5/3/10</text>
+    <text x="502" y="108" class="t t-s t-mono">serie EJMP0001A2B3</text>
+    <rect x="490" y="132" width="170" height="48" rx="8" class="caja"/>
+    <text x="502" y="152" class="t t-s t-b t-mono">ONT 0/5/3/11</text>
+    <text x="502" y="170" class="t t-s t-mono">serie EJMP0001A2C7</text>
+    <rect x="490" y="194" width="170" height="48" rx="8" class="caja"/>
+    <text x="502" y="214" class="t t-s t-b t-mono">ONT 0/5/3/12</text>
+    <text x="502" y="232" class="t t-s t-mono">serie EJMP0001A31F</text>
+    <text x="575" y="272" text-anchor="middle" class="t t-s t-m">… y 509 más</text>
+  </g>
+  
+  <rect x="740" y="64" width="190" height="56" rx="8" class="c-enl"/>
+  <text x="835" y="88" text-anchor="middle" class="t t-b t-mono">LINEA-500</text>
+  <text x="835" y="108" text-anchor="middle" class="t t-s">perfil de línea</text>
+  <rect x="740" y="134" width="190" height="56" rx="8" class="c-enl"/>
+  <text x="835" y="158" text-anchor="middle" class="t t-b t-mono">SRV-HGU</text>
+  <text x="835" y="178" text-anchor="middle" class="t t-s">perfil de servicio</text>
+  <rect x="740" y="204" width="190" height="56" rx="8" class="c-enl"/>
+  <text x="835" y="228" text-anchor="middle" class="t t-b t-mono">TRF-INET · VOZ · GEST</text>
+  <text x="835" y="248" text-anchor="middle" class="t t-s">perfiles de tráfico</text>
+  <g class="ln s-enl" style="stroke-width:1.6;fill:none">
+    <path d="M660 94 C700 94 700 92 736 92" marker-end="url(#o61-fl)"/>
+    <path d="M660 156 C700 156 700 100 736 98" marker-end="url(#o61-fl)"/>
+    <path d="M660 218 C700 218 700 106 736 104" marker-end="url(#o61-fl)"/>
+    <path d="M660 100 C700 120 700 160 736 160" marker-end="url(#o61-fl)"/>
+    <path d="M660 224 C700 224 700 232 736 232" marker-end="url(#o61-fl)"/>
+  </g>
+  <text x="710" y="302" text-anchor="middle" class="t t-s">Cada ONT guarda solo lo suyo y apunta a los perfiles.</text>
+  <text x="710" y="324" text-anchor="middle" class="t t-s">Corregir un perfil corrige a todas las ONT que lo usan.</text>
+  <text x="710" y="404" text-anchor="middle" class="t t-s t-m">× 512 casas: 4 perfiles y dos o tres líneas por cliente</text>
+</svg></div><figcaption><b>Sin perfiles y con perfiles.</b> A la izquierda, tres ONT configuradas una por una: cada una lleva su copia completa de T-CONT, GEM, turnos y límites, y en la tercera alguien tecleó mal un número (resaltado en rojo). A la derecha, las mismas tres ONT, y 509 más, guardan solo lo que es suyo (su número de serie y su lugar en el puerto) y apuntan con una flecha a tres perfiles con nombre: uno de línea, uno de servicio y uno de tráfico. Corregir o mejorar un perfil cambia a todas las ONT que lo usan.</figcaption></figure></section>
+<section><h2>Por qué perfiles: escribir la regla una vez y aplicarla mil</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en una cadena de cafeterías con cien locales. La casa central no le explica a cada cajero, por teléfono y de memoria, cómo se prepara un capuchino grande: escribe la receta una vez, le pone nombre («capuchino grande») y la manda a todos los locales. El cajero solo anota el pedido: «un capuchino grande para la mesa 4». Si la casa central decide usar menos azúcar, cambia la receta y al día siguiente los cien locales lo preparan igual. Si la receta trae un error, los cien locales lo cometen a la vez; pero se corrige en un solo lugar.</p></div><div class="prose"><p>La OLT funciona igual. Un <b>perfil</b> (<i>profile</i>), que algunas marcas llaman <b>plantilla</b> (<i>template</i>), es un conjunto de parámetros guardado en la OLT con un nombre o un número. A la ONT de cada casa no se le escribe la configuración completa: se le asigna el perfil por su nombre. La traducción de la analogía es directa:</p><div class="tbl"><table><thead><tr><th>En la cafetería</th><th>En la OLT</th></tr></thead><tbody><tr><td>La receta con nombre</td><td>El perfil: «LINEA-500», «SRV-HGU»</td></tr><tr><td>El pedido de cada mesa</td><td>Lo propio de cada cliente: número de serie, puerto y número de ONT, VLAN de cliente</td></tr><tr><td>Cambiar la receta</td><td>Modificar el perfil: cambia en todas las ONT que lo usan</td></tr><tr><td>El menú que ve el cliente</td><td>El plan comercial: «Hogar 500»</td></tr></tbody></table></div><p>La clave está en la segunda fila. Todo lo que se repite entre clientes va en un perfil; lo único que se escribe cliente por cliente es lo que lo hace único: su <b>número de serie</b> (<i>serial number</i>), su dirección marco/ranura/puerto/ONT, por ejemplo <code>0/5/3/12</code>, y su etiqueta de cliente en la VLAN, que es tema del capítulo 7. Con eso, dar de alta a un cliente pasa de doce líneas a dos o tres, y el capítulo 9 lo automatiza del todo.</p><p>Los perfiles traen cuatro ventajas:</p><ul><li><b>Menos errores.</b> Quien instala no elige un número de turno ni un canal: elige un nombre de una lista corta.</li><li><b>Cambios masivos en un paso.</b> Si Fibra Ejemplo decide que la gestión necesita un poco más de turno asegurado, cambia un perfil y no 512 configuraciones.</li><li><b>Orden y auditoría.</b> Contar cuántos clientes tienen «LINEA-500» es una consulta; revisar 512 configuraciones sueltas para ver cuáles se parecen, no.</li><li><b>Un idioma común con los sistemas.</b> El <b>BSS</b> (<i>Business Support Systems</i>, sistemas de soporte del negocio), donde viven los clientes y sus planes, no necesita saber de T-CONT: le basta saber que el plan «Hogar 500» corresponde al perfil «LINEA-500». Ese catálogo es tema del curso <a href="https://aaramirez.github.io/bss/temario.html" target="_blank" rel="noopener">BSS</a>.</li></ul><p>Hay un detalle técnico que importa: la ONT <b>apunta</b> al perfil, no lo copia. En la mayoría de las marcas, cuando se modifica un perfil que ya usan muchas ONT, la OLT vuelve a configurar cada una de esas ONT por su canal de gestión, <b>OMCI</b> (<i>ONT Management and Control Interface</i>, interfaz de gestión y control de la ONT). Algunas marcas piden confirmar el cambio con un paso explícito y otras no dejan modificar un perfil en uso: obligan a crear uno nuevo y mover a los clientes. Las tres formas existen en el mercado, y conviene saber cuál tiene cada OLT antes de tocar un perfil con miles de clientes.</p><p>En GPON se usan tres familias de perfiles, que reparten la configuración de una casa en tres preguntas: <b>cómo viaja</b> el tráfico por la fibra (perfil de línea), <b>por qué puerto de la ONT</b> sale (perfil de servicio) y <b>cuánto y con qué prioridad</b> (perfil de tráfico). Los nombres cambian de marca en marca, pero la división en tres se repite en casi todas.</p></div></section>
+<section><h2>Perfil de línea: los canales y los turnos</h2><div class="prose"><p>El <b>perfil de línea</b> (<i>line profile</i>) describe lo que pasa en la fibra entre la ONT y la OLT: cuántos T-CONT tiene la ONT, qué turnos recibe cada uno, qué puertos GEM viajan por cada T-CONT y qué tráfico entra a cada GEM. Es la receta de los capítulos 4 y 5 escrita una sola vez.</p><p>El perfil de línea casi nunca escribe los turnos directamente: los toma de otro perfil más chico, el <b>perfil de DBA</b> (<i>DBA profile</i>), que dice de qué tipo es el T-CONT y cuánto ancho de banda se le asegura y cuánto como máximo. <b>DBA</b> (<i>Dynamic Bandwidth Allocation</i>, asignación dinámica de ancho de banda) es el mecanismo del capítulo 5 que reparte los turnos de subida. Separarlos tiene una ventaja: el mismo perfil de DBA de la voz sirve para todos los planes.</p><p>Fibra Ejemplo define dos perfiles de DBA y los usa en sus dos perfiles de línea:</p><div class="tbl"><table><thead><tr><th>Perfil de DBA</th><th>Tipo de T-CONT</th><th>Asegurado</th><th>Máximo</th><th>Para qué</th></tr></thead><tbody><tr><td>DBA-VOZ-GEST</td><td>tipo 2, asegurado</td><td>2 Mbps</td><td>2 Mbps</td><td>voz y gestión, en los dos planes</td></tr><tr><td>DBA-INET-200</td><td>tipo 4, mejor esfuerzo</td><td>0</td><td>220 Mbps</td><td>Internet del plan de 200</td></tr><tr><td>DBA-INET-500</td><td>tipo 4, mejor esfuerzo</td><td>0</td><td>550 Mbps</td><td>Internet del plan de 500</td></tr></tbody></table></div><p>Dos Mbps alcanzan de sobra para dos llamadas telefónicas y el tráfico de gestión de una ONT. El techo de Internet va un poco por encima de la velocidad del plan, un 10 %, a propósito: Fibra Ejemplo quiere que la PON <b>nunca</b> sea la que frena al cliente. El que corta exacto en 200 o en 500 es el BNG, y la última sección de este capítulo explica por qué.</p><p>Con eso, el perfil de línea del plan de 500 queda así:</p></div><figure class="fig fig-esquema" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 430" style="min-width:740px" role="img" aria-label="El perfil de línea LINEA-500 por dentro. A la izquierda, el tráfico que entra a la ONT separado por servicio: Internet con VLAN 100, voz con VLAN 30 y gestión con VLAN 50. En el medio, cada servicio entra a su puerto GEM: GEM 1 Internet, GEM 2 voz y GEM 3 gestión. A la derecha, los dos T-CONT: el T-CONT 1, con el perfil de DBA DBA-VOZ-GEST de tipo 2 asegurado de 2 Mbps, lleva los GEM 2 y 3; el T-CONT 2, con el perfil DBA-INET-500 de tipo 4 de mejor esfuerzo con techo de 550 Mbps, lleva el GEM 1. Esa caja está resaltada porque es lo único que cambia en LINEA-200, que usa DBA-INET-200 con techo de 220 Mbps. Abajo, lo que el perfil no dice porque es propio de cada cliente: el número de serie, la dirección 0/5/3/12 y la etiqueta de cliente de la VLAN.">
+  <defs>
+    <marker id="o62-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  <rect x="10" y="10" width="940" height="320" rx="12" class="d-oper" style="opacity:.5"/>
+  <text x="30" y="38" class="t t-b">Perfil de línea <tspan class="t-mono">LINEA-500</tspan></text>
+  <text x="930" y="38" text-anchor="end" class="t t-s t-m">cómo viaja el tráfico por la fibra</text>
+
+  
+  <text x="110" y="70" text-anchor="middle" class="t t-xs t-b t-m">TRÁFICO DE LA ONT</text>
+  <text x="420" y="70" text-anchor="middle" class="t t-xs t-b t-m">PUERTO GEM (CANAL)</text>
+  <text x="760" y="70" text-anchor="middle" class="t t-xs t-b t-m">T-CONT (COLA DE SUBIDA) Y SU DBA</text>
+
+  
+  <rect x="30" y="86" width="160" height="50" rx="8" class="caja"/>
+  <text x="110" y="108" text-anchor="middle" class="t t-b">Internet</text>
+  <text x="110" y="126" text-anchor="middle" class="t t-s t-m">VLAN 100</text>
+  <rect x="30" y="176" width="160" height="50" rx="8" class="caja"/>
+  <text x="110" y="198" text-anchor="middle" class="t t-b">Voz</text>
+  <text x="110" y="216" text-anchor="middle" class="t t-s t-m">VLAN 30</text>
+  <rect x="30" y="256" width="160" height="50" rx="8" class="caja"/>
+  <text x="110" y="278" text-anchor="middle" class="t t-b">Gestión</text>
+  <text x="110" y="296" text-anchor="middle" class="t t-s t-m">VLAN 50</text>
+
+  
+  <rect x="340" y="90" width="160" height="42" rx="21" class="c-enl"/>
+  <text x="420" y="116" text-anchor="middle" class="t t-b">GEM 1</text>
+  <rect x="340" y="180" width="160" height="42" rx="21" class="c-enl"/>
+  <text x="420" y="206" text-anchor="middle" class="t t-b">GEM 2</text>
+  <rect x="340" y="260" width="160" height="42" rx="21" class="c-enl"/>
+  <text x="420" y="286" text-anchor="middle" class="t t-b">GEM 3</text>
+
+  <g class="ln s-enl" style="stroke-width:2;fill:none">
+    <line x1="190" y1="111" x2="336" y2="111" marker-end="url(#o62-fl)"/>
+    <line x1="190" y1="201" x2="336" y2="201" marker-end="url(#o62-fl)"/>
+    <line x1="190" y1="281" x2="336" y2="281" marker-end="url(#o62-fl)"/>
+    <path d="M500 111 H630" marker-end="url(#o62-fl)"/>
+    <path d="M500 201 C560 201 580 236 630 236" marker-end="url(#o62-fl)"/>
+    <path d="M500 281 C560 281 580 256 630 256" marker-end="url(#o62-fl)"/>
+  </g>
+  <text x="263" y="102" text-anchor="middle" class="t t-s t-m">mapeo</text>
+
+  
+  <rect x="634" y="82" width="300" height="70" rx="8" class="caja" style="stroke:var(--warm);stroke-width:2.4"/>
+  <text x="648" y="104" class="t t-b">T-CONT 2 · Internet</text>
+  <text x="648" y="122" class="t t-s t-mono">DBA-INET-500</text>
+  <text x="648" y="140" class="t t-s">tipo 4, mejor esfuerzo, techo 550 Mbps</text>
+  <rect x="634" y="208" width="300" height="70" rx="8" class="caja"/>
+  <text x="648" y="230" class="t t-b">T-CONT 1 · voz y gestión</text>
+  <text x="648" y="248" class="t t-s t-mono">DBA-VOZ-GEST</text>
+  <text x="648" y="266" class="t t-s">tipo 2, asegurado 2 Mbps</text>
+  <text x="784" y="172" text-anchor="middle" class="t t-s k-warm t-b">en LINEA-200: DBA-INET-200, techo 220 Mbps</text>
+  <text x="784" y="306" text-anchor="middle" class="t t-s t-m">los dos perfiles de línea comparten esta caja</text>
+
+  
+  <rect x="10" y="346" width="940" height="70" rx="12" class="caja" style="stroke-dasharray:5 5"/>
+  <text x="30" y="372" class="t t-b t-m">No está en el perfil: lo propio de cada cliente</text>
+  <text x="30" y="396" class="t t-s t-m">número de serie <tspan class="t-mono">EJMP0001A31F</tspan> · dirección <tspan class="t-mono">0/5/3/12</tspan> · etiqueta de cliente (C-VLAN) y de zona (S-VLAN 2010), en el puerto de servicio (capítulo 7)</text>
+</svg></div><figcaption><b>El perfil de línea «LINEA-500» por dentro.</b> A la izquierda, el tráfico que entra a la ONT, separado por servicio: Internet (VLAN 100), voz (VLAN 30) y gestión (VLAN 50). En el medio, la regla de reparto: cada servicio entra a su puerto GEM (GEM 1, 2 y 3). A la derecha, los dos T-CONT con su perfil de DBA: el T-CONT 1, asegurado, lleva los GEM de voz y gestión; el T-CONT 2, de mejor esfuerzo con techo de 550 Mbps, lleva el GEM de Internet. Abajo, en gris, lo que el perfil <b>no</b> dice porque es propio de cada cliente: el número de serie, la dirección <code>0/5/3/12</code> y la etiqueta de cliente. El perfil «LINEA-200» es idéntico salvo por la caja resaltada: el perfil de DBA del T-CONT 2.</figcaption></figure><div class="prose"><p>Observa qué poco cambia entre un plan y otro: solo el perfil de DBA del T-CONT de Internet. Es una señal de buen diseño: cuanto más se parecen los perfiles entre sí, menos sorpresas hay al pasar a un cliente de uno a otro.</p><p>El reparto de tráfico entre los GEM, que algunas marcas llaman <b>mapeo</b> (<i>mapping</i>), se hace por la VLAN con que la ONT marca cada servicio: lo que llega marcado con la VLAN 100 va al GEM 1 (Internet), lo de la VLAN 30 al GEM 2 (voz) y lo de la VLAN 50 al GEM 3 (gestión). Son las VLAN de la casa, iguales en todas las ONT. Fíjate en lo que <b>no</b> está en el perfil: la etiqueta de cliente de Internet, distinta para cada casa, y la etiqueta de la zona, la S-VLAN 2010 de Las Acacias. Las pone la OLT del lado de la red, en el <b>puerto de servicio</b> (<i>service port</i>) de cada cliente, que es tema del capítulo 7.</p></div></section>
+<section><h2>Perfil de servicio: qué puertos de la ONT llevan qué</h2><div class="prose"><p>El perfil de línea termina en la ONT. El <b>perfil de servicio</b> (<i>service profile</i>) sigue el camino un paso más, hasta la casa: dice cuántos puertos de cada tipo tiene la ONT y qué servicio sale por cada uno. Una ONT típica tiene puertos <b>Ethernet</b> (<i>ETH</i>), donde se enchufa una computadora o un televisor; puertos telefónicos <b>POTS</b> (<i>Plain Old Telephone Service</i>, servicio telefónico tradicional), donde se enchufa un teléfono común; y muchas veces Wi-Fi.</p><p>Aquí manda el tipo de ONT, y hay dos grandes familias:</p><ul><li>La <b>SFU</b> (<i>Single Family Unit</i>, unidad para una vivienda) es una ONT <b>puente</b> (<i>bridge</i>): no tiene router adentro. Lo que llega por el GEM de Internet sale tal cual por un puerto Ethernet hacia un router aparte, que es el que se conecta. El perfil de servicio tiene que decir por cuál puerto y con qué VLAN.</li><li>La <b>HGU</b> (<i>Home Gateway Unit</i>, unidad de pasarela del hogar) es una ONT con router incorporado, con Wi-Fi y puertos para la casa. El tráfico de Internet no sale «crudo» por un puerto: entra al router interno, que se conecta con el BNG y reparte la red de la casa. El perfil de servicio de la OLT solo tiene que entregarle los canales; la configuración del router, el Wi-Fi y la clave la pone otro sistema, el servidor de gestión remota.</li></ul><p>Fibra Ejemplo instala HGU en Las Acacias. Su perfil de servicio «SRV-HGU» dice tres cosas: que la ONT tiene 4 puertos Ethernet y 2 telefónicos; que Internet y gestión van al router interno, y que la voz sale por los puertos telefónicos. Para algunos edificios con router propio del cliente tiene además «SRV-SFU», y para los clientes con televisión, «SRV-HGU-TV», que agrega a «SRV-HGU» la VLAN de multicast 40 y el permiso para que la ONT pida canales; el capítulo 8 explica cómo.</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:740px" role="img" aria-label="Dos perfiles de servicio para el mismo perfil de línea. En cada fila, a la izquierda, los mismos tres canales del perfil de línea LINEA-500: GEM 1 Internet, GEM 2 voz y GEM 3 gestión. Arriba, una ONT HGU con el perfil SRV-HGU: Internet y gestión terminan en el router interno, que da Wi-Fi y cuatro puertos Ethernet a la casa; la voz termina en los dos puertos telefónicos. Abajo, una ONT SFU con el perfil SRV-SFU: Internet sale por el puerto Ethernet 1 hacia un router del cliente, la voz por el puerto telefónico 1 y la gestión se queda en la propia ONT. Los canales son los mismos; cambia dónde terminan.">
+  <defs>
+    <marker id="o63-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o63-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="o63-fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+
+  
+  <rect x="10" y="10" width="940" height="200" rx="12" class="d-casa" style="opacity:.6"/>
+  <text x="30" y="36" class="t t-b">ONT HGU · perfil de servicio <tspan class="t-mono">SRV-HGU</tspan></text>
+  <text x="930" y="36" text-anchor="end" class="t t-s t-m">4 puertos Ethernet, 2 telefónicos</text>
+  <text x="100" y="62" text-anchor="middle" class="t t-xs t-b t-m">CANALES (LINEA-500)</text>
+  <rect x="30" y="74" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="96" text-anchor="middle" class="t t-s t-b">GEM 1 Internet</text>
+  <rect x="30" y="118" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="140" text-anchor="middle" class="t t-s t-b">GEM 3 gestión</text>
+  <rect x="30" y="162" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="184" text-anchor="middle" class="t t-s t-b">GEM 2 voz</text>
+  <rect x="330" y="74" width="180" height="78" rx="10" class="c-apl"/>
+  <text x="420" y="106" text-anchor="middle" class="t t-b">router interno</text>
+  <text x="420" y="128" text-anchor="middle" class="t t-s">Internet + gestión</text>
+  <rect x="330" y="162" width="180" height="34" rx="8" class="caja"/>
+  <text x="420" y="184" text-anchor="middle" class="t t-s t-b">POTS 1 y 2</text>
+  <g class="ln s-enl" style="stroke-width:1.8;fill:none">
+    <path d="M170 91 C250 91 250 104 326 104" marker-end="url(#o63-fl)"/>
+    <path d="M170 135 C250 135 250 124 326 124" marker-end="url(#o63-fl)"/>
+    <line x1="170" y1="179" x2="326" y2="179" marker-end="url(#o63-fl)"/>
+  </g>
+  <g class="ln s-apl" style="stroke-width:1.8;fill:none">
+    <line x1="510" y1="96" x2="640" y2="86" marker-end="url(#o63-fa)"/>
+    <line x1="510" y1="130" x2="640" y2="136" marker-end="url(#o63-fa)"/>
+  </g>
+  <line x1="510" y1="179" x2="640" y2="179" class="ln" style="stroke-width:1.8" marker-end="url(#o63-fm)"/>
+  <text x="652" y="90" class="t t-s">Wi-Fi de la casa</text>
+  <text x="652" y="140" class="t t-s">ETH 1 a 4: computadora, televisor</text>
+  <text x="652" y="183" class="t t-s">teléfonos de la casa</text>
+
+  
+  <rect x="10" y="226" width="940" height="200" rx="12" class="d-casa" style="opacity:.6"/>
+  <text x="30" y="252" class="t t-b">ONT SFU · perfil de servicio <tspan class="t-mono">SRV-SFU</tspan></text>
+  <text x="930" y="252" text-anchor="end" class="t t-s t-m">puente: sin router adentro</text>
+  <text x="100" y="278" text-anchor="middle" class="t t-xs t-b t-m">CANALES (LINEA-500)</text>
+  <rect x="30" y="290" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="312" text-anchor="middle" class="t t-s t-b">GEM 1 Internet</text>
+  <rect x="30" y="334" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="356" text-anchor="middle" class="t t-s t-b">GEM 2 voz</text>
+  <rect x="30" y="378" width="140" height="34" rx="17" class="c-enl"/><text x="100" y="400" text-anchor="middle" class="t t-s t-b">GEM 3 gestión</text>
+  <rect x="330" y="290" width="180" height="34" rx="8" class="caja"/><text x="420" y="312" text-anchor="middle" class="t t-s t-b">ETH 1, con su VLAN</text>
+  <rect x="330" y="334" width="180" height="34" rx="8" class="caja"/><text x="420" y="356" text-anchor="middle" class="t t-s t-b">POTS 1</text>
+  <rect x="330" y="378" width="180" height="34" rx="8" class="caja" style="stroke-dasharray:4 4"/><text x="420" y="400" text-anchor="middle" class="t t-s t-b">la propia ONT</text>
+  <g class="ln s-enl" style="stroke-width:1.8;fill:none">
+    <line x1="170" y1="307" x2="326" y2="307" marker-end="url(#o63-fl)"/>
+    <line x1="170" y1="351" x2="326" y2="351" marker-end="url(#o63-fl)"/>
+    <line x1="170" y1="395" x2="326" y2="395" marker-end="url(#o63-fl)"/>
+  </g>
+  <line x1="510" y1="307" x2="640" y2="307" class="ln" style="stroke-width:1.8" marker-end="url(#o63-fm)"/>
+  <line x1="510" y1="351" x2="640" y2="351" class="ln" style="stroke-width:1.8" marker-end="url(#o63-fm)"/>
+  <text x="652" y="311" class="t t-s">router del cliente</text>
+  <text x="652" y="355" class="t t-s">un teléfono</text>
+  <text x="652" y="399" class="t t-s t-m">la gestión termina en la ONT</text>
+</svg></div><figcaption><b>Dos perfiles de servicio para el mismo perfil de línea.</b> En las dos filas, a la izquierda, los mismos tres canales de «LINEA-500». Arriba, una HGU con el perfil «SRV-HGU»: los canales de Internet y gestión terminan en el router interno, que da Wi-Fi y cuatro puertos de la casa; el canal de voz termina en los dos puertos telefónicos. Abajo, una SFU con «SRV-SFU»: el canal de Internet sale por el puerto Ethernet 1 con su VLAN, hacia un router del cliente; la voz, por el puerto telefónico 1, y la gestión se queda en la propia ONT. Los canales son los mismos; lo que cambia es dónde terminan.</figcaption></figure><div class="prose"><p>Un error clásico es asignar un perfil de servicio que no coincide con el equipo: un perfil que declara cuatro puertos telefónicos en una ONT que tiene uno, o un perfil de SFU en una HGU. Según la marca, la OLT rechaza la ONT, la deja en un estado de «configuración fallida» o la deja en línea con un servicio que no sale por ningún lado. Muchas OLT permiten declarar los puertos como <b>adaptativos</b> (<i>adaptive</i>): la OLT le pregunta a la ONT, por OMCI, cuántos tiene, y se ajusta. Lo que la ONT contesta, y cómo se gestiona por dentro, está en el curso <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT: el equipo en casa del cliente</a>.</p></div></section>
+<section><h2>Perfil de tráfico: los límites dentro de la PON</h2><div class="prose"><p>El perfil de DBA pone límites a la subida, que es por turnos. Pero el tráfico de un cliente también baja, y también pasa por los enlaces de la OLT. El <b>perfil de tráfico</b> (<i>traffic profile</i>), que algunas marcas llaman <b>tabla de tráfico</b> (<i>traffic table</i>), pone reglas a cada canal en los dos sentidos. Se describe casi siempre con cuatro números:</p><ul><li><b>CIR</b> (<i>Committed Information Rate</i>, velocidad comprometida): lo que el canal tiene garantizado aunque la PON esté llena.</li><li><b>PIR</b> (<i>Peak Information Rate</i>, velocidad pico): el techo; por encima de eso, el tráfico se descarta o se retrasa.</li><li>El tamaño de la <b>ráfaga</b> (<i>burst</i>): cuánto puede pasarse del ritmo por un instante sin ser castigado, porque el tráfico real llega a borbotones.</li><li>La <b>prioridad</b>: un número de 0 a 7 que va en la etiqueta VLAN de cada trama, definido por la norma IEEE 802.1p, y que dice qué trama sale primero cuando hay cola.</li></ul><p>Fibra Ejemplo usa tres perfiles de tráfico, uno por servicio, y los mismos para todos los planes:</p><div class="tbl"><table><thead><tr><th>Perfil de tráfico</th><th>CIR</th><th>PIR</th><th>Prioridad</th><th>Canal</th></tr></thead><tbody><tr><td>TRF-GEST</td><td>512 kbps</td><td>1 Mbps</td><td>6</td><td>GEM 3, gestión</td></tr><tr><td>TRF-VOZ</td><td>1 Mbps</td><td>2 Mbps</td><td>5</td><td>GEM 2, voz</td></tr><tr><td>TRF-INET</td><td>0</td><td>sin techo propio</td><td>0</td><td>GEM 1, Internet</td></tr></tbody></table></div><p>La lógica es la del capítulo 5: <b>garantizar lo que no puede esperar</b> (la voz y la gestión, que son poco tráfico pero no admiten demora) y dejar a Internet el resto, sin prioridad y sin un techo propio en la PON. Si mañana una llamada y una descarga compiten por el mismo instante en el puerto, la llamada sale primero porque su trama dice prioridad 5 y la descarga dice 0.</p><p>¿Por qué Internet no lleva aquí su límite de 200 o 500 Mbps? Algunos operadores sí lo ponen; Fibra Ejemplo no, y la razón está dos secciones más abajo.</p></div></section>
+<section><h2>Un plan de 200 Mbps y uno de 500 Mbps escritos en perfiles</h2><div class="prose"><p>Ahora sí se puede escribir el menú de Fibra Ejemplo. Cada plan comercial del BSS se traduce en una combinación de perfiles de la OLT, más un perfil en el BNG que no es de la OLT, pero que se incluye en la tabla para que se vea completo:</p><div class="tbl"><table><thead><tr><th>Plan comercial</th><th>Perfil de línea</th><th>Perfil de servicio</th><th>Perfiles de tráfico</th><th>En el BNG</th></tr></thead><tbody><tr><td>Hogar 200</td><td>LINEA-200</td><td>SRV-HGU</td><td>TRF-INET, TRF-VOZ, TRF-GEST</td><td>velocidad 200 Mbps</td></tr><tr><td>Hogar 500</td><td>LINEA-500</td><td>SRV-HGU</td><td>TRF-INET, TRF-VOZ, TRF-GEST</td><td>velocidad 500 Mbps</td></tr><tr><td>Hogar 500 + TV</td><td>LINEA-500</td><td>SRV-HGU-TV</td><td>los mismos</td><td>velocidad 500 Mbps</td></tr></tbody></table></div><p>Cuatro perfiles de OLT, combinados, cubren todo el catálogo de Las Acacias. Y la tabla responde a una pregunta que a ventas y a atención les importa mucho: <b>¿qué cambia cuando un cliente sube de plan?</b> En la OLT, una sola cosa: el perfil de línea, y dentro de él, solo el techo de subida del T-CONT de Internet. El perfil de servicio no cambia porque la ONT es la misma; los de tráfico tampoco, porque son los mismos para todos. El cambio grande, la velocidad, ocurre en el BNG.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Del plan al perfil</h3></div><p class="hint">Elige un plan comercial y el tipo de ONT que tiene la casa, y mira qué perfiles de línea, de servicio y de tráfico le asigna la OLT y qué velocidad le pone el BNG. Después cambia el plan de Hogar 200 a Hogar 500 y mira qué perfil se resalta como cambiado: es el único que la OLT tiene que tocar. Prueba también a agregar la TV o a cambiar la HGU por una SFU.</p><style>
+[id="06-lab-1"] svg{min-width:480px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="06-lab-1"] svg .p6a-card{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="06-lab-1"] svg .p6a-card.bng{fill:var(--c-apl-s);stroke:var(--c-apl)}
+[id="06-lab-1"] svg .p6a-card.cambio{stroke:var(--warm);stroke-width:3}
+[id="06-lab-1"] svg .p6a-k{fill:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em}
+[id="06-lab-1"] svg .p6a-n{fill:var(--ink);font:700 13px var(--f-mono)}
+[id="06-lab-1"] svg .p6a-d{fill:var(--muted);font-size:12px}
+[id="06-lab-1"] svg .p6a-w{fill:var(--warm);font-size:12px;font-weight:700}
+[id="06-lab-1"] svg .p6a-tc{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.4}
+[id="06-lab-1"] svg .p6a-gem{fill:var(--card);stroke:var(--c-enl);stroke-width:1.2}
+[id="06-lab-1"] svg .p6a-mc{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.2}
+[id="06-lab-1"] svg .p6a-ont{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:4 4}
+[id="06-lab-1"] svg .p6a-pt{fill:var(--c-apl-s);stroke:var(--c-apl);stroke-width:1.2}
+[id="06-lab-1"] svg .p6a-ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+[id="06-lab-1"] svg .p6a-t{fill:var(--ink);font-size:12px}
+[id="06-lab-1"] svg .p6a-tb{fill:var(--ink);font-size:12px;font-weight:700}
+</style>
+<div class="opciones">
+  <label>Plan comercial
+    <select id="p6a-plan">
+      <option value="200">Hogar 200 (Internet y voz)</option>
+      <option value="500">Hogar 500 (Internet y voz)</option>
+      <option value="500tv">Hogar 500 + TV</option>
+    </select></label>
+  <label>Equipo de la casa
+    <select id="p6a-ont">
+      <option value="hgu">HGU (ONT con router)</option>
+      <option value="sfu">SFU (ONT puente)</option>
+    </select></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="p6a-svg" viewBox="0 0 600 330" role="img" aria-label="Los perfiles asignados al plan elegido: de línea, de servicio, de tráfico y el límite del BNG, con los que cambiaron resaltados, y debajo los canales y puertos de la ONT"></svg></div>
+<div class="readout texto" id="p6a-out" aria-live="polite"></div>
+<p class="hint">Perfiles y números de Fibra Ejemplo, un operador inventado. Cada operador y cada marca tienen los suyos.</p></div><div class="prose"><h3>El cambio de plan, paso a paso</h3><p>Cuando un cliente de Las Acacias pide pasar de 200 a 500 Mbps, nadie escribe configuración: el pedido sigue un flujo entre sistemas que tarda segundos, no días.</p></div><figure class="fig fig-flujo" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 540" style="min-width:740px" role="img" aria-label="Flujo del cambio de plan de 200 a 500 Mbps. Cinco participantes: el BSS, el orquestador o gestor de OLT, la OLT, la ONT de la casa y el BNG. Uno: el BSS manda la orden Hogar 500 para la ONT 0/5/3/12. Dos: el orquestador busca en su catálogo los perfiles y le pide a la OLT cambiar el perfil de línea de LINEA-200 a LINEA-500. Tres: la OLT reconfigura el T-CONT 2 de la ONT por OMCI. Cuatro: la ONT confirma. Cinco: el orquestador avisa al BNG, a través del sistema de autenticación, que la sesión pasa a 500 Mbps. Seis: el BNG cambia el límite en caliente y confirma. Siete: el orquestador cierra la orden en el BSS. A la derecha, dos fases: en la PON y en el BNG.">
+  <defs>
+    <marker id="o64-fl-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="o64-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <symbol id="o64-mon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></g></symbol>
+    <symbol id="o64-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o64-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o64-rtr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M13.5 6.5 16 9l-2.5 2.5M16 15H8M10.5 12.5 8 15l2.5 2.5"/></g></symbol>
+  </defs>
+  
+  <rect x="20" y="14" width="140" height="56" rx="10" class="d-sis"/><use href="#o64-mon" x="28" y="26" width="30" height="30" class="ico"/>
+  <text x="64" y="38" class="t t-b">BSS</text><text x="64" y="56" class="t t-s t-m">la venta</text>
+  <rect x="180" y="14" width="150" height="56" rx="10" class="d-sis"/><use href="#o64-mon" x="188" y="26" width="30" height="30" class="ico"/>
+  <text x="224" y="38" class="t t-b">Orquestador</text><text x="224" y="56" class="t t-s t-m">o gestor de OLT</text>
+  <rect x="355" y="14" width="130" height="56" rx="10" class="c-enl"/><use href="#o64-olt" x="363" y="26" width="30" height="30" class="ico"/>
+  <text x="400" y="38" class="t t-b">OLT</text><text x="400" y="56" class="t t-s">perfiles</text>
+  <rect x="510" y="14" width="130" height="56" rx="10" class="caja"/><use href="#o64-ont" x="518" y="26" width="30" height="30" class="ico"/>
+  <text x="554" y="38" class="t t-b">ONT</text><text x="554" y="56" class="t t-s t-m t-mono">0/5/3/12</text>
+  <rect x="665" y="14" width="130" height="56" rx="10" class="caja"/><use href="#o64-rtr" x="673" y="26" width="30" height="30" class="ico"/>
+  <text x="709" y="38" class="t t-b">BNG</text><text x="709" y="56" class="t t-s t-m">la sesión</text>
+  <line x1="90" y1="70" x2="90" y2="480" class="vida"/>
+  <line x1="255" y1="70" x2="255" y2="480" class="vida"/>
+  <line x1="420" y1="70" x2="420" y2="480" class="vida"/>
+  <line x1="575" y1="70" x2="575" y2="480" class="vida"/>
+  <line x1="730" y1="70" x2="730" y2="480" class="vida"/>
+
+  
+  <line x1="90" y1="112" x2="252" y2="112" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o64-fl-apl)"/>
+  <text x="98" y="104" class="t t-s">① orden: Hogar 500</text>
+  
+  <rect x="180" y="126" width="150" height="38" rx="8" class="d-sis"/>
+  <text x="255" y="142" text-anchor="middle" class="t t-s t-b">catálogo</text>
+  <text x="255" y="157" text-anchor="middle" class="t t-s t-mono">Hogar 500 → LINEA-500</text>
+  
+  <line x1="255" y1="190" x2="417" y2="190" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o64-fl-apl)"/>
+  <text x="262" y="182" class="t t-s">② LINEA-200 → LINEA-500</text>
+  
+  <line x1="420" y1="232" x2="572" y2="232" class="ln s-enl" style="stroke-width:2.4" marker-end="url(#o64-fl-enl)"/>
+  <text x="428" y="224" class="t t-s">③ OMCI: T-CONT 2, techo 550</text>
+  
+  <line x1="575" y1="268" x2="423" y2="268" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o64-fl-enl)"/>
+  <text x="440" y="260" class="t t-s">④ aplicado</text>
+  <line x1="420" y1="300" x2="258" y2="300" class="ln s-apl" style="stroke-width:2" marker-end="url(#o64-fl-apl)"/>
+  <text x="270" y="292" class="t t-s t-m">listo en la OLT</text>
+  
+  <line x1="255" y1="352" x2="727" y2="352" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o64-fl-apl)"/>
+  <text x="262" y="344" class="t t-s">⑤ vía el sistema de autenticación: «esta sesión, 500 Mbps» (CoA)</text>
+  
+  <rect x="660" y="368" width="140" height="36" rx="8" class="caja"/>
+  <text x="730" y="391" text-anchor="middle" class="t t-s t-b">⑥ límite 200 → 500</text>
+  <line x1="730" y1="424" x2="258" y2="424" class="ln s-apl" style="stroke-width:2" marker-end="url(#o64-fl-apl)"/>
+  <text x="440" y="416" class="t t-s t-m">confirmado, sin desconectar al cliente</text>
+  
+  <line x1="255" y1="462" x2="93" y2="462" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o64-fl-apl)"/>
+  <text x="104" y="454" class="t t-s">⑦ orden cerrada</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M830 176v134" class="ln s-enl" style="stroke-width:3"/>
+    <text x="842" y="230" class="k-enl">EN LA PON</text><text x="842" y="246" class="t-m">un perfil de</text><text x="842" y="260" class="t-m">línea cambia</text>
+    <path d="M830 330v104" class="ln s-apl" style="stroke-width:3"/>
+    <text x="842" y="372" class="k-apl">EN EL BNG</text><text x="842" y="388" class="t-m">la velocidad</text><text x="842" y="402" class="t-m">del plan</text>
+  </g>
+  <text x="490" y="520" text-anchor="middle" class="t t-s t-m">Nadie escribe configuración: el orquestador traduce el plan en perfiles y los aplica. El orden de ② y ⑤ varía entre operadores.</text>
+</svg></div><figcaption><b>El cambio de plan de 200 a 500 Mbps.</b> Cinco participantes: el BSS, el orquestador (o el gestor de OLT), la OLT, la ONT de la casa y el BNG; el tiempo corre hacia abajo. ① El BSS registra la venta y manda la orden «Hogar 500 para la ONT 0/5/3/12». ② El orquestador busca en su catálogo qué perfiles corresponden y le pide a la OLT cambiar el perfil de línea de LINEA-200 a LINEA-500. ③ La OLT reconfigura el T-CONT 2 de la ONT por OMCI, sin cortar el servicio en la mayoría de los equipos. ④ La ONT confirma. ⑤ El orquestador avisa al BNG, a través de su sistema de autenticación, que la sesión de ese cliente pasa a 500 Mbps. ⑥ El BNG cambia el límite en caliente. ⑦ El orquestador cierra la orden en el BSS. A la derecha, las fases: la parte de la OLT y la parte del BNG.</figcaption></figure><div class="prose"><p>El paso ⑤ merece una línea: el BNG puede cambiarle el límite a una sesión abierta sin desconectar al cliente, con un mensaje llamado <b>CoA</b> (<i>Change of Authorization</i>, cambio de autorización), que le manda el sistema de autenticación. Cómo funciona está en el curso <a href="https://aaramirez.github.io/bng/temario.html" target="_blank" rel="noopener">BNG: la puerta de banda ancha</a>. El orquestador, el catálogo y la orden de servicio son tema del curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a>.</p><h3>Cuando el perfil está mal</h3><p>La fuerza de los perfiles es también su riesgo. Una receta con un error no lo comete un local: lo cometen los cien. Si alguien crea «LINEA-500» con el techo de Internet en 55 Mbps en lugar de 550, porque se le escapó un cero, cada cliente que reciba ese perfil sube lento, y el error no aparece en la primera instalación sino en los reclamos de la semana siguiente.</p><p>La buena noticia es la misma regla dicha al revés: <b>corregir el perfil corrige a todos</b>. Un error en 100 configuraciones copiadas a mano se arregla en 100 visitas remotas, una por una, y hay que encontrarlas primero. Un error en un perfil se arregla en un solo cambio, y en minutos la OLT lo lleva a todas las ONT que lo usan. Por eso los operadores ordenados prueban cada perfil nuevo, o cada cambio, en un grupo chico de clientes <b>piloto</b> antes de dárselo a todos.</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El perfil equivocado</h3></div><p class="hint">Elige qué error tiene el perfil, cuántos clientes lo reciben y si se prueba antes en cinco clientes piloto. Pulsa «Aplicar el perfil» y mira cuántas casas quedan afectadas y cuántos reclamos llegan al centro de atención. Después compara las dos formas de arreglarlo: casa por casa o corrigiendo el perfil, y mira cuánto tarda cada una.</p><style>
+[id="06-lab-2"] svg{min-width:480px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="06-lab-2"] svg .p6b-sin{fill:var(--grid);stroke:var(--line)}
+[id="06-lab-2"] svg .p6b-esp{fill:var(--paper);stroke:var(--line);stroke-dasharray:2 2}
+[id="06-lab-2"] svg .p6b-ok{fill:var(--good-soft);stroke:var(--good)}
+[id="06-lab-2"] svg .p6b-af{fill:var(--warm-soft);stroke:var(--warm)}
+[id="06-lab-2"] svg .p6b-rec{fill:var(--warm);stroke:var(--warm)}
+[id="06-lab-2"] svg .p6b-t{fill:var(--muted);font-size:12px}
+[id="06-lab-2"] .p6b-chk{display:flex;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+[id="06-lab-2"] .legend i.p6b-l1{background:var(--good)} [id="06-lab-2"] .legend i.p6b-l2{background:var(--warm-soft);border:1px solid var(--warm)} [id="06-lab-2"] .legend i.p6b-l3{background:var(--warm)} [id="06-lab-2"] .legend i.p6b-l4{background:var(--grid)}
+</style>
+<div class="opciones">
+  <label style="grid-column:1/-1">El error que trae el perfil
+    <select id="p6b-err">
+      <option value="techo">Techo de Internet: 55 Mbps, no 550</option>
+      <option value="vlan">Voz en la VLAN 31, no en la 30</option>
+      <option value="tipo">Voz sin turno asegurado</option>
+      <option value="gest">Falta el canal de gestión</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Clientes que reciben el perfil <output id="p6b-nv">100</output><input type="range" id="p6b-n" min="20" max="500" step="20" value="100" aria-label="Número de clientes que reciben el perfil"></label>
+</div>
+<label class="p6b-chk"><input type="checkbox" id="p6b-pil"> Probarlo primero en 5 clientes piloto</label>
+<div class="btns">
+  <button type="button" id="p6b-apl" class="primary">Aplicar el perfil</button>
+  <button type="button" id="p6b-uno">Corregir casa por casa</button>
+  <button type="button" id="p6b-per">Corregir el perfil</button>
+  <button type="button" id="p6b-rei">Empezar de nuevo</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="p6b-svg" viewBox="0 0 600 140" role="img" aria-label="Una casilla por cliente: gris sin el perfil, verde funcionando, rosada afectada sin reclamar, roja con reclamo"></svg></div>
+<div class="legend"><span><i class="p6b-l4"></i>sin el perfil todavía</span><span><i class="p6b-l1"></i>funciona</span><span><i class="p6b-l2"></i>afectado, sin reclamar</span><span><i class="p6b-l3"></i>reclamó</span></div>
+<div class="readout texto" id="p6b-out" aria-live="polite"></div>
+<p class="hint">Porcentajes y tiempos de ejemplo, inventados para mostrar el orden de magnitud: unos 10 minutos para corregir una ONT a mano y unos 8 minutos por llamada al centro de atención.</p></div></section>
+<section><h2>El límite de velocidad por cliente vive en el BNG</h2><div class="prose"><p>Cuando Fibra Ejemplo vende «Hogar 200», promete que el cliente navegará hasta 200 Mbps, ni mucho más ni mucho menos. ¿Quién pone ese límite? En la mayoría de los operadores de fibra, el <b>BNG</b> (<i>Broadband Network Gateway</i>, pasarela de red de banda ancha), el equipo que abre la sesión de cada cliente. Sus razones son buenas:</p><ul><li><b>El BNG ve todo el tráfico del cliente</b>, en los dos sentidos, como un solo paquete: Internet entero. La OLT lo ve partido en canales y en dos mitades, la subida por turnos y la bajada por difusión.</li><li><b>El BNG conoce al cliente.</b> Cuando el cliente se conecta, el sistema de autenticación le dice al BNG qué plan tiene y el BNG aplica el límite exacto. El plan vive en un solo lugar del lado de la red, junto con la suspensión por falta de pago o el bono de velocidad de una promoción.</li><li><b>Funciona igual para todas las tecnologías.</b> El mismo BNG atiende fibra, radio y cable. Un plan escrito en la OLT habría que repetirlo en cada tecnología y en cada marca de OLT.</li><li><b>Los cambios no tocan la OLT.</b> Una promoción de «doble velocidad por un mes» se resuelve en el BNG, sin crear ni mover perfiles de línea.</li></ul><p>¿Entonces qué se configura en la PON? Lo que solo la PON puede hacer: <b>repartir los turnos y proteger los canales</b>. El T-CONT asegurado de la voz existe porque el BNG no puede darle a nadie un turno de subida en la fibra; eso solo lo hace la OLT. Los techos de la PON están ahí para que un cliente con una falla, o un equipo que se volvió loco, no se lleve la subida de todo el puerto, y por eso Fibra Ejemplo los pone un poco por encima del plan: son una baranda de seguridad, no el límite comercial.</p></div><figure class="fig fig-arquitectura" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:740px" role="img" aria-label="Dónde vive cada límite, en la subida de una casa de Las Acacias con plan de 200 Mbps. De izquierda a derecha: la ONT en la casa, la fibra con el splitter, la OLT, la agregación y el BNG. En la fibra, el DBA reparte los turnos: 2 Mbps asegurados para voz y gestión y un techo de 220 Mbps para el T-CONT de Internet. En la OLT, los perfiles de tráfico ponen prioridades y límites por canal: gestión 6, voz 5, Internet 0. En el BNG, el límite comercial de 200 Mbps del plan. Abajo, una regla: lo de la PON es una baranda que protege a los vecinos; lo del BNG es el plan que el cliente pagó.">
+  <defs>
+    <symbol id="o65-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o65-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o65-spl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h7M9 12l12-7M9 12h12M9 12l12 7"/><circle cx="9" cy="12" r="1.8"/></g></symbol>
+    <symbol id="o65-sw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></g></symbol>
+    <symbol id="o65-rtr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M13.5 6.5 16 9l-2.5 2.5M16 15H8M10.5 12.5 8 15l2.5 2.5"/></g></symbol>
+  </defs>
+  <rect x="10" y="10" width="150" height="250" rx="12" class="d-casa" style="opacity:.55"/>
+  <rect x="170" y="10" width="780" height="250" rx="12" class="d-oper" style="opacity:.55"/>
+  <text x="85" y="34" text-anchor="middle" class="t t-xs t-b k-casa">CASA</text>
+  <text x="560" y="34" text-anchor="middle" class="t t-xs t-b k-oper">RED DEL OPERADOR</text>
+
+  
+  <rect x="178" y="50" width="232" height="78" rx="8" class="c-fis"/>
+  <text x="294" y="72" text-anchor="middle" class="t t-s t-b">DBA en la fibra (perfil de línea)</text>
+  <text x="294" y="92" text-anchor="middle" class="t t-s">voz y gestión: 2 Mbps asegurados</text>
+  <text x="294" y="110" text-anchor="middle" class="t t-s">Internet: techo 220 Mbps</text>
+  <rect x="420" y="50" width="200" height="78" rx="8" class="c-enl"/>
+  <text x="520" y="72" text-anchor="middle" class="t t-s t-b">OLT (perfiles de tráfico)</text>
+  <text x="520" y="92" text-anchor="middle" class="t t-s">prioridad por canal:</text>
+  <text x="520" y="110" text-anchor="middle" class="t t-s">gestión 6 · voz 5 · Internet 0</text>
+  <rect x="770" y="50" width="170" height="78" rx="8" class="c-apl"/>
+  <text x="855" y="72" text-anchor="middle" class="t t-s t-b">BNG (el plan)</text>
+  <text x="855" y="98" text-anchor="middle" class="t t-b">200 Mbps</text>
+  <text x="855" y="116" text-anchor="middle" class="t t-s">exacto, por cliente</text>
+
+  
+  <line x1="110" y1="190" x2="460" y2="190" class="ln s-fis" style="stroke-width:3"/>
+  <line x1="560" y1="190" x2="640" y2="190" class="ln" style="stroke-width:2.4"/>
+  <line x1="710" y1="190" x2="810" y2="190" class="ln" style="stroke-width:2.4"/>
+  <rect x="40" y="160" width="74" height="60" rx="10" class="caja"/><use href="#o65-ont" x="60" y="164" width="34" height="34" class="ico"/>
+  <text x="77" y="212" text-anchor="middle" class="t t-s t-b">ONT</text>
+  <circle cx="275" cy="190" r="22" class="caja"/><use href="#o65-spl" x="259" y="174" width="32" height="32" class="ico"/>
+  <text x="275" y="232" text-anchor="middle" class="t t-s">fibra y splitter</text>
+  <rect x="460" y="156" width="100" height="68" rx="10" class="c-enl"/><use href="#o65-olt" x="493" y="160" width="34" height="34" class="ico"/>
+  <text x="510" y="214" text-anchor="middle" class="t t-s t-b">OLT</text>
+  <g class="apagado"><rect x="640" y="160" width="70" height="60" rx="10" class="caja"/><use href="#o65-sw" x="658" y="164" width="34" height="34" class="ico"/>
+  <text x="675" y="212" text-anchor="middle" class="t t-s t-b">agreg.</text></g>
+  <rect x="810" y="156" width="90" height="68" rx="10" class="caja"/><use href="#o65-rtr" x="838" y="160" width="34" height="34" class="ico"/>
+  <text x="855" y="214" text-anchor="middle" class="t t-s t-b">BNG</text>
+  <g class="ln" style="stroke-dasharray:3 4">
+    <line x1="275" y1="128" x2="275" y2="166"/><line x1="510" y1="128" x2="510" y2="156"/><line x1="855" y1="128" x2="855" y2="156"/>
+  </g>
+
+  
+  <path d="M40 286v10h520v-10" class="ln s-enl" style="stroke-width:2"/>
+  <text x="300" y="320" text-anchor="middle" class="t t-b k-enl">En la PON: una baranda</text>
+  <text x="300" y="342" text-anchor="middle" class="t t-s">turnos y techos un poco por encima del plan, para que nadie se lleve el puerto</text>
+  <path d="M640 286v10h300v-10" class="ln s-apl" style="stroke-width:2"/>
+  <text x="790" y="320" text-anchor="middle" class="t t-b k-apl">En el BNG: el plan</text>
+  <text x="790" y="342" text-anchor="middle" class="t t-s">el límite que el cliente pagó</text>
+  <text x="480" y="384" text-anchor="middle" class="t t-s t-m">El límite comercial vive en un solo lugar; todo lo demás va por encima de él.</text>
+</svg></div><figcaption><b>Dónde vive cada límite.</b> De izquierda a derecha, el camino de la subida de una casa de Las Acacias con plan de 200 Mbps: la ONT, la fibra, la OLT y el BNG. Sobre cada tramo, el límite que aplica: en la fibra, el turno asegurado de 2 Mbps para voz y gestión y el techo de 220 Mbps del T-CONT de Internet, que reparte el DBA; en la OLT, las prioridades y los límites de cada canal; en el BNG, el límite comercial de 200 Mbps. Abajo, una regla de colores: lo de la OLT es una baranda que protege a los vecinos; lo del BNG es el plan que el cliente pagó.</figcaption></figure><div class="prose"><p>Un error que se ve en operadores que crecieron de prisa es poner el límite del plan en los dos lugares y con números distintos: 200 en el BNG y 180 en la OLT, o al revés. El cliente mide 180 y reclama; el NOC mira el BNG, ve 200 y no encuentra nada. La regla sana es que el límite comercial viva en un solo lugar y que todo lo demás esté por encima.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide tu velocidad de bajada sin abrir el navegador</h3></div><p>Vas a descargar un archivo de prueba de 25 MB de un servidor público de medición y a pedirle a <code>curl</code> que te diga a qué velocidad bajó. Solo se descarga y se descarta; no se guarda nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -s -o NUL -w "%{speed_download}\n" "https://speed.cloudflare.com/__down?bytes=25000000"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -s -o /dev/null -w "%{speed_download}\n" "https://speed.cloudflare.com/__down?bytes=25000000"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>El número que aparece está en bytes por segundo. Multiplícalo por 8 y divídelo por un millón para pasarlo a Mbps: 25.000.000 bytes por segundo son 200 Mbps.</span></li><li><span>Repite la medición tres veces y anota los resultados.</span></li><li><span>Si puedes, hazlo conectado por cable al router y luego por Wi-Fi, y compara.</span></li></ol><p><b>Qué observar:</b> si tu conexión es de fibra y mides por cable, el resultado suele quedar cerca de la velocidad de tu plan, pero rara vez por encima: ese techo lo pone el BNG de tu operador, no la fibra, que por un puerto GPON baja a 2,5 Gbps compartidos. Por Wi-Fi verás menos, porque ahí el límite es la radio de tu casa. Un archivo de 25 MB es chico para un plan rápido: en planes de 500 Mbps o más, la medición puede quedar por debajo de lo real porque la descarga termina antes de llegar a su ritmo. Si usas una VPN, mides la VPN.</p></div></section>
+<section><h2>Perfiles distintos en marcas distintas</h2><div class="prose"><p>La división en perfiles de línea, de servicio y de tráfico es una idea casi universal, pero cada fabricante la corta y la nombra a su manera. Como ejemplos públicos del mercado, según la documentación y las guías de configuración que publican los propios fabricantes y sus integradores:</p><ul><li>En las OLT de <b>Huawei</b> se habla de <b>perfil de línea</b> (<i>ont-lineprofile</i>), <b>perfil de servicio</b> (<i>ont-srvprofile</i>), <b>perfil de DBA</b> (<i>dba-profile</i>) y <b>tabla de tráfico</b> (<i>traffic table</i>). Los perfiles de línea y de servicio se asignan a la ONT al darla de alta; la tabla de tráfico se asigna en el puerto de servicio de cada canal.</li><li>En las OLT de <b>ZTE</b> de las familias C300 y C600 aparecen <b>perfiles de T-CONT</b> (<i>profile tcont</i>) y <b>perfiles de tráfico</b> (<i>profile traffic</i>) que se asignan a los T-CONT y a los GEM de cada ONT, y un <b>tipo de ONU</b> (<i>onu-type</i>) que describe cuántos puertos tiene el equipo y cumple parte del papel del perfil de servicio.</li><li>Otras marcas agrupan todo en una sola <b>plantilla</b> por servicio o por plan, o separan aún más, con perfiles para la voz, para la TV o para la seguridad.</li></ul><p>Que se llamen distinto no es solo un problema de vocabulario. Cambia <b>dónde vive cada número</b> y <b>cómo se propaga un cambio</b>, como muestra la tabla de abajo con tres marcas inventadas.</p><p>Por eso un operador con varias marcas no puede tener un solo «LINEA-500». Tiene una <b>tabla de equivalencias</b>: el plan Hogar 500 corresponde a tal perfil en la marca A, a tal combinación en la marca B y a tal plantilla en la marca C. Esa tabla vive en el gestor de OLT multimarca o en el orquestador, que recibe una sola orden y la traduce, como se vio en el capítulo 1.</p><div class="tbl"><table><thead><tr><th></th><th>Marca A (inventada)</th><th>Marca B (inventada)</th><th>Marca C (inventada)</th></tr></thead><tbody><tr><td>Turnos de subida</td><td>perfil <code>dba VOZ-GEST</code>, reutilizable</td><td>perfil <code>tcont T-VOZ</code></td><td>dentro de la plantilla</td></tr><tr><td>Canales</td><td>perfil de línea <code>LINEA-500</code></td><td>se escriben en cada ONT</td><td>dentro de la plantilla</td></tr><tr><td>Puertos de la ONT</td><td>perfil de servicio <code>SRV-HGU</code></td><td>tipo de equipo <code>HGU-4E2P</code></td><td>dentro de la plantilla</td></tr><tr><td>Límites por canal</td><td>perfil de tráfico, en el puerto de servicio</td><td>perfil de tráfico, en el GEM</td><td>dentro de la plantilla</td></tr><tr><td>Al cambiar de plan</td><td>se cambia el perfil de línea</td><td>se cambia el perfil del T-CONT 2</td><td>se cambia la plantilla entera</td></tr><tr><td>Al modificar un perfil en uso</td><td>se aplica a todas al confirmar</td><td>no se permite: se crea otro</td><td>se aplica de nuevo a cada ONT</td></tr></tbody></table></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee los perfiles de una configuración pública</h3></div><p>La guía de configuración de OLT Huawei que publica Splynx, un sistema de gestión para proveedores de Internet, muestra un ejemplo completo de alta de un cliente en GPON. Vas a encontrar en ella los perfiles de este capítulo. Solo se lee.</p><ol class="steps"><li><span>Abre <a href="https://splynx.com/4018/huawei-gpon-configuration/" target="_blank" rel="noopener">la guía de configuración GPON de Huawei en el sitio de Splynx</a>.</span></li><li><span>Busca las líneas que empiezan con <code>dba-profile add</code>: son los perfiles de DBA. Anota de qué tipo es cada uno (<code>type1 fix</code>, <code>type3 assure … max …</code>).</span></li><li><span>Busca <code>ont-lineprofile</code> y, debajo, las líneas <code>tcont</code>, <code>gem add</code> y <code>gem mapping</code>. Identifica qué perfil de DBA usa cada T-CONT y qué VLAN entra a cada GEM.</span></li><li><span>Busca <code>ont-srvprofile</code> y mira cómo declara los puertos de la ONT.</span></li><li><span>Busca <code>ont add</code>: es el alta de un cliente. Mira qué datos son propios de ese cliente y cuáles son solo el número de un perfil.</span></li><li><span>Busca <code>traffic table ip</code> y luego <code>service-port</code>: mira dónde se asigna cada tabla de tráfico.</span></li></ol><p><b>Qué observar:</b> el alta del cliente (<code>ont add</code>) es una sola línea con su número de serie, su descripción y dos números de perfil; todo lo demás se escribió una vez, antes, en los perfiles. Observa también una diferencia con Fibra Ejemplo: en ese ejemplo los nombres de los perfiles y de las tablas de tráfico llevan la velocidad del plan («FTTH-100», «INTERNET_100_DOWN»), es decir, el límite comercial se pone en la OLT. Es una decisión válida, sobre todo para operadores chicos sin un BNG que lo haga; Fibra Ejemplo lo deja en el BNG. La guía es de un tercero y de una versión concreta: los comandos exactos cambian entre modelos y versiones del software.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región revisó sus OLT después de varios años de crecimiento y encontró decenas de perfiles de línea para apenas cuatro planes comerciales. Había perfiles con el nombre de un plan que ya no se vendía, perfiles duplicados con un sufijo «-nuevo» o «-prueba», y algunos con el mismo nombre en dos OLT pero con números distintos adentro. Nadie se animaba a borrarlos porque no sabía quién los usaba. El orden empezó por una consulta: cuántos clientes tenía cada perfil. Los que no tenían ninguno se borraron; los parecidos se unificaron con un grupo piloto antes de mover al resto, y se dejó por escrito una regla de nombres y una tabla de equivalencias entre plan y perfil para cada marca. Desde entonces, un perfil nuevo pasa por una revisión antes de crearse en la red.</p></div><div class="ml"><b>En la práctica</b><p>Cuando atención recibe «subí de plan y sigo navegando igual», los perfiles dan un camino corto. Primero, el BNG: ¿la sesión del cliente ya tiene el nuevo límite? Si no, el cambio no llegó o el cliente necesita reconectarse. Si el BNG está bien, la OLT: ¿la ONT tiene el perfil de línea del plan nuevo? Si todos los clientes con un mismo perfil reclaman lo mismo, el problema no es de una casa: es del perfil, y se corrige una sola vez.</p></div><div class="prose"><p>Fibra Ejemplo ya tiene sus cuatro perfiles escritos, probados en cinco casas piloto y listos para las 512 de Las Acacias. Falta decidir con qué etiqueta sale cada servicio de cada cliente hacia el resto de la red, que es el tema del capítulo 7. La idea de este capítulo cabe en una frase: <b>los clientes no se configuran uno por uno: se les asigna un perfil, y corregir el perfil corrige a todos.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué va en un perfil y qué se escribe cliente por cliente?</summary><p>En el perfil va todo lo que se repite entre clientes (canales, turnos, puertos de la ONT, límites y prioridades). Por cliente solo va lo que lo hace único: su número de serie, su ubicación marco/ranura/puerto/ONT y su etiqueta de cliente en la VLAN.</p></details><details><summary>¿Qué pregunta responde cada uno de los tres perfiles?</summary><p>El de línea, cómo viaja el tráfico por la fibra (T-CONT, GEM y turnos); el de servicio, por qué puerto de la ONT sale cada servicio; el de tráfico, cuánto y con qué prioridad pasa cada canal.</p></details><details><summary>Un cliente de Fibra Ejemplo pasa de Hogar 200 a Hogar 500. ¿Qué cambia en la OLT y qué en el BNG?</summary><p>En la OLT, solo el perfil de línea (de LINEA-200 a LINEA-500, que cambia el techo de subida del T-CONT de Internet). En el BNG, el límite de velocidad de la sesión, de 200 a 500 Mbps.</p></details><details><summary>¿Por qué Fibra Ejemplo pone el techo de Internet en la PON un 10 % por encima del plan?</summary><p>Para que la PON nunca sea la que frena al cliente: el límite comercial exacto lo pone el BNG, y el techo de la PON solo protege a los vecinos de un equipo que se descontrola.</p></details><details><summary>¿Qué pasa con una ONT HGU si se le asigna el perfil de servicio de una SFU?</summary><p>Los canales no terminan donde deben: según la marca, la OLT rechaza la configuración o la ONT queda en línea pero el servicio no sale por el router interno.</p></details><details><summary>¿Por qué conviene probar un perfil nuevo en unos pocos clientes piloto?</summary><p>Porque un error en un perfil llega a todos los clientes que lo usan a la vez; con un piloto, el error afecta a unos pocos y se corrige en el perfil antes de dárselo al resto.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son los bits de prioridad 802.1p (PCP) dentro de la etiqueta VLAN y qué valor se recomienda para la voz?<small>Pista: busca «IEEE 802.1Q PCP priority code point».</small></li><li>¿Qué es un «cubo de fichas» (<i>token bucket</i>) y cómo se relacionan el CIR, el PIR y los tamaños de ráfaga (CBS y PBS) con él?<small>Pista: busca «token bucket CIR CBS PIR PBS» y la <a href="https://www.rfc-editor.org/rfc/rfc2698" target="_blank" rel="noopener">RFC 2698</a>.</small></li><li>¿Qué son las «entidades gestionadas» (<i>managed entities</i>) de OMCI y cuál de ellas representa un T-CONT?<small>Pista: busca la Recomendación UIT-T G.988.</small></li><li>¿Qué es el tipo 5 de T-CONT y por qué casi no se usa?<small>Pista: busca «T-CONT type 5 G.984.3».</small></li><li>¿Qué son los modelos YANG del Broadband Forum para PON y por qué prometen configurar OLT de varias marcas con un mismo lenguaje?<small>Pista: busca «Broadband Forum TR-385 YANG».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.3" target="_blank" rel="noopener">Recomendación UIT-T G.984.3: la capa de convergencia de GPON, con T-CONT, GEM y DBA <small>norma</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.988" target="_blank" rel="noopener">Recomendación UIT-T G.988: OMCI, la gestión de la ONT <small>norma</small></a><a class="vid" href="https://splynx.com/4018/huawei-gpon-configuration/" target="_blank" rel="noopener">Huawei GPON configuration, guía pública de Splynx (inglés) <small>ejemplo</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Committed_information_rate" target="_blank" rel="noopener">Committed information rate (Wikipedia, inglés) <small>lectura</small></a><a class="vid" href="https://datatracker.ietf.org/doc/html/rfc5176" target="_blank" rel="noopener">RFC 5176: el mensaje de cambio de autorización (CoA) de RADIUS (inglés) <small>norma</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let prev=null;
+  function perfiles(plan,ont){
+    const v=plan==='200'?200:500, tv=plan==='500tv';
+    return {
+      linea:{n:'LINEA-'+v,d:'T-CONT 2 · techo '+(v===200?220:550)+' Mbps'},
+      servicio:{n:'SRV-'+ont.toUpperCase()+(tv?'-TV':''),d:ont==='hgu'?(tv?'router · TV por la VLAN 40':'router · voz por POTS'):(tv?'ETH 1 Internet · ETH 2 TV':'ETH 1 Internet · POTS 1 voz')},
+      trafico:{n:'TRF-INET',d:'+ TRF-VOZ · + TRF-GEST'},
+      bng:{n:v+' Mbps',d:'velocidad · del plan'},
+      v:v,tv:tv,ont:ont
+    };
+  }
+  const RT={linea:'PERFIL DE LÍNEA',servicio:'PERFIL DE SERVICIO',trafico:'PERFIL DE TRÁFICO',bng:'EN EL BNG'};
+  function dibujar(P,ch){
+    let h='';
+    ['linea','servicio','trafico','bng'].forEach((k,i)=>{
+      const x=8+i*148, c=ch.includes(k);
+      h+='<rect x="'+x+'" y="8" width="140" height="106" rx="8" class="p6a-card'+(k==='bng'?' bng':'')+(c?' cambio':'')+'"/>';
+      h+='<text x="'+(x+10)+'" y="28" class="p6a-k">'+RT[k]+'</text>';
+      h+='<text x="'+(x+10)+'" y="52" class="p6a-n">'+P[k].n+'</text>';
+      const d=P[k].d, pt=d.split(' · ');
+      if(pt.length>1){h+='<text x="'+(x+10)+'" y="70" class="p6a-d">'+pt[0]+'</text><text x="'+(x+10)+'" y="86" class="p6a-d">'+pt[1]+'</text>';}
+      else h+='<text x="'+(x+10)+'" y="72" class="p6a-d">'+d+'</text>';
+      if(c)h+='<text x="'+(x+130)+'" y="104" text-anchor="end" class="p6a-w">cambió</text>';
+    });
+    // canales
+    h+='<text x="10" y="128" class="p6a-k">EN LA FIBRA (PERFIL DE LÍNEA)</text>';
+    h+='<rect x="10" y="138" width="250" height="64" rx="7" class="p6a-tc"'+(ch.includes('linea')?' style="stroke:var(--warm);stroke-width:2.6"':'')+'/>';
+    h+='<text x="20" y="156" class="p6a-tb">T-CONT 2 · techo '+(P.v===200?220:550)+' Mbps</text>';
+    h+='<rect x="20" y="166" width="120" height="26" rx="13" class="p6a-gem"/><text x="80" y="184" text-anchor="middle" class="p6a-t">GEM 1 Internet</text>';
+    h+='<rect x="10" y="210" width="250" height="64" rx="7" class="p6a-tc"/>';
+    h+='<text x="20" y="228" class="p6a-tb">T-CONT 1 · asegurado 2 Mbps</text>';
+    h+='<rect x="20" y="238" width="114" height="26" rx="13" class="p6a-gem"/><text x="77" y="256" text-anchor="middle" class="p6a-t">GEM 3 gestión</text>';
+    h+='<rect x="142" y="238" width="110" height="26" rx="13" class="p6a-gem"/><text x="197" y="256" text-anchor="middle" class="p6a-t">GEM 2 voz</text>';
+    if(P.tv){h+='<rect x="10" y="284" width="250" height="30" rx="7" class="p6a-mc"/><text x="135" y="304" text-anchor="middle" class="p6a-t">GEM multicast de TV (bajada, compartido)</text>';}
+    // ONT
+    h+='<text x="300" y="128" class="p6a-k">EN LA ONT (PERFIL DE SERVICIO): '+(P.ont==='hgu'?'HGU':'SFU')+'</text>';
+    h+='<rect x="296" y="136" width="296" height="186" rx="10" class="p6a-ont"'+(ch.includes('servicio')?' style="stroke:var(--warm);stroke-dasharray:none;stroke-width:2.4"':'')+'/>';
+    const sal=[];
+    if(P.ont==='hgu'){
+      h+='<rect x="312" y="150" width="110" height="50" rx="7" class="p6a-pt"/><text x="367" y="171" text-anchor="middle" class="p6a-tb">router</text><text x="367" y="188" text-anchor="middle" class="p6a-t">Internet + gestión</text>';
+      h+='<path d="M260 170 C285 170 290 168 312 168" class="p6a-ln"/><path d="M77 238 V206 H270 C292 206 296 190 312 190" class="p6a-ln"/>';
+      sal.push([175,'Wi-Fi y ETH 1 a 4']);
+      h+='<rect x="312" y="232" width="110" height="34" rx="7" class="p6a-pt"/><text x="367" y="254" text-anchor="middle" class="p6a-tb">POTS 1 y 2</text>';
+      h+='<path d="M252 251 C285 251 290 249 312 249" class="p6a-ln"/>';
+      sal.push([249,'teléfonos']);
+      if(P.tv){h+='<rect x="312" y="280" width="110" height="34" rx="7" class="p6a-pt"/><text x="367" y="302" text-anchor="middle" class="p6a-tb">TV al router</text><path d="M260 299 L312 297" class="p6a-ln"/>';sal.push([297,'decodificador por ETH o Wi-Fi']);}
+    }else{
+      h+='<rect x="312" y="152" width="110" height="34" rx="7" class="p6a-pt"/><text x="367" y="174" text-anchor="middle" class="p6a-tb">ETH 1 + VLAN</text><path d="M260 179 C285 179 290 169 312 169" class="p6a-ln"/>';
+      sal.push([169,'router del cliente']);
+      h+='<rect x="312" y="196" width="110" height="34" rx="7" class="p6a-pt"/><text x="367" y="218" text-anchor="middle" class="p6a-tb">POTS 1</text><path d="M252 251 C285 251 290 213 312 213" class="p6a-ln"/>';
+      sal.push([213,'un teléfono']);
+      h+='<rect x="312" y="240" width="110" height="34" rx="7" class="p6a-pt" style="opacity:.6"/><text x="367" y="262" text-anchor="middle" class="p6a-t">gestión en la ONT</text><path d="M77 264 V279 H280 C296 279 298 257 312 257" class="p6a-ln"/>';
+      if(P.tv){h+='<rect x="312" y="282" width="110" height="34" rx="7" class="p6a-pt"/><text x="367" y="304" text-anchor="middle" class="p6a-tb">ETH 2 TV</text><path d="M260 299 L312 299" class="p6a-ln"/>';sal.push([299,'decodificador']);}
+    }
+    sal.forEach(s=>{h+='<path d="M422 '+s[0]+' H438" class="p6a-ln"/><text x="442" y="'+(s[0]+4)+'" class="p6a-t">'+s[1]+'</text>';});
+    $('#p6a-svg').innerHTML=h;
+  }
+  function calc(){
+    const plan=$('#p6a-plan').value, ont=$('#p6a-ont').value;
+    const P=perfiles(plan,ont);
+    const ch=[], cambios=[];
+    if(prev){
+      ['linea','servicio','trafico','bng'].forEach(k=>{if(prev[k].n!==P[k].n){ch.push(k);cambios.push((k==='bng'?'límite del BNG':RT[k].toLowerCase())+' ('+prev[k].n+' → '+P[k].n+')');}});
+    }
+    dibujar(P,ch);
+    const nombre={'200':'Hogar 200','500':'Hogar 500','500tv':'Hogar 500 + TV'}[plan];
+    let out='<span class="big">'+nombre+' con '+(ont==='hgu'?'HGU':'SFU')+': '+P.linea.n+' + '+P.servicio.n+' + TRF-INET/VOZ/GEST; en el BNG, '+P.v+' Mbps</span>';
+    if(!prev) out+='<span>Cambia el plan o el equipo y mira qué perfil se resalta.</span>';
+    else if(!cambios.length) out+='<span>No cambió nada: es la misma combinación de antes.</span>';
+    else{
+      const olt=ch.filter(k=>k!=='bng').length;
+      out+='<span class="warn">Cambió: '+cambios.join('; ')+'.</span>';
+      out+='<span>En la OLT '+(olt===0?'no se toca ningún perfil':(olt===1?'se toca 1 perfil':'se tocan '+olt+' perfiles'))+(olt?'; los demás quedan iguales':'')+'. '+(ch.includes('bng')?'El salto de velocidad lo da el BNG, no la PON.':'La velocidad del plan no cambió, así que el BNG no se toca.')+'</span>';
+      if(ch.length===2&&ch.includes('linea')&&ch.includes('bng'))out+='<span class="ok">Así es un cambio de plan bien diseñado: en la OLT cambia un solo perfil y, dentro de él, un solo número, el techo del T-CONT de Internet.</span>';
+      if(ch.includes('servicio')&&!ch.includes('linea'))out+='<span>El perfil de servicio cambia cuando cambia el equipo o los servicios que salen por sus puertos, como la TV, no la velocidad.</span>';
+    }
+    out+='<span>Los perfiles de tráfico son los mismos para todos los planes: voz y gestión primero, Internet sin techo propio en la PON.</span>';
+    $('#p6a-out').innerHTML=out;
+    prev=P;
+  }
+  ['#p6a-plan','#p6a-ont'].forEach(s=>$(s).addEventListener('change',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const E={
+    techo:{tasa:.3,sint:'subida lenta: videollamadas pixeladas y archivos que tardan en subir',nota:'Solo reclaman los que suben mucho; los demás no lo notan, pero igual lo tienen.'},
+    vlan:{tasa:.45,sint:'el teléfono fijo no da tono',nota:'Reclaman los que usan el teléfono fijo; el resto lo descubrirá el día que lo necesite.'},
+    tipo:{tasa:.15,sint:'llamadas que se cortan o se oyen entrecortadas en la hora pico',nota:'Es intermitente: pasa solo cuando un vecino sube algo grande, y por eso cuesta diagnosticarlo.'},
+    gest:{tasa:0,sint:'ninguno visible: Internet y voz andan, pero la gestión remota no llega a la ONT',nota:'Error silencioso: ningún cliente reclama. Lo descubre el monitoreo, o un técnico el día que intenta cambiar la clave del Wi-Fi a distancia y no puede.'}
+  };
+  let st='nuevo', fix=0, timer=null;
+  const r=i=>{let x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
+  function N(){return +$('#p6b-n').value;}
+  function afectados(){const n=N();if(st==='nuevo')return 0;return $('#p6b-pil').checked?5:n;}
+  function estado(i){
+    const n=N(), pil=$('#p6b-pil').checked, e=E[$('#p6b-err').value];
+    if(st==='nuevo')return 'sin';
+    if(st==='perfil')return 'ok';
+    if(pil&&i>=5)return st==='uno'&&fix>=5?'esp':'esp';
+    if(st==='uno'&&i<fix)return 'ok';
+    return r(i)<e.tasa?'rec':'af';
+  }
+  function dibujar(){
+    const n=N(), cols=n<=100?20:(n<=260?26:50), sz=584/cols, rows=Math.ceil(n/cols), H=rows*sz+34;
+    const svg=$('#p6b-svg');svg.setAttribute('viewBox','0 0 600 '+H);
+    let h='';
+    for(let i=0;i<n;i++){
+      const x=8+(i%cols)*sz, y=8+Math.floor(i/cols)*sz, s=estado(i);
+      h+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(sz-2.5).toFixed(1)+'" height="'+(sz-2.5).toFixed(1)+'" rx="2" class="p6b-'+(s==='rec'?'rec':s==='af'?'af':s==='ok'?'ok':s==='esp'?'esp':'sin')+'"/>';
+    }
+    h+='<text x="8" y="'+(H-8)+'" class="p6b-t">'+n+' casas de Las Acacias'+($('#p6b-pil').checked&&st!=='nuevo'&&st!=='perfil'?' · las 5 primeras son el piloto; el resto espera':'')+'</text>';
+    svg.innerHTML=h;
+  }
+  function contar(){let a=0,rc=0;for(let i=0;i<N();i++){const s=estado(i);if(s==='af')a++;if(s==='rec'){a++;rc++;}}return {a,rc};}
+  const hm=min=>min<60?Math.round(min)+' min':(min/60).toFixed(1).replace('.',',')+' h';
+  function leer(){
+    const n=N(), pil=$('#p6b-pil').checked, e=E[$('#p6b-err').value], c=contar();
+    $('#p6b-nv').textContent=n;
+    let o='';
+    if(st==='nuevo'){o='<span class="big">El perfil está listo para '+n+' clientes</span><span>Pulsa «Aplicar el perfil» para dárselo a todos'+(pil?', empezando por el piloto':'')+'.</span>';}
+    else if(st==='perfil'){
+      o='<span class="big ok">Corregido en un solo cambio: '+n+' de '+n+' clientes funcionan</span><span>Se arregló el perfil y la OLT lo llevó por OMCI a cada ONT que lo usa: unos minutos de trabajo de una persona, sin visitas y sin tocar casa por casa.</span>';
+      if(!pil)o+='<span>Los reclamos que ya habían entrado se cierran solos, pero ya costaron llamadas: con un piloto, el error se habría quedado en 5 casas.</span>';
+      else o+='<span>Como el error apareció en el piloto, los otros '+(n-5)+' clientes recibieron el perfil ya corregido y nunca lo sufrieron.</span>';
+    }else{
+      const aten=c.rc*8;
+      o='<span class="big">'+c.a+' clientes afectados · '+c.rc+' reclamos</span>';
+      o+='<span>Síntoma: '+e.sint+'.</span><span>'+e.nota+'</span>';
+      if(c.rc)o+='<span>Unas '+hm(aten)+' de llamadas en el centro de atención, y cada técnico que mira una casa sola no ve que el problema es de todas.</span>';
+      if(pil)o+='<span class="ok">El piloto lo atrapó: solo 5 casas lo tienen. Corrige el perfil antes de dárselo a las otras '+(n-5)+'.</span>';
+      else o+='<span class="warn">Todos los que tienen el perfil tienen el error a la vez, reclamen o no.</span>';
+      if(st==='uno'){
+        const tot=pil?5:n, rest=tot-Math.min(fix,tot);
+        o+='<span>Casa por casa: '+Math.min(fix,tot)+' de '+tot+' corregidas; '+(rest?'faltan '+hm(rest*10)+' de trabajo a mano.':'listo, después de '+hm(tot*10)+' de trabajo a mano.')+' Y el perfil sigue mal: el próximo cliente que lo reciba vuelve a tener el error.</span>';
+      }else o+='<span>Corregir casa por casa costaría unas '+hm((pil?5:n)*10)+' de trabajo; corregir el perfil, un solo cambio.</span>';
+    }
+    $('#p6b-out').innerHTML=o;
+  }
+  function todo(){dibujar();leer();}
+  function parar(){if(timer){clearInterval(timer);timer=null;}}
+  $('#p6b-apl').addEventListener('click',()=>{parar();st='aplicado';fix=0;todo();});
+  $('#p6b-uno').addEventListener('click',()=>{
+    if(st==='nuevo'||st==='perfil')return;
+    parar();st='uno';fix=0;const tot=$('#p6b-pil').checked?5:N();
+    const paso=Math.max(1,Math.ceil(tot/60));
+    timer=setInterval(()=>{fix+=paso;if(fix>=tot){fix=tot;parar();}todo();},60);
+    todo();
+  });
+  $('#p6b-per').addEventListener('click',()=>{if(st==='nuevo')return;parar();st='perfil';todo();});
+  $('#p6b-rei').addEventListener('click',()=>{parar();st='nuevo';fix=0;todo();});
+  $('#p6b-n').addEventListener('input',()=>{parar();if(st==='uno')st='aplicado';todo();});
+  ['#p6b-err','#p6b-pil'].forEach(s=>$(s).addEventListener('change',()=>{parar();st='nuevo';fix=0;todo();}));
+  todo();
+})();
+</script>
+</body>
+</html>

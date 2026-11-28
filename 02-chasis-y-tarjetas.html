@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chasis y tarjetas · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="chasis-y-tarjetas">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 12</span><h1>El chasis por dentro: tarjetas, fuentes y módulos</h1><p class="lede">Una OLT de chasis es una caja con ranuras donde se enchufan tarjetas: unas piensan, otras encienden la fibra, otras sacan el tráfico y otras dan energía y aire. Este capítulo las saca una por una, dice cómo se numeran y cuántos clientes se apagan si falla cada una.</p></header>
+<section><div class="prose"><p>En el capítulo 1, Fibra Ejemplo decidió encender el barrio Las Acacias, 512 casas a nueve kilómetros de la central Norte, desde el chasis que ya funciona en esa central. Esta mañana llegó a la sala de equipos una caja con una tarjeta nueva de 16 puertos y una bolsa con ocho módulos ópticos del tamaño de un encendedor. El técnico de turno tiene que ponerla en su lugar sin apagar a los barrios que el chasis ya atiende.</p><p>Mientras tanto, en una reunión del piso de arriba, alguien de finanzas hace la pregunta que ordena este capítulo: <b>«si se quema esa tarjeta, ¿a cuántos clientes dejamos sin servicio?»</b>. Para contestarla hay que abrir el chasis, conocer cada pieza y saber cuáles están duplicadas. Al final del capítulo vas a poder contestarla para cualquier pieza, y vas a saber escribir la dirección exacta de cualquier casa dentro del equipo.</p></div><figure class="fig fig-esquema" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:740px" role="img" aria-label="El chasis de la central Norte visto de frente: un marco con 18 ranuras numeradas de 0 a 17. Las ranuras 0 a 4 tienen tarjetas GPON de 16 puertos de barrios ya en servicio; la ranura 5, resaltada, tiene la tarjeta nueva de Las Acacias con los puertos 0 a 7 en uso y los 8 a 15 libres; las ranuras 6, 7 y 10 a 15 están vacías. Las ranuras 8 y 9 tienen las tarjetas de control, activa y en espera. Las ranuras 16 y 17 tienen las tarjetas de subida, cada una con un enlace de 10 gigabits. Arriba, la bandeja de ventiladores; abajo, las fuentes A y B de menos 48 voltios; detrás, la placa de fondo que une todas las ranuras.">
+<rect x="44" y="58" width="900" height="290" rx="6" class="caja" style="stroke-dasharray:5 4"/>
+<text x="940" y="54" text-anchor="end" class="t t-s t-m">placa de fondo (detrás de las tarjetas)</text>
+<rect x="20" y="66" width="910" height="366" rx="10" class="caja" style="stroke-width:2"/>
+<rect x="34" y="78" width="882" height="30" rx="5" class="caja"/>
+<circle cx="60" cy="93" r="9" class="ln"/><path d="M54 93h12M60 87v12" class="ln"/>
+<circle cx="100" cy="93" r="9" class="ln"/><path d="M94 93h12M100 87v12" class="ln"/>
+<circle cx="140" cy="93" r="9" class="ln"/><path d="M134 93h12M140 87v12" class="ln"/>
+<circle cx="180" cy="93" r="9" class="ln"/><path d="M174 93h12M180 87v12" class="ln"/>
+<circle cx="220" cy="93" r="9" class="ln"/><path d="M214 93h12M220 87v12" class="ln"/>
+<circle cx="260" cy="93" r="9" class="ln"/><path d="M254 93h12M260 87v12" class="ln"/>
+<circle cx="300" cy="93" r="9" class="ln"/><path d="M294 93h12M300 87v12" class="ln"/>
+<circle cx="340" cy="93" r="9" class="ln"/><path d="M334 93h12M340 87v12" class="ln"/>
+<circle cx="380" cy="93" r="9" class="ln"/><path d="M374 93h12M380 87v12" class="ln"/>
+<circle cx="420" cy="93" r="9" class="ln"/><path d="M414 93h12M420 87v12" class="ln"/>
+<circle cx="460" cy="93" r="9" class="ln"/><path d="M454 93h12M460 87v12" class="ln"/>
+<circle cx="500" cy="93" r="9" class="ln"/><path d="M494 93h12M500 87v12" class="ln"/>
+<circle cx="540" cy="93" r="9" class="ln"/><path d="M534 93h12M540 87v12" class="ln"/>
+<circle cx="580" cy="93" r="9" class="ln"/><path d="M574 93h12M580 87v12" class="ln"/>
+<circle cx="620" cy="93" r="9" class="ln"/><path d="M614 93h12M620 87v12" class="ln"/>
+<circle cx="660" cy="93" r="9" class="ln"/><path d="M654 93h12M660 87v12" class="ln"/>
+<circle cx="700" cy="93" r="9" class="ln"/><path d="M694 93h12M700 87v12" class="ln"/>
+<circle cx="740" cy="93" r="9" class="ln"/><path d="M734 93h12M740 87v12" class="ln"/>
+<circle cx="780" cy="93" r="9" class="ln"/><path d="M774 93h12M780 87v12" class="ln"/>
+<circle cx="820" cy="93" r="9" class="ln"/><path d="M814 93h12M820 87v12" class="ln"/>
+<circle cx="860" cy="93" r="9" class="ln"/><path d="M854 93h12M860 87v12" class="ln"/>
+<circle cx="900" cy="93" r="9" class="ln"/><path d="M894 93h12M900 87v12" class="ln"/>
+<rect x="390" y="82" width="180" height="22" rx="4" class="caja"/><text x="480" y="98" text-anchor="middle" class="t t-s t-b">bandeja de ventiladores</text>
+<rect x="40" y="118" width="46" height="230" rx="4" class="c-fis" style="opacity:.55"/>
+<text x="63.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="63.0" cy="150" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="162" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="174" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="186" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="198" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="210" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="222" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="234" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="246" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="258" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="270" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="282" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="294" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="306" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="318" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="63.0" cy="330" r="3.4" class="k-fis" style="opacity:.7"/>
+<text x="63.0" y="366" text-anchor="middle" class="t ">0</text>
+<rect x="90" y="118" width="46" height="230" rx="4" class="c-fis" style="opacity:.55"/>
+<text x="113.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="113.0" cy="150" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="162" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="174" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="186" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="198" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="210" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="222" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="234" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="246" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="258" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="270" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="282" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="294" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="306" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="318" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="113.0" cy="330" r="3.4" class="k-fis" style="opacity:.7"/>
+<text x="113.0" y="366" text-anchor="middle" class="t ">1</text>
+<rect x="140" y="118" width="46" height="230" rx="4" class="c-fis" style="opacity:.55"/>
+<text x="163.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="163.0" cy="150" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="162" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="174" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="186" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="198" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="210" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="222" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="234" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="246" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="258" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="270" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="282" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="294" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="306" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="318" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="163.0" cy="330" r="3.4" class="k-fis" style="opacity:.7"/>
+<text x="163.0" y="366" text-anchor="middle" class="t ">2</text>
+<rect x="190" y="118" width="46" height="230" rx="4" class="c-fis" style="opacity:.55"/>
+<text x="213.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="213.0" cy="150" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="162" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="174" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="186" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="198" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="210" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="222" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="234" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="246" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="258" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="270" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="282" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="294" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="306" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="318" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="213.0" cy="330" r="3.4" class="k-fis" style="opacity:.7"/>
+<text x="213.0" y="366" text-anchor="middle" class="t ">3</text>
+<rect x="240" y="118" width="46" height="230" rx="4" class="c-fis" style="opacity:.55"/>
+<text x="263.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="263.0" cy="150" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="162" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="174" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="186" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="198" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="210" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="222" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="234" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="246" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="258" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="270" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="282" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="294" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="306" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="318" r="3.4" class="k-fis" style="opacity:.7"/>
+<circle cx="263.0" cy="330" r="3.4" class="k-fis" style="opacity:.7"/>
+<text x="263.0" y="366" text-anchor="middle" class="t ">4</text>
+<rect x="290" y="118" width="46" height="230" rx="4" class="c-fis" style="stroke-width:3"/>
+<text x="313.0" y="136" text-anchor="middle" class="t t-s t-b">GPON</text>
+<circle cx="313.0" cy="150" r="4" class="k-fis"/>
+<circle cx="313.0" cy="162" r="4" class="k-fis"/>
+<circle cx="313.0" cy="174" r="4" class="k-fis"/>
+<circle cx="313.0" cy="186" r="4" class="k-fis"/>
+<circle cx="313.0" cy="198" r="4" class="k-fis"/>
+<circle cx="313.0" cy="210" r="4" class="k-fis"/>
+<circle cx="313.0" cy="222" r="4" class="k-fis"/>
+<circle cx="313.0" cy="234" r="4" class="k-fis"/>
+<circle cx="313.0" cy="246" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="258" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="270" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="282" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="294" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="306" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="318" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<circle cx="313.0" cy="330" r="3.6" class="ln" style="stroke:var(--c-fis)"/>
+<text x="313.0" y="366" text-anchor="middle" class="t t-b">5</text>
+<rect x="340" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(367.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="363.0" y="366" text-anchor="middle" class="t ">6</text>
+<rect x="390" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(417.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="413.0" y="366" text-anchor="middle" class="t ">7</text>
+<rect x="440" y="118" width="46" height="230" rx="4" class="d-sis"/>
+<text x="463.0" y="136" text-anchor="middle" class="t t-s t-b">CTRL</text>
+<text transform="translate(467.0 248) rotate(-90)" text-anchor="middle" class="t t-b">activa</text>
+<rect x="450" y="314" width="12" height="9" rx="1" class="caja"/><rect x="466" y="314" width="12" height="9" rx="1" class="caja"/>
+<text x="463.0" y="340" text-anchor="middle" class="t t-xs t-m">gestión</text>
+<text x="463.0" y="366" text-anchor="middle" class="t ">8</text>
+<rect x="490" y="118" width="46" height="230" rx="4" class="d-sis"/>
+<text x="513.0" y="136" text-anchor="middle" class="t t-s t-b">CTRL</text>
+<text transform="translate(517.0 248) rotate(-90)" text-anchor="middle" class="t t-b">en espera</text>
+<rect x="500" y="314" width="12" height="9" rx="1" class="caja"/><rect x="516" y="314" width="12" height="9" rx="1" class="caja"/>
+<text x="513.0" y="340" text-anchor="middle" class="t t-xs t-m">gestión</text>
+<text x="513.0" y="366" text-anchor="middle" class="t ">9</text>
+<rect x="540" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(567.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="563.0" y="366" text-anchor="middle" class="t ">10</text>
+<rect x="590" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(617.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="613.0" y="366" text-anchor="middle" class="t ">11</text>
+<rect x="640" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(667.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="663.0" y="366" text-anchor="middle" class="t ">12</text>
+<rect x="690" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(717.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="713.0" y="366" text-anchor="middle" class="t ">13</text>
+<rect x="740" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(767.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="763.0" y="366" text-anchor="middle" class="t ">14</text>
+<rect x="790" y="118" width="46" height="230" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text transform="translate(817.0 238) rotate(-90)" text-anchor="middle" class="t t-s t-m">vacía</text>
+<text x="813.0" y="366" text-anchor="middle" class="t ">15</text>
+<rect x="840" y="118" width="46" height="230" rx="4" class="c-enl"/>
+<text x="863.0" y="136" text-anchor="middle" class="t t-s t-b">SUB</text>
+<rect x="853" y="158" width="20" height="12" rx="2" class="k-enl"/>
+<text transform="translate(867.0 258) rotate(-90)" text-anchor="middle" class="t t-b">10 Gbps</text>
+<text x="863.0" y="366" text-anchor="middle" class="t ">16</text>
+<rect x="890" y="118" width="46" height="230" rx="4" class="c-enl"/>
+<text x="913.0" y="136" text-anchor="middle" class="t t-s t-b">SUB</text>
+<rect x="903" y="158" width="20" height="12" rx="2" class="k-enl"/>
+<text transform="translate(917.0 258) rotate(-90)" text-anchor="middle" class="t t-b">10 Gbps</text>
+<text x="913.0" y="366" text-anchor="middle" class="t ">17</text>
+<path d="M313.0 116V114" class="ln"/>
+<path d="M40 378v6H436v-6" class="ln"/>
+<text x="238.0" y="400" text-anchor="middle" class="t t-s ">servicio 0–7</text>
+<path d="M440 378v6H536v-6" class="ln"/>
+<text x="488.0" y="400" text-anchor="middle" class="t t-s k-sis">control</text>
+<path d="M540 378v6H836v-6" class="ln"/>
+<text x="688.0" y="400" text-anchor="middle" class="t t-s ">servicio 10–15</text>
+<path d="M840 378v6H936v-6" class="ln"/>
+<text x="888.0" y="400" text-anchor="middle" class="t t-s k-enl">subida</text>
+<rect x="250" y="408" width="200" height="18" rx="4" class="caja" style="stroke-width:1.6"/><text x="350" y="421" text-anchor="middle" class="t t-s t-b">fuente A · −48 V</text>
+<rect x="510" y="408" width="200" height="18" rx="4" class="caja" style="stroke-width:1.6"/><text x="610" y="421" text-anchor="middle" class="t t-s t-b">fuente B · −48 V</text>
+<g class="t t-s"><circle cx="40" cy="455" r="4" class="k-fis"/><text x="50" y="459">puerto en uso</text>
+<circle cx="160" cy="455" r="3.6" class="ln" style="stroke:var(--c-fis)"/><text x="170" y="459">puerto libre</text>
+<rect x="270" y="448" width="14" height="14" rx="2" class="c-fis" style="stroke-width:3"/><text x="292" y="459">ranura 5: tarjeta nueva de Las Acacias (puertos 0/5/0 a 0/5/7 en uso)</text>
+<rect x="740" y="448" width="14" height="14" rx="2" class="c-fis" style="opacity:.55"/><text x="762" y="459">barrios ya en servicio</text></g>
+</svg></div><figcaption><b>El chasis de la central Norte, visto de frente.</b> Un solo marco con 18 ranuras verticales numeradas de 0 a 17, como en la marca A del capítulo 1, que cuenta desde 0. Las ranuras 8 y 9, al centro, tienen las dos tarjetas de control (una activa y una en espera). Las ranuras 16 y 17, a la derecha, tienen las dos tarjetas de subida, cada una con su enlace de 10 Gbps. Las ranuras 0 a 4 tienen tarjetas GPON de barrios que ya están en servicio; la 5, resaltada, es la tarjeta nueva de Las Acacias; las demás están vacías. Abajo, las dos fuentes de −48 V (A y B) y, arriba, la bandeja de ventiladores. Detrás de todo, en gris, la placa de fondo que une las ranuras. El chasis y su numeración son inventados: cada marca tiene los suyos.</figcaption></figure></section>
+<section><h2>El chasis y su placa de fondo</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un edificio de oficinas recién construido. El edificio en sí no atiende a nadie: es una estructura con oficinas vacías, numeradas, y con las cañerías, los cables eléctricos y las líneas de teléfono ya metidos en las paredes, listos para que cada oficina se enchufe. En dos oficinas del medio trabaja la administración, que decide todo y lleva los archivos; hay una segunda administración idéntica, sentada al lado, lista para reemplazar a la primera si se enferma. Otras oficinas son ventanillas de atención, cada una con varias filas de vecinos de un barrio distinto. Hay una puerta grande por donde sale todo lo que el edificio despacha a la avenida, y en el sótano están la acometida eléctrica, el generador y el aire acondicionado. Si alguien quiere encontrar a un vecino, le basta una dirección: edificio, oficina, ventanilla y número de turno.</p></div><div class="prose"><p>La traducción es casi literal:</p><div class="tbl"><table><thead><tr><th>En el edificio</th><th>En la OLT de chasis</th></tr></thead><tbody><tr><td>El edificio y sus oficinas numeradas</td><td>El <b>chasis</b> (<i>chassis</i>) y sus <b>ranuras</b> (<i>slots</i>)</td></tr><tr><td>Las cañerías y los cables dentro de las paredes</td><td>La <b>placa de fondo</b> (<i>backplane</i>)</td></tr><tr><td>La administración y su reemplazo sentado al lado</td><td>Las dos <b>tarjetas de control</b> (<i>control boards</i>), activa y en espera</td></tr><tr><td>Las ventanillas, cada una con varias filas de vecinos</td><td>Las <b>tarjetas de servicio PON</b> (<i>PON service boards</i>), cada una con sus puertos</td></tr><tr><td>La puerta grande hacia la avenida</td><td>Las <b>tarjetas de subida</b> (<i>uplink boards</i>)</td></tr><tr><td>La acometida doble, el generador y el aire</td><td>Las <b>fuentes</b> (<i>power supplies</i>) y los <b>ventiladores</b> (<i>fans</i>)</td></tr><tr><td>Edificio, oficina, ventanilla y turno</td><td>Marco, ranura, puerto y ONT</td></tr></tbody></table></div><p>El chasis es una caja metálica que se atornilla en un <b>rack</b> (bastidor) de la central y ocupa buena parte de su altura. Por delante tiene una fila de ranuras, cada una con dos guías por donde entra una tarjeta. Al fondo de cada ranura hay un conector grande. Todos esos conectores están soldados a una misma placa de circuito que forma la pared trasera del chasis: la placa de fondo.</p><p>La placa de fondo es el sistema nervioso y circulatorio del equipo. Por ella viajan los datos de los clientes entre las tarjetas, las órdenes de la tarjeta de control a cada tarjeta, la señal de reloj que mantiene a todas sincronizadas, la energía que baja de las fuentes y una señal que le dice a cada tarjeta en qué ranura está. Lo importante es que <b>la placa de fondo es pasiva</b>: son pistas de cobre y conectores, sin procesadores ni programas. Por eso casi nunca falla, y por eso no suele estar duplicada. Si un día falla, se apaga el chasis entero; es la razón por la que un operador no pone una ciudad completa en una sola caja, como se vio en el capítulo 1.</p><p>En el chasis del ejemplo, inventado como todo el equipo de este curso, hay un solo <b>marco</b> (<i>frame</i> o <i>shelf</i>, el bastidor de ranuras) con 18 ranuras, numeradas de 0 a 17. No todas sirven para cualquier cosa:</p><ul><li>Las ranuras <b>8 y 9</b>, al centro, son para las dos tarjetas de control.</li><li>Las ranuras <b>16 y 17</b> son para tarjetas de subida.</li><li>Las otras catorce, de la <b>0 a la 7</b> y de la <b>10 a la 15</b>, son de servicio: aceptan tarjetas PON.</li></ul><p>Hay chasis más grandes, con más ranuras, y hay marcas con ranuras «universales», donde cualquier tarjeta entra en cualquier lado. La idea es la misma.</p><p>Casi todas las piezas de un chasis se cambian <b>en caliente</b> (<i>hot swap</i>): se sacan y se ponen con el equipo encendido, sin apagar a los demás. Eso es lo que le permite a Fibra Ejemplo agregar la tarjeta de Las Acacias hoy a media mañana sin que los barrios de las ranuras 0 a 4 se enteren. La tarjeta nueva entra en la ranura 5, la placa de fondo le avisa al control que llegó algo, el control lee qué tipo de tarjeta es, le carga su programa y, en un par de minutos, la tarjeta pasa a estado «normal».</p></div></section>
+<section><h2>La tarjeta de control: el cerebro del equipo</h2><div class="prose"><p>Si el chasis es el edificio, la tarjeta de control es la administración. Es la única que conoce todo el equipo, y en la mayoría de los diseños es también la que mueve el tráfico de una tarjeta a otra. Tiene cuatro trabajos:</p><ol class="steps"><li><span><b>Pensar.</b> Lleva una <b>CPU</b> (<i>Central Processing Unit</i>, unidad central de procesamiento) que ejecuta el sistema operativo de la OLT: atiende los comandos de los técnicos, revisa el estado de cada tarjeta, guarda las alarmas y conversa con los sistemas de gestión del operador.</span></li><li><span><b>Recordar.</b> En su memoria guarda la <b>configuración</b> (<i>configuration</i>) del equipo entero: qué tarjeta va en cada ranura, qué ONT está autorizada en cada puerto, con qué perfiles y con qué VLAN. Cuando una tarjeta PON se reinicia, es la tarjeta de control la que le devuelve su configuración.</span></li><li><span><b>Conmutar.</b> Muchas tarjetas de control llevan la <b>matriz de conmutación</b> (<i>switch fabric</i>), el circuito que recibe el tráfico de todas las tarjetas PON por la placa de fondo y lo entrega a las tarjetas de subida, y al revés. Es el cruce central del edificio: todo pasa por ahí.</span></li><li><span><b>Dar la cara.</b> Tiene los puertos de gestión: una <b>consola</b> (<i>console port</i>), donde el técnico se conecta con un cable cuando todo lo demás falla, y un puerto Ethernet de <b>gestión fuera de banda</b> (<i>out-of-band management</i>), separado del tráfico de los clientes, por donde la OLT habla con el <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red). Cómo vigila el NMS a la OLT está en el curso <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS: la gestión de red</a>.</span></li></ol><p>Con tanto trabajo en una sola pieza, la conclusión es obvia: <b>una OLT de chasis con una sola tarjeta de control es una OLT entera esperando a apagarse</b>. Por eso los chasis llevan dos, en un esquema que se llama <b>redundancia 1+1</b> (<i>1+1 redundancy</i>): una tarjeta <b>activa</b> (<i>active</i>) trabaja y la otra, <b>en espera</b> (<i>standby</i>), copia todo lo que hace la activa y está lista para tomar su lugar.</p><h3>Cómo se pasan la posta</h3><p>Lo interesante es el procedimiento: cómo sabe la tarjeta en espera que tiene que actuar y cómo lo hace sin perder lo que la activa sabía.</p></div><figure class="fig fig-flujo" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 1000 560" style="min-width:740px" role="img" aria-label="Flujo del cambio de tarjeta de control. Participantes: la tarjeta de control activa en la ranura 8, la de espera en la ranura 9, las tarjetas PON y de subida, y el NOC. Operación normal: uno, la activa copia cada cambio de configuración a la de espera; dos, le manda un latido cada pocos cientos de milisegundos. Falla: tres, la activa se apaga y los latidos dejan de llegar; cuatro, la de espera espera un instante para confirmar y se declara activa. Recuperación: cinco, avisa a todas las tarjetas que ahora manda ella; seis, retoma la matriz de conmutación con la configuración que ya tenía y el tráfico vuelve a pasar; siete, levanta una alarma para el NOC.">
+  <defs>
+    <marker id="o22-fl-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="o22-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+
+  
+  <rect x="40" y="14" width="170" height="56" rx="10" class="d-sis"/>
+  <text x="125" y="38" text-anchor="middle" class="t t-b">Control activa</text><text x="125" y="57" text-anchor="middle" class="t t-s">ranura 8</text>
+  <rect x="270" y="14" width="170" height="56" rx="10" class="d-sis"/>
+  <text x="355" y="38" text-anchor="middle" class="t t-b">Control en espera</text><text x="355" y="57" text-anchor="middle" class="t t-s">ranura 9</text>
+  <rect x="500" y="14" width="170" height="56" rx="10" class="c-enl"/>
+  <text x="585" y="38" text-anchor="middle" class="t t-b">Tarjetas PON</text><text x="585" y="57" text-anchor="middle" class="t t-s">y de subida</text>
+  <rect x="720" y="14" width="120" height="56" rx="10" class="caja"/>
+  <text x="780" y="38" text-anchor="middle" class="t t-b">NOC</text><text x="780" y="57" text-anchor="middle" class="t t-s t-m">vía el NMS</text>
+  <line x1="125" y1="70" x2="125" y2="232" class="vida"/>
+  <line x1="355" y1="70" x2="355" y2="510" class="vida"/>
+  <line x1="585" y1="70" x2="585" y2="510" class="vida"/>
+  <line x1="780" y1="70" x2="780" y2="510" class="vida"/>
+
+  
+  <line x1="125" y1="112" x2="352" y2="112" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o22-fl-apl)"/>
+  <text x="136" y="104" class="t t-s">① copia de cada cambio de configuración</text>
+  
+  <line x1="125" y1="152" x2="352" y2="152" class="ln s-apl" style="stroke-width:2.2;stroke-dasharray:6 4" marker-end="url(#o22-fl-apl)"/>
+  <text x="136" y="144" class="t t-s">② latido: «sigo viva» (cada ~300 ms)</text>
+  
+  <line x1="128" y1="190" x2="582" y2="190" class="ln s-enl" style="stroke-width:2;opacity:.6" marker-start="url(#o22-fl-enl)" marker-end="url(#o22-fl-enl)"/>
+  <text x="380" y="182" class="t t-s t-m">tráfico de clientes por la matriz de la activa</text>
+
+  
+  <path d="M112 222l26 22M138 222l-26 22" class="ln s-warm" style="stroke-width:3.5"/>
+  <text x="150" y="238" class="t t-s t-b k-warm">③ la activa se apaga</text>
+  <line x1="125" y1="266" x2="300" y2="266" class="ln" style="stroke-dasharray:3 6;opacity:.5"/>
+  <text x="140" y="284" class="t t-s t-m">los latidos dejan de llegar</text>
+  
+  <rect x="250" y="298" width="210" height="50" rx="8" class="d-sis"/>
+  <text x="355" y="318" text-anchor="middle" class="t t-s t-b">④ ~1 s sin latidos:</text>
+  <text x="355" y="336" text-anchor="middle" class="t t-s">«ahora la activa soy yo»</text>
+  
+  <line x1="355" y1="380" x2="582" y2="380" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o22-fl-apl)"/>
+  <text x="366" y="372" class="t t-s">⑤ «desde ahora mando yo»</text>
+  
+  <line x1="358" y1="426" x2="582" y2="426" class="ln s-enl" style="stroke-width:2.4" marker-start="url(#o22-fl-enl)" marker-end="url(#o22-fl-enl)"/>
+  <text x="366" y="418" class="t t-s">⑥ la matriz de la ranura 9 mueve el tráfico</text>
+  <text x="366" y="446" class="t t-s t-m">con la configuración que ya había copiado</text>
+  
+  <line x1="355" y1="482" x2="777" y2="482" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#o22-fl-apl)"/>
+  <text x="600" y="474" class="t t-s">⑦ alarma: «conmutó el control 8 → 9»</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M880 90v110" class="ln s-apl" style="stroke-width:3"/>
+    <text x="892" y="140" class="k-apl">NORMAL</text><text x="892" y="154" class="t-m">copia y latido</text>
+    <path d="M880 214v138" class="ln s-warm" style="stroke-width:3"/>
+    <text x="892" y="280" class="k-warm">FALLA</text><text x="892" y="294" class="t-m">detectar sin</text><text x="892" y="308" class="t-m">apresurarse</text>
+    <path d="M880 364v130" class="ln s-enl" style="stroke-width:3"/>
+    <text x="892" y="424" class="k-enl">RECUPERACIÓN</text><text x="892" y="438" class="t-m">de segundos</text><text x="892" y="452" class="t-m">a casi nada</text>
+  </g>
+  <text x="500" y="542" text-anchor="middle" class="t t-s t-m">Tiempos de ejemplo. Si el paso ① falló antes, la nueva activa toma el mando con una configuración vieja.</text>
+</svg></div><figcaption><b>El cambio de tarjeta de control.</b> Tres participantes: la tarjeta activa (ranura 8), la tarjeta en espera (ranura 9) y las tarjetas PON y de subida; el tiempo corre hacia abajo. En la operación normal (① y ②), la activa copia cada cambio de configuración a la de espera y le manda un latido cada pocos cientos de milisegundos. En la falla (③ y ④), los latidos dejan de llegar; la de espera espera unos instantes para no confundir un hipo con una muerte y se declara activa. En la recuperación (⑤ a ⑦), avisa a todas las tarjetas que ahora manda ella, retoma la matriz de conmutación con la configuración que ya tenía y levanta una alarma para el NOC. Los tiempos son de ejemplo: cada fabricante publica los suyos.</figcaption></figure><div class="prose"><p>La clave está en el paso ①. Si la tarjeta en espera no tuviera una copia al día de la configuración, al tomar el mando no sabría qué ONT están autorizadas ni con qué perfiles, y miles de clientes quedarían fuera. Por eso las dos tarjetas se mantienen <b>sincronizadas</b> (<i>synchronized</i>): cada vez que un técnico o un sistema cambia algo en la activa, el cambio se copia a la de espera en segundos. Una de las alarmas que más preocupa en un NOC no es «falló la tarjeta de control», sino «las tarjetas de control no están sincronizadas»: significa que el respaldo existe, pero no sirve.</p><p>¿Y los clientes notan el cambio? Depende del diseño. En las OLT modernas, las tarjetas PON siguen pasando tráfico mientras el control cambia de mano, y la conmutación es casi imperceptible. En otras, el tráfico se corta unos segundos mientras la nueva activa toma la matriz. En ningún caso se compara con lo que pasaría sin la segunda tarjeta: horas sin servicio hasta que llega un técnico con el repuesto. Cómo se actualiza el software de las dos tarjetas sin cortar el servicio es tema del capítulo 12.</p></div></section>
+<section><h2>Las tarjetas de servicio PON: 8 o 16 puertos cada una</h2><div class="prose"><p>Las tarjetas de servicio son las que hacen el trabajo que el capítulo 1 le atribuyó a la OLT: encender la fibra, reconocer a las ONT, repartir los turnos de subida, cifrar la bajada y separar los canales de cada servicio. Cada una es casi una pequeña OLT. Tiene su propio procesador, unos chips especializados que hablan el protocolo PON y, al frente, una fila de <b>puertos PON</b> (<i>PON ports</i>), cada uno con un hueco donde se enchufa un módulo óptico.</p><p>Lo que cambia de una tarjeta a otra es la tecnología y la cantidad de puertos:</p><ul><li><b>GPON</b> (<i>Gigabit-capable PON</i>, PON con capacidad de gigabits): la más instalada en la región. Se venden tarjetas de <b>8 y de 16 puertos</b>; las de 16 abaratan cada puerto y ocupan menos ranuras.</li><li><b>XGS-PON</b> (<i>10-Gigabit-capable Symmetric PON</i>, PON simétrica de 10 gigabits): la sucesora, diez veces más rápida en la subida. También en 8 o 16 puertos.</li><li><b>Combo</b> (<i>combo PON</i>): cada puerto tiene adentro un láser GPON y uno XGS-PON y atiende a las ONT de las dos generaciones sobre la misma fibra. Se ven en la sección de módulos.</li></ul><p>Hay una cuenta que conviene saber de memoria. Con splitters que reparten la luz entre 64 casas por puerto:</p><ul><li><b>un puerto</b> atiende hasta <b>64 casas</b>;</li><li><b>una tarjeta de 16 puertos</b> atiende hasta 16 × 64 = <b>1.024 casas</b>;</li><li><b>una tarjeta de 8 puertos</b>, hasta 512.</li></ul><p>Las Acacias tiene exactamente 512 casas, así que con una tarjeta de 8 puertos alcanzaría. Fibra Ejemplo compra la de 16 igual, por dos razones: el precio por puerto es menor, y el barrio tiene un terreno al lado donde se planea una segunda etapa. La tarjeta va en la <b>ranura 5</b>. Los puertos <b>0 a 7</b> encienden Las Acacias, cada uno con 64 casas detrás de dos etapas de splitters de 1:8, y los puertos <b>8 a 15</b> quedan libres para crecer. Por ahora solo se compran ocho módulos ópticos: un puerto sin módulo no consume ni cuesta.</p><p>Que cada tarjeta sea casi una OLT independiente tiene una ventaja enorme: <b>si se daña la tarjeta de la ranura 5, las de las ranuras 0 a 4 siguen funcionando</b>. La falla queda encerrada en sus 512 clientes de hoy, o en sus 1.024 cuando el barrio crezca. A esa idea, cuántos clientes se apagan cuando falla una pieza, se le llama <b>radio de daño</b> (<i>blast radius</i>), y es la respuesta a la pregunta de finanzas. Para una tarjeta PON, el radio de daño es su número de puertos ocupados por las casas de cada uno. Las tarjetas PON casi nunca están duplicadas: el repuesto está en el depósito de la central, y cambiarla lleva lo que tarda un técnico en llegar al rack.</p></div></section>
+<section><h2>Las tarjetas de subida hacia la red</h2><div class="prose"><p>Las tarjetas PON hablan hacia las casas. Alguien tiene que hablar hacia el resto del operador, y esas son las tarjetas de subida. Tienen puertos <b>Ethernet</b>, la norma de las redes cableadas IEEE 802.3, que conectan la OLT con los switches de la <b>red de agregación</b> (<i>aggregation network</i>), la que junta el tráfico de muchas OLT y lo lleva al <b>BNG</b> (<i>Broadband Network Gateway</i>, pasarela de red de banda ancha). El BNG tiene su propio curso: <a href="https://aaramirez.github.io/bng/temario.html" target="_blank" rel="noopener">BNG: la puerta de banda ancha</a>.</p><p>Los puertos de subida más comunes hoy son de <b>10 Gbps</b> (10 gigabits por segundo), con módulos SFP+, y de <b>100 Gbps</b>, con módulos QSFP28, que se describen más abajo. En algunos chasis no hay tarjetas de subida aparte: los puertos de subida están en el frente de las tarjetas de control. Es más barato, pero ata dos funciones a la misma pieza.</p><p>En el chasis de la central Norte, las dos tarjetas de subida están en las ranuras <b>16 y 17</b>, y de cada una sale un enlace de 10 Gbps hacia la agregación. Los dos enlaces se juntan en uno lógico de 20 Gbps, un <b>LAG</b> (<i>Link Aggregation Group</i>, grupo de agregación de enlaces), que el capítulo 3 explica. Fíjate en el detalle: <b>los dos enlaces salen de dos tarjetas distintas</b>. Si salieran de la misma, la falla de esa tarjeta cortaría los dos a la vez y el respaldo no serviría de nada. Llevarlos además hacia dos equipos distintos de la agregación es tema del capítulo 12.</p><p>Con las tarjetas presentadas, ya se puede seguir el camino completo de un dato por dentro del chasis.</p></div><figure class="fig fig-arquitectura" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:740px" role="img" aria-label="El camino de un dato por dentro del chasis. La fibra de Las Acacias entra por el módulo óptico del puerto 0/5/2 en la tarjeta PON de la ranura 5. La tarjeta manda el tráfico por la placa de fondo a la matriz de conmutación de la tarjeta de control activa, en la ranura 8. La matriz lo entrega a las tarjetas de subida de las ranuras 16 y 17, que lo mandan por dos enlaces de 10 gigabits hacia el switch de agregación. En línea punteada, el camino de respaldo hacia la tarjeta de control en espera de la ranura 9. Abajo, las fuentes A y B alimentan la placa de fondo desde dos circuitos distintos de la planta de energía de menos 48 voltios.">
+  <defs>
+    <marker id="o23-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  
+  <rect x="60" y="226" width="760" height="56" rx="6" class="caja" style="stroke-width:1.6"/>
+  <text x="440" y="273" text-anchor="middle" class="t t-s t-b t-m">placa de fondo: datos, órdenes, reloj y energía</text>
+
+  
+  <line x1="14" y1="128" x2="128" y2="128" class="ln s-fis" style="stroke-width:3.5"/>
+  <text x="16" y="112" class="t t-s k-fis t-b">fibra de</text>
+  <text x="16" y="150" class="t t-s k-fis t-b">Las Acacias</text>
+
+  
+  <rect x="100" y="70" width="190" height="130" rx="10" class="c-fis"/>
+  <text x="195" y="92" text-anchor="middle" class="t t-b">Tarjeta PON · ranura 5</text>
+  <rect x="112" y="116" width="62" height="26" rx="4" class="caja"/>
+  <text x="143" y="134" text-anchor="middle" class="t t-s t-b">SFP C+</text>
+  <text x="182" y="126" class="t t-s">puerto</text><text x="182" y="140" class="t t-s t-mono t-b">0/5/2</text>
+  <text x="195" y="164" text-anchor="middle" class="t t-s">saca el tráfico</text>
+  <text x="195" y="180" text-anchor="middle" class="t t-s">de los canales PON</text>
+
+  
+  <rect x="340" y="70" width="180" height="130" rx="10" class="d-sis"/>
+  <text x="430" y="92" text-anchor="middle" class="t t-b">Control activa · 8</text>
+  <rect x="362" y="112" width="136" height="44" rx="6" class="caja"/>
+  <text x="430" y="131" text-anchor="middle" class="t t-s t-b">matriz de</text>
+  <text x="430" y="147" text-anchor="middle" class="t t-s t-b">conmutación</text>
+  <text x="430" y="182" text-anchor="middle" class="t t-s">CPU · configuración</text>
+
+  
+  <rect x="340" y="300" width="180" height="70" rx="10" class="d-sis" style="stroke-dasharray:6 4;opacity:.75"/>
+  <text x="430" y="326" text-anchor="middle" class="t t-b">Control en espera · 9</text>
+  <text x="430" y="348" text-anchor="middle" class="t t-s">con su propia matriz, lista</text>
+  <line x1="430" y1="282" x2="430" y2="300" class="ln s-enl" style="stroke-width:2;stroke-dasharray:5 4"/>
+
+  
+  <rect x="560" y="100" width="120" height="100" rx="10" class="c-enl"/>
+  <text x="620" y="126" text-anchor="middle" class="t t-b">Subida</text>
+  <text x="620" y="144" text-anchor="middle" class="t t-s">ranura 16</text>
+  <text x="620" y="164" text-anchor="middle" class="t t-s">10 Gbps</text>
+  <rect x="700" y="100" width="120" height="100" rx="10" class="c-enl"/>
+  <text x="760" y="126" text-anchor="middle" class="t t-b">Subida</text>
+  <text x="760" y="144" text-anchor="middle" class="t t-s">ranura 17</text>
+  <text x="760" y="164" text-anchor="middle" class="t t-s">10 Gbps</text>
+
+  
+  <rect x="850" y="20" width="100" height="90" rx="10" class="caja"/>
+  <text x="900" y="60" text-anchor="middle" class="t t-b">Agregación</text>
+  <text x="900" y="80" text-anchor="middle" class="t t-s t-m">switch</text>
+  <path d="M620 100V40H848" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <path d="M760 100V76H848" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <text x="690" y="30" text-anchor="middle" class="t t-s t-b k-enl">LAG 2 × 10 Gbps</text>
+
+  
+  <path d="M195 200V236" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <path d="M195 242H405V204" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <path d="M455 200V242H620V204" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <path d="M620 242H760V204" class="ln s-enl" style="stroke-width:3" marker-end="url(#o23-fl-enl)"/>
+  <g class="t t-s t-b k-enl">
+    <circle cx="176" cy="218" r="10" class="caja"/><text x="176" y="222" text-anchor="middle">1</text>
+    <circle cx="474" cy="218" r="10" class="caja"/><text x="474" y="222" text-anchor="middle">2</text>
+    <circle cx="864" cy="132" r="10" class="caja"/><text x="864" y="136" text-anchor="middle">3</text>
+  </g>
+
+  
+  <rect x="100" y="392" width="190" height="40" rx="8" class="caja" style="stroke-width:1.8"/>
+  <text x="195" y="417" text-anchor="middle" class="t t-b">Fuente A · −48 V</text>
+  <rect x="580" y="392" width="190" height="40" rx="8" class="caja" style="stroke-width:1.8"/>
+  <text x="675" y="417" text-anchor="middle" class="t t-b">Fuente B · −48 V</text>
+  <line x1="195" y1="392" x2="195" y2="282" class="ln" style="stroke-width:2"/>
+  <line x1="675" y1="392" x2="675" y2="282" class="ln" style="stroke-width:2"/>
+  <text x="195" y="456" text-anchor="middle" class="t t-s t-m">circuito A de la planta de energía</text>
+  <text x="675" y="456" text-anchor="middle" class="t t-s t-m">circuito B, de otro tablero</text>
+  <text x="880" y="320" text-anchor="middle" class="t t-s t-m">1 · tarjeta PON → matriz</text>
+  <text x="880" y="338" text-anchor="middle" class="t t-s t-m">2 · matriz → subida</text>
+  <text x="880" y="356" text-anchor="middle" class="t t-s t-m">3 · subida → agregación</text>
+  <text x="880" y="374" text-anchor="middle" class="t t-s t-m">punteado: respaldo</text>
+</svg></div><figcaption><b>El camino de un dato por dentro del chasis.</b> De izquierda a derecha: la fibra de Las Acacias (línea naranja gruesa) entra por el módulo óptico del puerto 0/5/2, en la tarjeta PON de la ranura 5. La tarjeta saca el tráfico de los canales de la PON y lo manda por la placa de fondo (franja gris) hacia la matriz de conmutación de la tarjeta de control activa, en la ranura 8. La matriz lo entrega a las dos tarjetas de subida, en las ranuras 16 y 17, que lo mandan por sus enlaces de 10 Gbps hacia la agregación. Las líneas punteadas muestran los caminos de respaldo: hacia la tarjeta de control en espera (ranura 9). Abajo, las fuentes A y B alimentan la placa de fondo, cada una desde un circuito distinto de la planta de energía.</figcaption></figure></section>
+<section><h2>Fuentes, ventiladores y energía de −48 V</h2><div class="prose"><p>Una OLT de chasis se alimenta con corriente continua de <b>−48 V</b> (menos 48 voltios), la misma de las centrales telefónicas de siempre. La razón, contada en el capítulo <a href="https://aaramirez.github.io/telco/15-energia-y-respaldo.html" target="_blank" rel="noopener">15 de <i>Cómo funciona un telco</i></a>, es que los equipos cuelgan de la misma barra que las baterías de la central: si se va la luz de la calle, no hay que «pasar» a batería, porque ya estaban conectados a ella.</p><p>La energía entra al chasis por las <b>fuentes</b> o <b>módulos de energía</b> (<i>power supply units</i>, PSU), que filtran la corriente, la protegen y la reparten por la placa de fondo a todas las tarjetas. El chasis de la central Norte tiene dos, la <b>A</b> y la <b>B</b>, cada una capaz de alimentar sola al equipo completo. Es otra redundancia 1+1, pero con una trampa que vale la pena contar: <b>dos fuentes conectadas al mismo interruptor de la planta de energía no son dos fuentes</b>. Si ese interruptor salta, se apagan las dos. La regla es llevar la A y la B desde dos circuitos distintos, y si se puede, desde dos tableros distintos.</p><p>¿Cuánta energía pide una OLT? Depende de cuántas tarjetas y módulos tenga: desde unos cientos de vatios un chasis casi vacío hasta varios kilovatios uno lleno. La hoja de datos de cada tarjeta dice su consumo, y el área de energía suma todas para saber si las baterías de la central siguen alcanzando cuando se agrega una tarjeta nueva como la de Las Acacias.</p><p>Toda esa energía termina convertida en calor, y el calor es el enemigo silencioso de la electrónica. Por eso el chasis tiene una <b>bandeja de ventiladores</b> (<i>fan tray</i>) que empuja el aire en un sentido fijo, por ejemplo de adelante hacia atrás, y unos sensores de temperatura en cada tarjeta. Los ventiladores se cambian en caliente, y su falla no apaga el equipo de inmediato: la temperatura sube durante minutos, la OLT levanta alarmas cada vez más graves y, si nadie actúa, empieza a apagar tarjetas para protegerse. Un filtro de polvo tapado hace lo mismo en cámara lenta. Por eso en una central bien operada la limpieza de los filtros es una tarea con fecha.</p><p>Con todas las piezas sobre la mesa, puedes armar el chasis tú mismo y romperlo pieza por pieza.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma el chasis</h3></div><p class="hint">En modo «Poner piezas», haz clic en cada ranura para cambiar la tarjeta que tiene (o selecciónala con el teclado y pulsa Enter), y enciende o apaga las fuentes y los ventiladores. La lectura dice cuántos clientes atiende el chasis y cuáles son sus puntos únicos de falla. Luego pasa al modo «Hacer fallar» y haz clic en una pieza: mira cuántos clientes se quedan sin servicio y por cuánto tiempo. Empieza con el chasis de la central Norte y prueba a quitar una tarjeta de control, una fuente o una tarjeta de subida; luego quita la segunda.</p><style>
+[id="02-lab-1"] svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="02-lab-1"] svg .o2a-pz{cursor:pointer}
+[id="02-lab-1"] svg .o2a-pz:focus{outline:none}
+[id="02-lab-1"] svg .o2a-pz:focus-visible rect.o2a-r,[id="02-lab-1"] svg .o2a-pz:hover rect.o2a-r{stroke:var(--accent);stroke-width:2.5}
+[id="02-lab-1"] svg rect.o2a-r{stroke-width:1.4}
+[id="02-lab-1"] svg .o2a-vacia{fill:var(--paper);stroke:var(--line);stroke-dasharray:4 3}
+[id="02-lab-1"] svg .o2a-pon{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="02-lab-1"] svg .o2a-xgs{fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:2.4!important}
+[id="02-lab-1"] svg .o2a-ctl{fill:var(--d-sis-s);stroke:var(--d-sis)}
+[id="02-lab-1"] svg .o2a-sub{fill:var(--c-enl-s);stroke:var(--c-enl)}
+[id="02-lab-1"] svg .o2a-pwr{fill:var(--paper);stroke:var(--muted)}
+[id="02-lab-1"] svg .o2a-on .o2a-pwr{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="02-lab-1"] svg .o2a-marco{fill:none;stroke:var(--line);stroke-width:2}
+[id="02-lab-1"] svg .o2a-puerto{fill:var(--c-fis)}
+[id="02-lab-1"] svg .o2a-tx{fill:var(--ink);font-size:12px}
+[id="02-lab-1"] svg .o2a-tm{fill:var(--muted);font-size:12px}
+[id="02-lab-1"] svg .o2a-tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="02-lab-1"] svg .o2a-x{stroke:var(--warm);stroke-width:4;stroke-linecap:round}
+[id="02-lab-1"] svg .o2a-fallada rect.o2a-r{opacity:.35}
+[id="02-lab-1"] svg .o2a-apagado{opacity:.3}
+</style>
+<div class="btns" role="group" aria-label="Modo del laboratorio">
+  <button type="button" id="o2a-mp" aria-pressed="true">Poner piezas</button>
+  <button type="button" id="o2a-mf" aria-pressed="false">Hacer fallar</button>
+</div>
+<div class="btns" style="margin-top:6px">
+  <button type="button" id="o2a-norte">Chasis de la central Norte</button>
+  <button type="button" id="o2a-vaciar">Vaciar el chasis</button>
+  <button type="button" id="o2a-reparar">Reparar todo</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Casas por puerto PON <output id="o2a-cv">64</output><input type="range" id="o2a-c" min="8" max="64" step="8" value="64" aria-label="Casas por puerto PON"></label>
+</div>
+<p class="hint" id="o2a-modo">Modo «Poner piezas»: cada clic en una ranura cambia su tarjeta. Ranuras de servicio: vacía → GPON 16 puertos → GPON 8 → XGS-PON 8. Ranuras 8 y 9: control. Ranuras 16 y 17: subida.</p>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o2a-svg" viewBox="0 0 600 330" role="group" aria-label="El chasis: 18 ranuras, la bandeja de ventiladores y las fuentes A y B. Cada pieza es un botón."></svg></div>
+<div class="readout texto" id="o2a-out" aria-live="polite"></div>
+<p class="hint">Chasis inventado, con la numeración de la marca A del curso (desde 0). Los tiempos de reparación son de ejemplo.</p></div></section>
+<section><h2>Módulos ópticos SFP: clase B+, C+ y combo</h2><div class="prose"><p>Los puertos de las tarjetas no traen el láser soldado. Traen un hueco donde se enchufa un <b>módulo óptico</b> o <b>transceptor</b> (<i>optical transceiver</i>), una pieza del tamaño de un encendedor que tiene adentro el láser que emite, el receptor que escucha y un conector para la fibra. El formato más común se llama <b>SFP</b> (<i>Small Form-factor Pluggable</i>, enchufable de formato pequeño), y sus parientes son el <b>SFP+</b>, del mismo tamaño pero para 10 Gbps, y el <b>QSFP28</b> (<i>Quad SFP</i>, SFP cuádruple, de 28 Gbps por carril), más ancho, que junta cuatro carriles para llegar a 100 Gbps. Las medidas y los conectores de estos formatos los fijan acuerdos entre fabricantes, y por eso un módulo de una marca cabe físicamente en el puerto de otra.</p><p>Que el módulo sea enchufable tiene tres ventajas: se compra solo para los puertos que se usan, como hizo Fibra Ejemplo con sus ocho; se cambia en segundos si se daña, sin tocar la tarjeta; y se elige según lo que necesita cada barrio.</p><p>Un módulo PON de OLT no es un módulo Ethernet cualquiera. Emite en <b>1490 nm</b> (nanómetros) hacia las casas, escucha en <b>1310 nm</b> la luz que viene de ellas y, sobre todo, tiene un <b>receptor de ráfagas</b> (<i>burst-mode receiver</i>): como las ONT hablan por turnos, la luz de subida llega a pedazos, cada uno de una casa distinta y con una potencia distinta, y el receptor tiene que acomodarse a cada pedazo en millonésimas de segundo. Un módulo Ethernet común, que espera una luz continua, no podría.</p><h3>Las clases ópticas</h3><p>Los módulos GPON se venden por <b>clase óptica</b> (<i>optical class</i>), una etiqueta de la norma UIT-T G.984.2 que dice cuánta luz pone el módulo y cuánta necesita, y por lo tanto cuánta pérdida tolera la fibra entre la OLT y la casa más lejana:</p><ul><li><b>Clase B+</b>: emite entre +1,5 y +5 dBm (decibelios referidos a un milivatio) y tolera una pérdida de 13 a 28 dB. Es la más común y la más barata.</li><li><b>Clase C+</b>: emite entre +3 y +7 dBm, su receptor oye luz más débil y tolera de 17 a 32 dB. Cuesta más, y sirve cuando el barrio está lejos o la luz se divide mucho.</li></ul><p>Las Acacias es justamente un caso de C+. Dos etapas de splitters de 1:8 se comen 10,5 + 10,5 = 21 dB; los nueve kilómetros de fibra, otros 3 dB; los conectores y empalmes, otros 2 o 3. La cuenta llega a unos 27 dB, pegada al techo de 28 de la clase B+: cualquier reparación futura con un empalme más dejaría a las casas más lejanas sin luz. Con C+ queda un margen de unos 5 dB. Esa cuenta, el <b>presupuesto óptico</b> (<i>optical budget</i>), es del curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON: la red óptica pasiva</a>, que la hace paso a paso. Para este curso basta la consecuencia: <b>la clase del módulo se elige con el barrio, no con la OLT</b>, y en la misma tarjeta pueden convivir puertos B+ y C+.</p><p>Hay dos familias más que se ven en las OLT del mercado:</p><ul><li><b>Módulos XGS-PON</b>, en formato SFP+, que emiten en 1577 nm y escuchan en 1270 nm, con sus propias clases (N1, N2, E1 y otras).</li><li><b>Módulos combo</b> (<i>combo optics</i>), también en formato SFP+, que llevan adentro un láser y un receptor GPON, otro par XGS-PON y un pequeño combinador que junta los cuatro colores de luz en la misma fibra. Van en tarjetas combo y permiten que en un mismo puerto convivan las ONT viejas y las nuevas, lo que facilita migrar a los clientes de a uno. Por qué los colores no se mezclan en la fibra también está en el curso de GPON.</li></ul><p>Y en la otra punta, la de subida, se usan módulos Ethernet comunes: por ejemplo <b>10GBASE-LR</b>, un SFP+ de 10 Gbps que alcanza 10 km por fibra monomodo, o <b>100GBASE-LR4</b>, un QSFP28 de 100 Gbps con el mismo alcance.</p></div><figure class="fig fig-comparacion" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 430" style="min-width:740px" role="img" aria-label="Los módulos de una OLT en una tabla de cinco columnas. GPON clase B+: formato SFP, va en el puerto PON, emite en 1490 nanómetros y escucha en 1310, emite de más 1,5 a más 5 dBm y tolera de 13 a 28 dB de pérdida, para barrios cercanos. GPON clase C+: igual formato y colores, emite de más 3 a más 7 dBm y tolera de 17 a 32 dB, para barrios lejanos o con más división, como Las Acacias. Combo GPON más XGS-PON: formato SFP+, va en un puerto combo, agrega 1577 de bajada y 1270 de subida, para atender a dos generaciones de ONT. Ethernet 10G LR: SFP+ en el puerto de subida, 1310 nanómetros, alcanza 10 kilómetros. Ethernet 100G LR4: QSFP28, más ancho, en el puerto de subida, cuatro colores cerca de 1310, alcanza 10 kilómetros.">
+<text x="230" y="24" text-anchor="middle" class="t t-b">GPON B+</text>
+<rect x="215" y="40" width="30" height="64" rx="4" class="c-fis"/>
+<rect x="220" y="46" width="20" height="12" rx="2" class="caja"/>
+<line x1="230" y1="104" x2="230" y2="118" class="ln s-fis" style="stroke-width:3"/>
+<text x="390" y="24" text-anchor="middle" class="t t-b">GPON C+</text>
+<rect x="375" y="40" width="30" height="64" rx="4" class="c-fis"/>
+<rect x="380" y="46" width="20" height="12" rx="2" class="caja"/>
+<line x1="390" y1="104" x2="390" y2="118" class="ln s-fis" style="stroke-width:3"/>
+<text x="550" y="24" text-anchor="middle" class="t t-b">Combo GPON + XGS</text>
+<rect x="535" y="40" width="30" height="64" rx="4" class="c-fis"/>
+<rect x="540" y="46" width="20" height="12" rx="2" class="caja"/>
+<line x1="550" y1="104" x2="550" y2="118" class="ln s-fis" style="stroke-width:3"/>
+<text x="710" y="24" text-anchor="middle" class="t t-b">Ethernet 10G LR</text>
+<rect x="695" y="40" width="30" height="64" rx="4" class="c-enl"/>
+<rect x="700" y="46" width="20" height="12" rx="2" class="caja"/>
+<line x1="710" y1="104" x2="710" y2="118" class="ln s-enl" style="stroke-width:3"/>
+<text x="870" y="24" text-anchor="middle" class="t t-b">Ethernet 100G LR4</text>
+<rect x="843" y="40" width="54" height="64" rx="4" class="c-enl"/>
+<rect x="848" y="46" width="44" height="12" rx="2" class="caja"/>
+<line x1="870" y1="104" x2="870" y2="118" class="ln s-enl" style="stroke-width:3"/>
+<text x="20" y="64" class="t t-s t-m">dibujos a escala:</text><text x="20" y="80" class="t t-s t-m">el QSFP28 es</text><text x="20" y="96" class="t t-s t-m">más ancho</text>
+<text x="20" y="150" class="t t-xs t-b t-m">FORMATO</text>
+<text x="230" y="150" text-anchor="middle" class="t t-s">SFP</text>
+<text x="390" y="150" text-anchor="middle" class="t t-s">SFP</text>
+<text x="550" y="150" text-anchor="middle" class="t t-s">SFP+</text>
+<text x="710" y="150" text-anchor="middle" class="t t-s">SFP+</text>
+<text x="870" y="150" text-anchor="middle" class="t t-s">QSFP28 (más ancho)</text>
+<line x1="20" y1="166" x2="940" y2="166" class="ln" style="stroke-width:1;opacity:.5"/>
+<text x="20" y="190" class="t t-xs t-b t-m">DÓNDE VA</text>
+<text x="230" y="190" text-anchor="middle" class="t t-s">puerto PON</text>
+<text x="390" y="190" text-anchor="middle" class="t t-s">puerto PON</text>
+<text x="550" y="190" text-anchor="middle" class="t t-s">puerto combo</text>
+<text x="710" y="190" text-anchor="middle" class="t t-s">puerto de subida</text>
+<text x="870" y="190" text-anchor="middle" class="t t-s">puerto de subida</text>
+<line x1="20" y1="206" x2="940" y2="206" class="ln" style="stroke-width:1;opacity:.5"/>
+<text x="20" y="230" class="t t-xs t-b t-m">COLORES</text>
+<text x="230" y="230" text-anchor="middle" class="t t-s">1490 baja · 1310 sube</text>
+<text x="390" y="230" text-anchor="middle" class="t t-s">1490 baja · 1310 sube</text>
+<text x="550" y="230" text-anchor="middle" class="t t-s">+ 1577 baja · 1270 sube</text>
+<text x="710" y="230" text-anchor="middle" class="t t-s">1310 nm</text>
+<text x="870" y="230" text-anchor="middle" class="t t-s">4 colores cerca de 1310</text>
+<line x1="20" y1="246" x2="940" y2="246" class="ln" style="stroke-width:1;opacity:.5"/>
+<text x="20" y="270" class="t t-xs t-b t-m">EMITE</text>
+<text x="230" y="270" text-anchor="middle" class="t t-s">+1,5 a +5 dBm</text>
+<text x="390" y="270" text-anchor="middle" class="t t-s">+3 a +7 dBm</text>
+<text x="550" y="270" text-anchor="middle" class="t t-s">según la clase de cada parte</text>
+<text x="710" y="270" text-anchor="middle" class="t t-s">−8,2 a +0,5 dBm</text>
+<text x="870" y="270" text-anchor="middle" class="t t-s">−4,3 a +4,5 dBm por color</text>
+<line x1="20" y1="286" x2="940" y2="286" class="ln" style="stroke-width:1;opacity:.5"/>
+<text x="20" y="310" class="t t-xs t-b t-m">TOLERA O ALCANZA</text>
+<text x="230" y="310" text-anchor="middle" class="t t-s t-b">13 a 28 dB</text>
+<text x="390" y="310" text-anchor="middle" class="t t-s t-b">17 a 32 dB</text>
+<text x="550" y="310" text-anchor="middle" class="t t-s t-b">B+ o C+ y N1 o N2</text>
+<text x="710" y="310" text-anchor="middle" class="t t-s t-b">10 km</text>
+<text x="870" y="310" text-anchor="middle" class="t t-s t-b">10 km</text>
+<line x1="20" y1="326" x2="940" y2="326" class="ln" style="stroke-width:1;opacity:.5"/>
+<text x="20" y="350" class="t t-xs t-b t-m">PARA QUÉ</text>
+<text x="230" y="350" text-anchor="middle" class="t t-s">barrios cercanos</text>
+<text x="390" y="350" text-anchor="middle" class="t t-s">lejos o más división</text>
+<text x="550" y="350" text-anchor="middle" class="t t-s">dos generaciones</text>
+<text x="710" y="350" text-anchor="middle" class="t t-s">enlace a la agregación</text>
+<text x="870" y="350" text-anchor="middle" class="t t-s">OLT con mucho tráfico</text>
+<rect x="314" y="130" width="152" height="250" rx="8" class="ln s-fis" style="stroke-width:2;stroke-dasharray:5 4"/>
+<text x="390" y="398" text-anchor="middle" class="t t-s t-b k-fis">el de Las Acacias</text>
+<text x="480" y="424" text-anchor="middle" class="t t-s t-m">Clases B+ y C+: UIT-T G.984.2 (transmisor de la OLT). Ethernet: IEEE 802.3. Los dibujos y el resto son de ejemplo.</text>
+</svg></div><figcaption><b>Los módulos de una OLT.</b> Una tabla con cinco columnas: GPON B+, GPON C+, combo GPON + XGS-PON, Ethernet 10 Gbps y Ethernet 100 Gbps. Arriba, el dibujo de cada módulo a escala: los cuatro primeros tienen el tamaño de un SFP; el de 100 Gbps es más ancho. Debajo, en filas: dónde va (puerto PON o de subida), los colores de luz, la potencia que emite, la pérdida que tolera o el alcance, y para qué se usa. Las cifras de las clases son de la norma UIT-T G.984.2; las demás, de ejemplo.</figcaption></figure><div class="prose"><p>Los módulos tienen además un detalle muy útil para la operación: casi todos traen <b>diagnóstico digital</b> (<i>Digital Diagnostic Monitoring</i>, DDM), un pequeño chip que informa en todo momento la temperatura del módulo, la potencia que está emitiendo y la que está recibiendo. Así sabe la OLT si un láser se está gastando antes de que se apague, y así obtiene las potencias que el capítulo 11 usa para vigilar cada puerto.</p><p>Una advertencia práctica: algunas marcas de OLT solo aceptan módulos con un código de fábrica propio y rechazan los de terceros, aunque cumplan la misma norma. Antes de comprar módulos más baratos, el área de compras tiene que saber si la OLT los va a aceptar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Los formatos de módulo en una sola tabla</h3></div><p>Vas a mirar en una enciclopedia pública los formatos de módulo enchufable que usan las OLT, y a ubicar cuáles van en los puertos PON y cuáles en los de subida.</p><ol class="steps"><li><span>Abre el artículo <a href="https://en.wikipedia.org/wiki/Small_Form-factor_Pluggable" target="_blank" rel="noopener">Small Form-factor Pluggable</a> de Wikipedia, en inglés.</span></li><li><span>Busca la tabla de tipos (<i>Types</i>) y ubica las filas de SFP, SFP+, SFP28 y QSFP28. Anota la velocidad de cada una.</span></li><li><span>Busca en el artículo la mención de GPON o de PON y lee qué dice de esos módulos.</span></li><li><span>Mira las fotos: compara el tamaño de un SFP con el de un QSFP.</span></li></ol><p><b>Qué observar:</b> el SFP+ de 10 Gbps tiene el mismo tamaño que el SFP de 1 Gbps; por eso una misma tarjeta puede llevar módulos GPON, XGS-PON o combo según lo que se enchufe. El QSFP28 es más ancho porque junta cuatro carriles de unos 25 Gbps para llegar a 100 Gbps, y por eso aparece en los puertos de subida, no en los PON. Si el artículo cambió, busca la tabla con las palabras <i>form factor</i> y <i>data rate</i>.</p></div></section>
+<section><h2>Marco, ranura y puerto: la dirección de cada cliente</h2><div class="prose"><p>Con tantas piezas, hace falta una forma de nombrar exactamente cada una. La OLT usa una dirección jerárquica, como la de un edificio: <b>marco/ranura/puerto</b>, y para llegar a una casa, <b>marco/ranura/puerto/ONT</b>. En este curso se usa la notación de la marca A del capítulo 1, que <b>cuenta todo desde 0</b>.</p><p>Toma la dirección <code>0/5/2/17</code> y léela de izquierda a derecha:</p><ul><li><b><code>0</code></b>: el marco. El chasis de la central Norte tiene uno solo, así que siempre es 0. Hay OLT con varios marcos encadenados.</li><li><b><code>5</code></b>: la ranura. Es la sexta ranura, porque se cuenta desde 0: la tarjeta de Las Acacias.</li><li><b><code>2</code></b>: el puerto PON dentro de esa tarjeta, el tercero. Detrás de él hay 64 casas de un sector del barrio.</li><li><b><code>17</code></b>: el número de ONT dentro del puerto, del 0 al 63. Lo asigna la OLT cuando autoriza la ONT, en el capítulo 9.</li></ul><p>Las ocho fibras de Las Acacias salen, entonces, de los puertos <code>0/5/0</code> a <code>0/5/7</code>, y los puertos <code>0/5/8</code> a <code>0/5/15</code> esperan la segunda etapa del barrio.</p><p>Esta dirección no es un detalle de técnicos. Aparece en todos lados: en las alarmas que llegan al NOC («ONT caída en 0/5/2/17»), en la orden de trabajo de un técnico de campo, en la ficha del cliente del sistema comercial, y en los pedidos de sesión que la OLT le manda al BNG con la identificación de la línea, como se ve en el capítulo 10. Una dirección mal copiada es un técnico abriendo la caja equivocada.</p><p>Y aquí está la trampa que el capítulo 1 dejó anunciada: <b>no todas las marcas cuentan igual</b>. La marca B del ejemplo cuenta desde 1 y llamaría a ese mismo puerto <code>1/6/3</code>; la C agrega un número de rack adelante. Un operador con varias marcas tiene que decir siempre de qué marca es una dirección, y los gestores de OLT multimarca la traducen solos.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La dirección del cliente</h3></div><p class="hint">Elige una ranura y haz clic en un puerto de la tarjeta (o selecciónalo con el teclado y pulsa Enter), y mueve el número de ONT. Mira cómo se escribe la dirección completa, cómo se lee en palabras, cómo la escribirían otras dos marcas y a cuántas casas afecta una falla en cada nivel de la dirección. Prueba con la casa 17 del tercer puerto de Las Acacias y con un puerto libre de la misma tarjeta.</p><style>
+[id="02-lab-2"] svg{min-width:500px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="02-lab-2"] svg .o2b-pz{cursor:pointer}
+[id="02-lab-2"] svg .o2b-pz:focus{outline:none}
+[id="02-lab-2"] svg .o2b-pz:focus-visible .o2b-r,[id="02-lab-2"] svg .o2b-pz:hover .o2b-r{stroke:var(--accent);stroke-width:2.5}
+[id="02-lab-2"] svg .o2b-ran{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="02-lab-2"] svg .o2b-ran.pon{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="02-lab-2"] svg .o2b-ran.otra{fill:var(--grid);stroke:var(--line)}
+[id="02-lab-2"] svg .o2b-ran.sel{stroke:var(--accent);stroke-width:3}
+[id="02-lab-2"] svg .o2b-tarj{fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6}
+[id="02-lab-2"] svg .o2b-tarj.vacia{fill:var(--paper);stroke:var(--line);stroke-dasharray:5 4}
+[id="02-lab-2"] svg .o2b-p{fill:var(--card);stroke:var(--c-fis);stroke-width:1.6}
+[id="02-lab-2"] svg .o2b-p.uso{fill:var(--c-fis)}
+[id="02-lab-2"] svg .o2b-p.sel{stroke:var(--accent);stroke-width:4}
+[id="02-lab-2"] svg .o2b-tx{fill:var(--ink);font-size:12px}
+[id="02-lab-2"] svg .o2b-tm{fill:var(--muted);font-size:12px}
+[id="02-lab-2"] svg .o2b-tb{fill:var(--ink);font-size:13px;font-weight:700}
+[id="02-lab-2"] svg .o2b-dir{fill:var(--accent);font:700 26px var(--f-mono)}
+[id="02-lab-2"] svg .o2b-casa{fill:var(--grid)}
+[id="02-lab-2"] svg .o2b-casa.sel{fill:var(--accent)}
+</style>
+<div class="opciones">
+  <label>Ranura
+    <select id="o2b-r">
+      <option value="0">0 · barrio en servicio</option><option value="1">1 · barrio en servicio</option><option value="2">2 · barrio en servicio</option><option value="3">3 · barrio en servicio</option><option value="4">4 · barrio en servicio</option>
+      <option value="5" selected>5 · Las Acacias</option>
+      <option value="6">6 · vacía</option><option value="7">7 · vacía</option>
+      <option value="10">10 · vacía</option><option value="11">11 · vacía</option><option value="12">12 · vacía</option><option value="13">13 · vacía</option><option value="14">14 · vacía</option><option value="15">15 · vacía</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Número de ONT en el puerto <output id="o2b-ov">17</output><input type="range" id="o2b-o" min="0" max="63" step="1" value="17" aria-label="Número de ONT dentro del puerto, de 0 a 63"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o2b-svg" viewBox="0 0 600 300" role="group" aria-label="Arriba, las ranuras del chasis con la elegida resaltada. En el medio, la tarjeta de esa ranura con sus 16 puertos; cada puerto es un botón. Abajo, las 64 casas del puerto con la ONT elegida resaltada, y la dirección completa."></svg></div>
+<div class="readout texto" id="o2b-out" aria-live="polite"></div></div><div class="prose"><p>La dirección dice, además, algo que vale oro para el NOC: <b>cada nivel de la dirección es un nivel de radio de daño</b>. Si falla lo que está en el último número, se apaga una casa; si falla lo del penúltimo, un sector; si falla lo de la ranura, varios sectores; si falla lo del marco sin respaldo, todo.</p></div><figure class="fig fig-esquema" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:740px" role="img" aria-label="El radio de daño de cada pieza, en recuadros anidados. Adentro de todo, una ONT, dirección 0/5/2/17: una casa. Alrededor, el puerto PON 0/5/2: hasta 64 casas. Luego, la tarjeta de la ranura 0/5: hasta 1.024 casas, hoy 512. Afuera, el chasis, marco 0: todos sus clientes, si falla la placa de fondo o una pieza sin respaldo. A la derecha, las piezas duplicadas del chasis de la central Norte, que no agrandan el radio porque su falla la cubre su gemela: tarjeta de control, con un cambio de segundos; fuentes, sin corte; tarjetas de subida, con la mitad de la capacidad; ventiladores, con alarma y minutos para actuar.">
+  
+  <rect x="20" y="20" width="560" height="380" rx="18" class="d-oper" style="opacity:.55"/>
+  <text x="40" y="48" class="t t-b">Chasis · marco <tspan class="t-mono">0</tspan></text>
+  <text x="40" y="68" class="t t-s">todos sus clientes: placa de fondo, o una pieza crítica sin respaldo</text>
+
+  <rect x="60" y="88" width="480" height="292" rx="16" class="c-enl" style="opacity:.85"/>
+  <text x="80" y="114" class="t t-b">Tarjeta · ranura <tspan class="t-mono">0/5</tspan></text>
+  <text x="80" y="134" class="t t-s">hasta 16 × 64 = 1.024 casas (hoy, 512 de Las Acacias)</text>
+
+  <rect x="100" y="152" width="400" height="208" rx="14" class="c-fis"/>
+  <text x="120" y="178" class="t t-b">Puerto PON · <tspan class="t-mono">0/5/2</tspan></text>
+  <text x="120" y="198" class="t t-s">hasta 64 casas: un sector del barrio</text>
+  <g class="k-fis" style="opacity:.55">
+    <circle cx="140" cy="236" r="5"/><circle cx="160" cy="236" r="5"/><circle cx="180" cy="236" r="5"/><circle cx="200" cy="236" r="5"/>
+    <circle cx="140" cy="256" r="5"/><circle cx="160" cy="256" r="5"/><circle cx="180" cy="256" r="5"/><circle cx="200" cy="256" r="5"/>
+    <circle cx="140" cy="276" r="5"/><circle cx="160" cy="276" r="5"/><circle cx="180" cy="276" r="5"/><circle cx="200" cy="276" r="5"/>
+    <circle cx="140" cy="296" r="5"/><circle cx="160" cy="296" r="5"/><circle cx="180" cy="296" r="5"/><circle cx="200" cy="296" r="5"/>
+  </g>
+  <text x="170" y="328" text-anchor="middle" class="t t-s t-m">… y 48 más</text>
+
+  <rect x="250" y="220" width="220" height="110" rx="12" class="caja" style="stroke-width:2"/>
+  <text x="270" y="248" class="t t-b">ONT · <tspan class="t-mono">0/5/2/17</tspan></text>
+  <text x="270" y="270" class="t t-s">una casa</text>
+  <text x="270" y="292" class="t t-s t-m">se apaga si falla la ONT,</text>
+  <text x="270" y="310" class="t t-s t-m">su acometida o su energía</text>
+
+  
+  <text x="610" y="48" class="t t-b">Duplicadas en la central Norte</text>
+  <text x="610" y="68" class="t t-s t-m">no agrandan el radio: las cubre su gemela</text>
+  <g>
+    <rect x="610" y="88" width="330" height="62" rx="10" class="d-sis"/>
+    <text x="626" y="112" class="t t-b">Control 8 y 9</text>
+    <text x="626" y="134" class="t t-s">si falla una: cambio de segundos o menos</text>
+    <rect x="610" y="164" width="330" height="62" rx="10" class="caja" style="stroke-width:1.6"/>
+    <text x="626" y="188" class="t t-b">Fuentes A y B</text>
+    <text x="626" y="210" class="t t-s">si falla una: nada, si vienen de dos circuitos</text>
+    <rect x="610" y="240" width="330" height="62" rx="10" class="c-enl"/>
+    <text x="626" y="264" class="t t-b">Subida 16 y 17</text>
+    <text x="626" y="286" class="t t-s">si falla una: sigue, con la mitad de capacidad</text>
+    <rect x="610" y="316" width="330" height="62" rx="10" class="caja" style="stroke-dasharray:5 4"/>
+    <text x="626" y="340" class="t t-b">Ventiladores</text>
+    <text x="626" y="362" class="t t-s">si fallan: alarma y minutos para actuar</text>
+  </g>
+</svg></div><figcaption><b>El radio de daño de cada pieza.</b> Círculos concéntricos, del más chico al más grande. En el centro, una ONT: una casa. Alrededor, un puerto PON: hasta 64 casas. Luego, una tarjeta PON de 16 puertos: hasta 1.024 casas. Afuera, el chasis completo: todos sus clientes. Junto a cada círculo, la dirección que lo nombra (0/5/2/17, 0/5/2, 0/5 y 0) y la pieza que lo apaga. A la derecha, en otra columna, las piezas duplicadas del chasis de la central Norte, que no agrandan el radio porque su falla la cubre su gemela: tarjeta de control, fuente, ventiladores con aviso y tarjeta de subida.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La dirección de las tarjetas de tu computadora</h3></div><p>Tu computadora también tiene «ranuras»: sus tarjetas de red están conectadas a un bus interno y el sistema las nombra con una dirección. Vas a mirarla. Solo se lee, no se cambia nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-NetAdapterHardwareInfo | Format-Table Name, Bus, Device, Function</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>networksetup -listallhardwareports</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>ip -br link</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -l /sys/class/net/</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En Windows, anota el bus, el dispositivo (<i>Device</i>) y la función de tu tarjeta de red.</span></li><li><span>En Linux, mira el nombre de la interfaz: si se llama algo como <code>enp0s31f6</code>, sepáralo en <code>en</code> (Ethernet), <code>p0</code> (bus 0), <code>s31</code> (ranura 31) y <code>f6</code> (función 6). En la lista de <code>/sys/class/net/</code> verás la ruta del bus que lleva hasta ella.</span></li><li><span>En macOS, mira el puerto (<i>Hardware Port</i>) y el nombre del dispositivo (<i>Device</i>), como <code>en0</code> o <code>en1</code>.</span></li></ol><p><b>Qué observar:</b> en Windows y en Linux la tarjeta de red tiene una dirección jerárquica, bus/ranura/función, igual que un cliente tiene marco/ranura/puerto/ONT en la OLT; en Linux la dirección es literalmente parte del nombre. En macOS, en cambio, las interfaces se numeran en el orden en que aparecen (<code>en0</code>, <code>en1</code>): es otra forma de contar, como la de otra marca de OLT. Si tu computadora solo tiene Wi-Fi, verás una dirección parecida para la tarjeta inalámbrica; en una máquina virtual, la dirección es la del hardware virtual.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía en la misma central OLT de dos marcas: una contaba las ranuras desde 0 y la otra desde 1. Una noche, el NOC pidió cambiar «la tarjeta de la ranura 4» de un chasis que mostraba alarmas. El técnico, acostumbrado a la otra marca, contó desde 1 y sacó la quinta tarjeta, que funcionaba bien: un barrio entero se quedó sin servicio, y el de la tarjeta dañada siguió con problemas. Desde entonces, las órdenes de trabajo de ese operador dicen siempre la marca y la dirección completa, y cada ranura de los chasis lleva una etiqueta impresa con su número tal como lo escribe el sistema.</p></div><div class="ml"><b>En la práctica</b><p>Cuando el NOC informa una falla, la primera pregunta de todos, de atención a la gerencia, es «¿a cuántos clientes afecta?». La respuesta está en la dirección: una alarma en <code>0/5/2/17</code> es una casa; en <code>0/5/2</code>, un sector; en la ranura <code>0/5</code>, un barrio. Atención puede preparar el mensaje para los clientes del barrio afectado mientras campo corre con el repuesto, y finanzas puede preguntar con fundamento por qué conviene pagar una segunda tarjeta de control y no una segunda tarjeta PON.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la respuesta a la pregunta de la reunión: <b>cada pieza del chasis tiene su radio de daño: una ONT es una casa, un puerto es un barrio, una tarjeta es varios.</b> Las piezas que apagarían todo, como el control, las fuentes y la subida, van duplicadas; las que apagan a pocos se cambian rápido desde el depósito.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la placa de fondo casi nunca falla y por qué, si falla, el daño es tan grande?</summary><p>Porque es pasiva: pistas de cobre y conectores, sin procesadores ni programas. Pero todas las tarjetas dependen de ella, así que su falla apaga el chasis entero.</p></details><details><summary>¿Para qué sirve que la tarjeta de control en espera esté sincronizada con la activa?</summary><p>Para que, al tomar el mando, tenga la misma configuración: qué ONT están autorizadas, con qué perfiles y VLAN. Sin la copia al día, el respaldo existe pero no sirve.</p></details><details><summary>Si se daña la tarjeta de la ranura 5, ¿qué pasa con los clientes de las ranuras 0 a 4?</summary><p>Nada: cada tarjeta PON trabaja casi como una OLT independiente. Solo se quedan sin servicio los clientes de la ranura 5.</p></details><details><summary>¿Por qué Fibra Ejemplo usa módulos C+ en Las Acacias?</summary><p>Porque dos etapas de splitters de 1:8, nueve kilómetros de fibra y los conectores suman unos 27 dB, pegados al techo de 28 dB de la clase B+. La C+ tolera hasta 32 dB y deja margen para reparaciones futuras.</p></details><details><summary>¿Por qué los dos enlaces de subida salen de dos tarjetas distintas?</summary><p>Para que la falla de una tarjeta de subida no corte los dos enlaces a la vez: con uno solo, el tráfico sigue pasando.</p></details><details><summary>¿Qué significa la dirección 0/5/2/17 y a cuántas casas afecta una falla en 0/5/2?</summary><p>Marco 0, ranura 5 (la sexta), puerto 2 (el tercero), ONT 17. Una falla del puerto 0/5/2 afecta a sus hasta 64 casas.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un acuerdo multifuente (MSA) y por qué permitió que módulos de distintos fabricantes cupieran en el mismo puerto?<small>Pista: busca «SFP MSA multi-source agreement».</small></li><li>¿Qué diferencia hay entre un conector SC/UPC y uno SC/APC, y por qué uno es azul y el otro verde?</li><li>¿Qué es el MTBF (tiempo medio entre fallas) y cómo se usa para decidir qué piezas de un equipo conviene duplicar?<small>Pista: busca «MTBF disponibilidad redundancia».</small></li><li>¿Por qué los equipos de un rack de −48 V llevan además un cable de tierra, y qué pasa si falta?<small>Pista: busca «puesta a tierra equipos de telecomunicaciones».</small></li><li>¿Qué es un láser DFB y por qué los módulos de 1490 nm suelen usarlo en lugar de uno Fabry-Perot?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/15-energia-y-respaldo.html" target="_blank" rel="noopener">Energía y respaldo, capítulo 15 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/18-la-pon-por-dentro.html" target="_blank" rel="noopener">La PON por dentro, capítulo 18 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Small_Form-factor_Pluggable" target="_blank" rel="noopener">Small Form-factor Pluggable (Wikipedia, inglés) <small>referencia</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Backplane" target="_blank" rel="noopener">Backplane (Wikipedia, inglés) <small>lectura</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.2" target="_blank" rel="noopener">Recomendación UIT-T G.984.2: la capa física de GPON y sus clases ópticas <small>norma</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const NS='http://www.w3.org/2000/svg';
+  const f=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const SERV=[0,1,2,3,4,5,6,7,10,11,12,13,14,15];
+  const CICLO_SERV=['','g16','g8','x8'];
+  const PUERTOS={g16:16,g8:8,x8:8};
+  const NOMBRE={'':'vacía',g16:'GPON 16',g8:'GPON 8',x8:'XGS-PON 8',ctl:'control',sub:'subida'};
+  let modo='poner';
+  let st, fallas;
+  function norte(){
+    st={slots:Array(18).fill(''),A:true,B:true,fan:true};
+    for(let i=0;i<=5;i++)st.slots[i]='g16';
+    st.slots[8]='ctl';st.slots[9]='ctl';st.slots[16]='sub';st.slots[17]='sub';
+    fallas=new Set();
+  }
+  function vaciar(){st={slots:Array(18).fill(''),A:false,B:false,fan:false};fallas=new Set();}
+  function tipoPermitido(i){if(i===8||i===9)return ['','ctl'];if(i===16||i===17)return ['','sub'];return CICLO_SERV;}
+  function sx(i){return 18+i*31.4;}
+  function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  function txt(parent,x,y,s,cls,extra){const t=el('text',Object.assign({x:x,y:y,class:cls},extra||{}),parent);t.textContent=s;return t;}
+  function pieza(clave,etiqueta){
+    const g=el('g',{class:'o2a-pz',tabindex:'0',role:'button','aria-label':etiqueta});
+    g.addEventListener('click',()=>accion(clave));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();accion(clave);}});
+    return g;
+  }
+  function estado(){
+    const vivo=k=>!fallas.has(k);
+    const ctl=[8,9].filter(i=>st.slots[i]==='ctl'&&vivo(i));
+    const sub=[16,17].filter(i=>st.slots[i]==='sub'&&vivo(i));
+    const pwr=['A','B'].filter(k=>st[k]&&vivo(k));
+    const fan=st.fan&&vivo('fan');
+    const cpp=+$('#o2a-c').value;
+    let cap=0,vivas=0;const tarjetas=[];
+    st.slots.forEach((t,i)=>{if(PUERTOS[t]){const n=PUERTOS[t]*cpp;cap+=n;tarjetas.push(i);if(vivo(i))vivas+=n;}});
+    return {ctl,sub,pwr,fan,cpp,cap,vivas,tarjetas};
+  }
+  function dibujar(){
+    const svg=$('#o2a-svg');svg.innerHTML='';
+    const E=estado();
+    const sinEnergia=E.pwr.length===0;
+    el('rect',{x:8,y:8,width:584,height:314,rx:10,class:'o2a-marco'},svg);
+    // ventiladores
+    const gf=pieza('fan','Bandeja de ventiladores: '+(st.fan?(fallas.has('fan')?'en falla':'funcionando'):'no instalada'));
+    if(st.fan&&!fallas.has('fan'))gf.classList.add('o2a-on');
+    el('rect',{x:18,y:16,width:564,height:28,rx:5,class:'o2a-r '+(st.fan?'o2a-ctl':'o2a-vacia')},gf);
+    txt(gf,300,35,st.fan?'bandeja de ventiladores':'sin ventiladores (clic para poner)','o2a-tb',{'text-anchor':'middle'});
+    if(fallas.has('fan')){gf.classList.add('o2a-fallada');el('path',{d:'M290 20l20 20M310 20l-20 20',class:'o2a-x'},gf);}
+    svg.appendChild(gf);
+    // ranuras
+    for(let i=0;i<18;i++){
+      const t=st.slots[i];const x=sx(i);
+      const g=pieza(i,'Ranura '+i+': '+NOMBRE[t]+(fallas.has(i)?', en falla':''));
+      const cls=t===''?'o2a-vacia':(t==='ctl'?'o2a-ctl':(t==='sub'?'o2a-sub':(t==='x8'?'o2a-xgs':'o2a-pon')));
+      el('rect',{x:x,y:54,width:28,height:200,rx:4,class:'o2a-r '+cls},g);
+      if(PUERTOS[t]){
+        const n=PUERTOS[t];
+        for(let p=0;p<n;p++){el('circle',{cx:x+14,cy:70+p*(n===16?10.5:21),r:3.2,class:'o2a-puerto'},g);}
+        if(t==='x8')txt(g,x+14,248,'XGS','o2a-tb',{'text-anchor':'middle','font-size':'10'});
+      }else if(t==='ctl'){
+        const tt=txt(g,0,0,i===8?'control 8':'control 9','o2a-tb',{transform:'translate('+(x+18)+' 154) rotate(-90)','text-anchor':'middle'});
+      }else if(t==='sub'){
+        el('rect',{x:x+6,y:66,width:16,height:10,rx:2,style:'fill:var(--c-enl)'},g);
+        txt(g,0,0,'subida 10G','o2a-tb',{transform:'translate('+(x+18)+' 154) rotate(-90)','text-anchor':'middle'});
+      }else{
+        txt(g,0,0,'vacía','o2a-tm',{transform:'translate('+(x+18)+' 154) rotate(-90)','text-anchor':'middle'});
+      }
+      if(fallas.has(i)){g.classList.add('o2a-fallada');el('path',{d:'M'+(x+4)+' 140l20 20M'+(x+24)+' 140l-20 20',class:'o2a-x'},g);}
+      if(sinEnergia&&t!=='')g.classList.add('o2a-apagado');
+      txt(g,x+14,270,String(i),i===5?'o2a-tb':'o2a-tx',{'text-anchor':'middle'});
+      svg.appendChild(g);
+    }
+    // fuentes
+    ['A','B'].forEach((k,j)=>{
+      const x=j?320:110;
+      const g=pieza(k,'Fuente '+k+': '+(st[k]?(fallas.has(k)?'en falla':'funcionando'):'no instalada'));
+      if(st[k]&&!fallas.has(k))g.classList.add('o2a-on');
+      el('rect',{x:x,y:282,width:170,height:30,rx:5,class:'o2a-r '+(st[k]?'o2a-pwr':'o2a-vacia')},g);
+      txt(g,x+85,302,st[k]?'fuente '+k+' · −48 V':'sin fuente '+k,'o2a-tb',{'text-anchor':'middle'});
+      if(fallas.has(k)){g.classList.add('o2a-fallada');el('path',{d:'M'+(x+75)+' 286l20 22M'+(x+95)+' 286l-20 22',class:'o2a-x'},g);}
+      svg.appendChild(g);
+    });
+  }
+  function accion(clave){
+    if(modo==='poner'){
+      fallas.delete(clave);
+      if(typeof clave==='number'){const op=tipoPermitido(clave);st.slots[clave]=op[(op.indexOf(st.slots[clave])+1)%op.length];}
+      else st[clave]=!st[clave];
+    }else{
+      const hay=typeof clave==='number'?st.slots[clave]!=='':st[clave];
+      if(!hay){ultimo='Ahí no hay ninguna pieza que pueda fallar. Ponla primero en el modo «Poner piezas».';pintar();return;}
+      if(fallas.has(clave))fallas.delete(clave);else fallas.add(clave);
+      ultimo=explicar(clave);
+    }
+    pintar();
+  }
+  let ultimo='';
+  function explicar(k){
+    const E=estado();
+    if(!fallas.has(k))return 'Reparaste la pieza: vuelve a funcionar.';
+    if(typeof k==='number'){
+      const t=st.slots[k];
+      if(PUERTOS[t])return 'Falló la tarjeta PON de la ranura '+k+': sus '+f(PUERTOS[t]*E.cpp)+' casas se quedan sin servicio hasta que un técnico la cambie (de una a pocas horas). Las demás tarjetas siguen funcionando.';
+      if(t==='ctl')return E.ctl.length?'Falló el control de la ranura '+k+'. La tarjeta de la ranura '+E.ctl[0]+' toma el mando: el cambio dura de unos segundos a casi nada, y nadie pierde el servicio.':'Falló la única tarjeta de control que quedaba: todo el chasis queda sin servicio hasta reemplazarla y recargar la configuración (horas).';
+      if(t==='sub')return E.sub.length?'Falló la tarjeta de subida de la ranura '+k+'. Nadie pierde el servicio: el tráfico sigue por la ranura '+E.sub[0]+', pero el LAG queda con la mitad de la capacidad (10 Gbps) y la hora pico puede sentirse.':'Ya no queda ninguna tarjeta de subida: los clientes siguen conectados a la PON, pero su tráfico no sale de la OLT. Nadie navega.';
+    }
+    if(k==='A'||k==='B')return E.pwr.length?'Falló la fuente '+k+'. La otra fuente alimenta sola al chasis: nadie lo nota, siempre que venga de otro circuito de la planta de energía.':'Sin ninguna fuente funcionando, el chasis se apaga entero.';
+    if(k==='fan')return 'Fallaron los ventiladores. No se apaga nada de inmediato: la temperatura sube durante minutos, llegan alarmas cada vez más graves y, si nadie cambia la bandeja, la OLT empieza a apagar tarjetas para protegerse.';
+    return '';
+  }
+  function pintar(){
+    $('#o2a-cv').textContent=$('#o2a-c').value;
+    dibujar();
+    const E=estado();
+    const lineas=[];
+    let servidas=E.vivas, motivo='';
+    if(!st.A&&!st.B)motivo='no hay fuentes: el chasis no enciende';
+    else if(E.pwr.length===0)motivo='todas las fuentes fallaron: el chasis está apagado';
+    else if(!st.slots[8]&&!st.slots[9])motivo='no hay tarjeta de control: nadie maneja el equipo ni mueve el tráfico';
+    else if(E.ctl.length===0)motivo='la tarjeta de control falló y no hay otra que la reemplace';
+    else if(!st.slots[16]&&!st.slots[17])motivo='no hay tarjeta de subida: el tráfico no tiene por dónde salir';
+    else if(E.sub.length===0)motivo='las tarjetas de subida fallaron: el tráfico no sale';
+    if(motivo)servidas=0;
+    lineas.push('<span class="big">Casas que alcanza el chasis: '+f(E.cap)+' · con servicio ahora: '+f(servidas)+'</span>');
+    if(motivo)lineas.push('<span class="warn">Sin servicio para nadie: '+motivo+'.</span>');
+    if(E.tarjetas.length)lineas.push('<span>Tarjetas PON: '+E.tarjetas.length+' ('+E.tarjetas.map(i=>i+': '+NOMBRE[st.slots[i]]).join(' · ')+'), a '+E.cpp+' casas por puerto.</span>');
+    else lineas.push('<span>No hay tarjetas PON: el chasis no llega a ninguna casa.</span>');
+    if(st.fan&&!fallas.has('fan')){}else if(!motivo)lineas.push('<span class="warn">'+(st.fan?'Ventiladores en falla':'Sin ventiladores')+': el equipo funciona, pero se recalienta en minutos.</span>');
+    // puntos únicos de falla
+    const spof=['la placa de fondo (siempre)'];
+    const nCtl=[8,9].filter(i=>st.slots[i]==='ctl').length, nSub=[16,17].filter(i=>st.slots[i]==='sub').length, nPwr=(st.A?1:0)+(st.B?1:0);
+    if(nCtl===1)spof.push('la única tarjeta de control');
+    if(nPwr===1)spof.push('la única fuente');
+    if(nSub===1)spof.push('la única tarjeta de subida');
+    lineas.push('<span class="'+(spof.length>1?'warn':'ok')+'">Piezas cuya falla sola apaga todo el chasis: '+spof.join(', ')+'.</span>');
+    if(E.tarjetas.length){
+      const mayor=Math.max(...E.tarjetas.map(i=>PUERTOS[st.slots[i]]))*E.cpp;
+      lineas.push('<span>Radio de daño de una tarjeta PON: hasta '+f(mayor)+' casas · de un puerto: hasta '+E.cpp+' · de una ONT: 1.</span>');
+    }
+    if(modo==='fallar'&&ultimo)lineas.push('<span><b>Lo que pasó:</b> '+ultimo+'</span>');
+    $('#o2a-out').innerHTML=lineas.join('');
+  }
+  function setModo(m){
+    modo=m;ultimo='';
+    $('#o2a-mp').setAttribute('aria-pressed',m==='poner');$('#o2a-mf').setAttribute('aria-pressed',m==='fallar');
+    $('#o2a-modo').textContent=m==='poner'?'Modo «Poner piezas»: cada clic en una ranura cambia su tarjeta. Ranuras de servicio: vacía → GPON 16 puertos → GPON 8 → XGS-PON 8. Ranuras 8 y 9: control. Ranuras 16 y 17: subida.':'Modo «Hacer fallar»: haz clic en una pieza para que falle (una cruz roja) y otra vez para repararla. Prueba primero una pieza duplicada y después su gemela.';
+    pintar();
+  }
+  $('#o2a-mp').addEventListener('click',()=>setModo('poner'));
+  $('#o2a-mf').addEventListener('click',()=>setModo('fallar'));
+  $('#o2a-norte').addEventListener('click',()=>{norte();ultimo='';pintar();});
+  $('#o2a-vaciar').addEventListener('click',()=>{vaciar();ultimo='';pintar();});
+  $('#o2a-reparar').addEventListener('click',()=>{fallas.clear();ultimo='';pintar();});
+  $('#o2a-c').addEventListener('input',pintar);
+  norte();pintar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const NS='http://www.w3.org/2000/svg';
+  let puerto=2;
+  function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  function txt(parent,x,y,s,cls,extra){const t=el('text',Object.assign({x:x,y:y,class:cls},extra||{}),parent);t.textContent=s;return t;}
+  function boton(etq,fn){const g=el('g',{class:'o2b-pz',tabindex:'0',role:'button','aria-label':etq});g.addEventListener('click',fn);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});return g;}
+  function tipo(r){if(r<=4)return 'servicio';if(r===5)return 'acacias';if(r===8||r===9)return 'control';if(r===16||r===17)return 'subida';return 'vacia';}
+  function pintar(){
+    const r=+$('#o2b-r').value, o=+$('#o2b-o').value, T=tipo(r);
+    $('#o2b-ov').textContent=o;
+    const svg=$('#o2b-svg');svg.innerHTML='';
+    // fila de ranuras
+    txt(svg,12,22,'Marco 0','o2b-tb');txt(svg,12,40,'ranuras','o2b-tm');
+    for(let i=0;i<18;i++){
+      const ti=tipo(i), x=112+i*26.5;
+      let cls='o2b-ran o2b-r'+(ti==='servicio'||ti==='acacias'?' pon':(ti==='control'||ti==='subida'?' otra':''));
+      if(i===r)cls+=' sel';
+      const sel=(ti==='servicio'||ti==='acacias'||ti==='vacia');
+      if(sel){
+        const g=boton('Ranura '+i,()=>{$('#o2b-r').value=String(i);pintar();});
+        el('rect',{x:x,y:8,width:22,height:30,rx:3,class:cls},g);
+        txt(g,x+11,52,String(i),i===r?'o2b-tb':'o2b-tx',{'text-anchor':'middle'});
+        svg.appendChild(g);
+      }else{
+        el('rect',{x:x,y:8,width:22,height:30,rx:3,class:cls},svg);
+        txt(svg,x+11,52,String(i),'o2b-tm',{'text-anchor':'middle'});
+        txt(svg,x+11,28,ti==='control'?'C':'S','o2b-tm',{'text-anchor':'middle'});
+      }
+    }
+    // tarjeta
+    const vacia=T==='vacia';
+    el('rect',{x:12,y:66,width:576,height:74,rx:8,class:'o2b-tarj'+(vacia?' vacia':'')},svg);
+    txt(svg,22,84,vacia?'Ranura '+r+': no hay tarjeta (las direcciones 0/'+r+'/… todavía no existen)':'Tarjeta GPON de 16 puertos · ranura '+r+(T==='acacias'?' · Las Acacias':''),'o2b-tb');
+    for(let p=0;p<16;p++){
+      const x=30+p*35.5, uso=(T==='servicio')||(T==='acacias'&&p<8);
+      const g=boton('Puerto 0/'+r+'/'+p+(uso?' en uso':' libre'),()=>{puerto=p;pintar();});
+      el('circle',{cx:x,cy:108,r:10,class:'o2b-r o2b-p'+(uso?' uso':'')+(p===puerto?' sel':'')},g);
+      txt(g,x,134,String(p),p===puerto?'o2b-tb':'o2b-tx',{'text-anchor':'middle'});
+      if(vacia){g.setAttribute('opacity','.4');}
+      svg.appendChild(g);
+    }
+    // casas del puerto
+    const usoP=(T==='servicio')||(T==='acacias'&&puerto<8);
+    txt(svg,12,166,'Las 64 ONT posibles del puerto 0/'+r+'/'+puerto+(usoP?'':' (puerto sin clientes)'),'o2b-tm');
+    for(let k=0;k<64;k++){
+      const col=k%16,row=Math.floor(k/16);
+      el('rect',{x:14+col*14,y:176+row*14,width:11,height:11,rx:2,class:'o2b-casa'+(k===o?' sel':''),opacity:usoP?1:.4},svg);
+    }
+    const dir='0/'+r+'/'+puerto+'/'+o;
+    txt(svg,250,198,'Dirección','o2b-tm');
+    txt(svg,250,232,vacia?'0/'+r+'/'+puerto+'/'+o+' ✕':dir,'o2b-dir');
+    txt(svg,250,256,'marco / ranura / puerto / ONT','o2b-tm');
+    txt(svg,14,250+18,'ONT '+o+' = fila '+(Math.floor(o/16)+1)+', columna '+(o%16+1),'o2b-tm');
+    txt(svg,250,284,'contando desde 0, como la marca A','o2b-tm');
+    // lectura
+    const L=[];
+    L.push('<span class="big">'+dir+'</span>');
+    L.push('<span>Marco 0 (el único del chasis) · ranura '+r+' (la '+(r+1)+'.ª de izquierda a derecha) · puerto '+puerto+' (el '+(puerto+1)+'.º de la tarjeta) · ONT '+o+' (la '+(o+1)+'.ª del puerto).</span>');
+    L.push('<span>La misma casa en otras marcas: marca B, que cuenta desde 1, <b>pon-onu_1/'+(r+1)+'/'+(puerto+1)+':'+o+'</b> · marca C, con rack y estante, <b>1/1/'+(r+1)+'/'+(puerto+1)+'/'+o+'</b>.</span>');
+    if(vacia)L.push('<span class="warn">En la ranura '+r+' no hay tarjeta: esa dirección no existe todavía. Si un técnico la recibe en una orden de trabajo, hay un error de copia.</span>');
+    else if(T==='acacias'&&puerto<8)L.push('<span class="ok">Puerto en uso: Las Acacias, sector '+(puerto+1)+' de 8, con 64 casas detrás de dos etapas de splitters de 1:8.</span>');
+    else if(T==='acacias')L.push('<span>Puerto libre: sin módulo óptico todavía; reservado para la segunda etapa del barrio.</span>');
+    else L.push('<span>Puerto de un barrio que ya estaba en servicio antes de Las Acacias.</span>');
+    if(!vacia)L.push('<span>Si falla la ONT '+dir+': 1 casa · el puerto 0/'+r+'/'+puerto+': hasta 64 · la tarjeta 0/'+r+': hasta 1.024'+(T==='acacias'?' (hoy 512)':'')+' · el chasis, si falla una pieza sin respaldo: todos.</span>');
+    $('#o2b-out').innerHTML=L.join('');
+  }
+  $('#o2b-r').addEventListener('change',pintar);
+  $('#o2b-o').addEventListener('input',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

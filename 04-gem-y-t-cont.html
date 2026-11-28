@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GEM y T-CONT · OLT: la cabecera de la red de fibra · OLT: la cabecera de la red de fibra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="gem-y-t-cont">
+<header class="topbar"><a class="brand" href="index.html"><b>OLT</b>: la cabecera de la red de fibra</a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 12</span><h1>GEM y T-CONT: los canales de cada cliente dentro de la PON</h1><p class="lede">Por la misma fibra viajan el Internet, la voz, la televisión y la gestión de 64 casas. La OLT los mantiene separados abriendo, para cada casa, canales con número propio. Este capítulo muestra qué son esos canales, cómo se numeran y qué servicio se cae cuando falta uno.</p></header>
+<section><div class="prose"><p>La tarjeta nueva ya está en la ranura 5 del chasis de la central Norte, y los puertos 0/5/0 a 0/5/7 tienen sus fibras conectadas hacia Las Acacias: ocho puertos, 64 casas por puerto, 512 en total. Si mañana se enciende una ONT en una de esas casas, la OLT la va a ver. Pero verla no basta para que el cliente navegue, hable por teléfono y mire la televisión. Falta decidir <b>por dónde</b> viaja cada uno de esos servicios dentro de la fibra compartida.</p><p>En la parte 1 del curso Fibra Ejemplo armó el equipo. En esta parte convierte sus planes comerciales en reglas dentro de la PON, y la primera regla es la más básica: cada servicio de cada casa tiene su propio canal. Este capítulo presenta esos canales, el capítulo 5 explica cómo se reparten los turnos entre ellos y el capítulo 6 los escribe en perfiles que se aplican a miles de casas a la vez.</p></div><figure class="fig fig-arquitectura" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 340" style="min-width:740px" role="img" aria-label="Dónde estamos: a la izquierda, la casa con su ONT 0/5/0/1; la fibra pasa por un splitter y llega a la OLT de la central Norte, puerto 0/5/0; a la derecha, atenuados, la agregación y el BNG. Debajo, el tramo de fibra ampliado: el T-CONT 1 asegurado lleva los puertos GEM de voz y de gestión hacia la OLT, el T-CONT 2 de mejor esfuerzo lleva el GEM de Internet, y el GEM multicast de la televisión baja de la OLT a la casa sin T-CONT.">
+  <defs>
+    <marker id="o41-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o41-fl-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+    <symbol id="o41-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o41-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o41-spl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h7M9 12l12-7M9 12h12M9 12l12 7"/><circle cx="9" cy="12" r="1.8"/></g></symbol>
+    <symbol id="o41-sw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></g></symbol>
+    <symbol id="o41-rtr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M13.5 6.5 16 9l-2.5 2.5M16 15H8M10.5 12.5 8 15l2.5 2.5"/></g></symbol>
+  </defs>
+
+  <rect x="10" y="20" width="190" height="305" rx="12" class="d-casa" style="opacity:.55"/>
+  <rect x="210" y="20" width="740" height="305" rx="12" class="d-oper" style="opacity:.55"/>
+  <text x="105" y="42" text-anchor="middle" class="t t-xs t-b k-casa">CASA DEL CLIENTE</text>
+  <text x="580" y="42" text-anchor="middle" class="t t-xs t-b k-oper">RED DEL OPERADOR · CENTRAL NORTE</text>
+
+  
+  <rect x="36" y="60" width="140" height="56" rx="10" class="caja"/>
+  <use href="#o41-ont" x="44" y="72" width="32" height="32" class="ico"/>
+  <text x="84" y="84" class="t t-b">ONT</text><text x="84" y="102" class="t t-mono" style="font-size:12px">0/5/0/1</text>
+
+  <line x1="176" y1="88" x2="300" y2="88" class="ln s-fis" style="stroke-width:3"/>
+  <use href="#o41-spl" x="300" y="72" width="32" height="32" class="ico"/>
+  <text x="316" y="66" text-anchor="middle" class="t" style="font-size:12px">splitter</text>
+  <line x1="332" y1="88" x2="470" y2="88" class="ln s-fis" style="stroke-width:3"/>
+
+  <rect x="470" y="60" width="150" height="56" rx="10" class="c-enl" style="stroke-width:2.4"/>
+  <use href="#o41-olt" x="478" y="72" width="32" height="32" class="ico"/>
+  <text x="518" y="84" class="t t-b">OLT</text><text x="518" y="102" class="t t-mono" style="font-size:12px">puerto 0/5/0</text>
+
+  <g class="apagado">
+    <line x1="620" y1="88" x2="690" y2="88" class="ln" style="stroke-width:2"/>
+    <rect x="690" y="60" width="115" height="56" rx="10" class="caja"/>
+    <use href="#o41-sw" x="698" y="72" width="30" height="30" class="ico"/>
+    <text x="734" y="93" class="t t-b">Agregación</text>
+    <line x1="805" y1="88" x2="830" y2="88" class="ln" style="stroke-width:2"/>
+    <rect x="830" y="60" width="105" height="56" rx="10" class="caja"/>
+    <use href="#o41-rtr" x="838" y="72" width="30" height="30" class="ico"/>
+    <text x="874" y="93" class="t t-b">BNG</text>
+  </g>
+
+  
+  <path d="M180 96 L190 148 M466 96 L620 148" class="ln ln-d"/>
+  <rect x="190" y="148" width="430" height="168" rx="14" class="caja" style="stroke-width:1.6"/>
+  <text x="205" y="166" class="t t-xs t-b t-m">DENTRO DE LA FIBRA, PARA ESTA CASA</text>
+
+  <rect x="205" y="176" width="360" height="40" rx="8" class="c-tra"/>
+  <text x="215" y="194" class="t t-b k-tra" style="font-size:12px">T-CONT 1</text>
+  <text x="215" y="209" class="t" style="font-size:12px">asegurado</text>
+  <rect x="320" y="184" width="110" height="24" rx="5" class="c-enl"/><text x="375" y="201" text-anchor="middle" class="t" style="font-size:12px">GEM 2 · voz</text>
+  <rect x="440" y="184" width="118" height="24" rx="5" class="c-enl"/><text x="499" y="201" text-anchor="middle" class="t" style="font-size:12px">GEM 3 · gestión</text>
+  <line x1="568" y1="196" x2="608" y2="196" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o41-fl-enl)"/>
+
+  <rect x="205" y="226" width="360" height="40" rx="8" class="c-red"/>
+  <text x="215" y="244" class="t t-b k-red" style="font-size:12px">T-CONT 2</text>
+  <text x="215" y="259" class="t" style="font-size:12px">mejor esfuerzo</text>
+  <rect x="320" y="234" width="130" height="24" rx="5" class="c-enl"/><text x="385" y="251" text-anchor="middle" class="t" style="font-size:12px">GEM 1 · Internet</text>
+  <line x1="568" y1="246" x2="608" y2="246" class="ln s-enl" style="stroke-width:2.2" marker-end="url(#o41-fl-enl)"/>
+  <text x="588" y="186" text-anchor="middle" class="t k-enl" style="font-size:12px">sube</text>
+
+  <line x1="606" y1="296" x2="210" y2="296" class="ln s-fis" style="stroke-width:2.4;stroke-dasharray:7 5" marker-end="url(#o41-fl-fis)"/>
+  <text x="408" y="287" text-anchor="middle" class="t k-fis" style="font-size:12px">GEM multicast · TV: solo baja, sin T-CONT</text>
+
+  <text x="785" y="200" text-anchor="middle" class="t t-m" style="font-size:12px">Este capítulo:</text>
+  <text x="785" y="218" text-anchor="middle" class="t t-m" style="font-size:12px">los canales de cada casa</text>
+  <text x="785" y="236" text-anchor="middle" class="t t-m" style="font-size:12px">dentro de la PON</text>
+</svg></div><figcaption><b>Dónde estamos.</b> De izquierda a derecha, la casa con su ONT, la fibra con el splitter y la OLT en la central Norte; a la derecha, atenuados, la agregación y el BNG, que son de otros capítulos y otros cursos. El tramo de fibra está ampliado: adentro se ven los canales de una casa, cuatro puertos GEM agrupados en dos T-CONT que suben hacia la OLT y un puerto GEM de televisión que solo baja. Este capítulo vive dentro de ese tubo.</figcaption></figure></section>
+<section><h2>La analogía de la autopista</h2><div class="prose"><p>Antes de las siglas, un resumen de lo que ya sabes si leíste <a href="https://aaramirez.github.io/telco/18-la-pon-por-dentro.html" target="_blank" rel="noopener">«La PON por dentro»</a>, el capítulo 18 de <i>Cómo funciona un telco</i>: en una <b>PON</b> (<i>Passive Optical Network</i>, red óptica pasiva) la bajada llega a todas las casas del puerto a la vez, y cada <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica) se queda con lo suyo; la subida, en cambio, va por turnos que reparte la <b>OLT</b> (<i>Optical Line Terminal</i>, terminal de línea óptica), porque si dos casas transmitieran a la vez sus luces se mezclarían en el splitter. Ese capítulo presenta los puertos GEM y los T-CONT en un párrafo. Aquí los abrimos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un barrio con una sola autopista de salida hacia la ciudad. Cada casa tiene su propio <b>carril de acceso</b> a la autopista, con un semáforo que controla una central de tránsito: cuando el semáforo de tu carril se pone en verde, los vehículos de tu casa entran a la autopista; cuando está en rojo, esperan en fila. Por ese carril salen vehículos distintos, cada uno con su patente: la camioneta de las compras (Internet), la ambulancia que no puede esperar (la voz) y la moto del técnico que viene a revisar la casa (la gestión). Una casa puede tener dos carriles, uno con prioridad para la ambulancia y la moto, y otro común para la camioneta. De vuelta, desde la ciudad, todos los vehículos entran al barrio por la misma calle, y en cada portón se mira la patente: si es tuya, entra; si no, sigue. Hay además un bus escolar, el de la televisión, que recorre todo el barrio y en el que se suben todos los que quieran.</p></div><div class="prose"><p>La traducción es directa:</p><div class="tbl"><table><thead><tr><th>En la autopista</th><th>En la PON</th></tr></thead><tbody><tr><td>El carril de acceso de cada casa, con su semáforo</td><td>El <b>T-CONT</b> (<i>Transmission Container</i>, contenedor de transmisión): una fila de subida de la ONT a la que la OLT le da turnos</td></tr><tr><td>El número del carril, que usa la central de tránsito</td><td>El <b>Alloc-ID</b> (<i>Allocation Identifier</i>, identificador de asignación), el número con el que la OLT nombra cada T-CONT en sus turnos</td></tr><tr><td>Cada vehículo con su patente</td><td>Cada <b>puerto GEM</b> (<i>GEM port</i>), un canal lógico por servicio, con su número de puerto</td></tr><tr><td>La patente</td><td>El <b>GEM Port-ID</b> (identificador de puerto GEM), que va escrito en cada trozo de tráfico</td></tr><tr><td>El portón que mira la patente</td><td>La ONT, que en la bajada se queda solo con los puertos GEM que son suyos</td></tr><tr><td>El bus escolar del barrio</td><td>El puerto GEM <b>multicast</b> (multidifusión), compartido por todas las casas que miran televisión</td></tr></tbody></table></div><p>Hay tres ideas que la analogía deja claras y que vale la pena fijar. La primera: <b>el T-CONT es de subida</b>. Los semáforos existen porque la salida es compartida; en la bajada no hacen falta, porque la OLT es la única que transmite. La segunda: <b>los puertos GEM van en los dos sentidos</b> y viajan <i>dentro</i> de un T-CONT cuando suben. La tercera: <b>un T-CONT agrupa a uno o varios puertos GEM</b>, pero cada puerto GEM sale por un único T-CONT.</p></div></section>
+<section><h2>El puerto GEM: un canal lógico por servicio</h2><div class="prose"><p>La sigla viene de <b>GEM</b> (<i>GPON Encapsulation Method</i>, método de encapsulado de GPON), la forma en que GPON empaqueta el tráfico para mandarlo por la fibra. Lo que entra a la PON por un lado, por ejemplo una trama <b>Ethernet</b> (la norma de las redes cableadas IEEE 802.3) que sale de la computadora del cliente, se mete en una o varias <b>tramas GEM</b> (<i>GEM frames</i>) con una cabecera corta adelante. Esa cabecera mide 5 bytes y tiene cuatro campos:</p><ul><li><b>PLI</b> (<i>Payload Length Indicator</i>, indicador de largo de la carga): cuántos bytes trae la trama.</li><li><b>Port-ID</b> (identificador de puerto): el número del puerto GEM, de 12 bits en GPON, es decir, del 0 al 4.095.</li><li><b>PTI</b> (<i>Payload Type Indicator</i>, indicador de tipo de carga): si es un trozo intermedio o el último de una trama más grande, porque GEM puede partir una trama en pedazos y la ONT o la OLT la vuelven a armar.</li><li><b>HEC</b> (<i>Header Error Control</i>, control de errores de la cabecera): un código que permite detectar y corregir errores en la propia cabecera.</li></ul></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 450" style="min-width:740px" role="img" aria-label="Arriba, una trama GEM: cabecera de 5 bytes con los campos PLI de 12 bits, Port-ID de 12 bits, PTI de 3 bits y HEC de 13 bits, seguida de la carga, que es la trama Ethernet del cliente o un trozo. Abajo, la OLT difunde por el puerto PON una fila de tramas con Port-ID 1001, 1004, 4000, 1007 y 1002; el splitter las copia a tres ONT. La ONT 1 deja pasar 1001 y 1002, la ONT 2 deja pasar 1004 y la ONT 3 deja pasar 1007; las tres dejan pasar 4000, el multicast de la TV, y descartan las demás.">
+  <defs>
+    <marker id="o43-fl-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+    <symbol id="o43-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o43-spl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h7M9 12l12-7M9 12h12M9 12l12 7"/><circle cx="9" cy="12" r="1.8"/></g></symbol>
+  </defs>
+
+  <text x="40" y="30" class="t t-xs t-b t-m">UNA TRAMA GEM</text>
+  <rect x="40" y="44" width="120" height="46" class="caja"/><text x="100" y="65" text-anchor="middle" class="t t-b">PLI</text><text x="100" y="82" text-anchor="middle" class="t t-m" style="font-size:12px">12 bits · largo</text>
+  <rect x="160" y="44" width="140" height="46" class="c-enl" style="stroke-width:2.2"/><text x="230" y="65" text-anchor="middle" class="t t-b">Port-ID</text><text x="230" y="82" text-anchor="middle" class="t" style="font-size:12px">12 bits · el canal</text>
+  <rect x="300" y="44" width="80" height="46" class="caja"/><text x="340" y="65" text-anchor="middle" class="t t-b">PTI</text><text x="340" y="82" text-anchor="middle" class="t t-m" style="font-size:12px">3 bits</text>
+  <rect x="380" y="44" width="120" height="46" class="caja"/><text x="440" y="65" text-anchor="middle" class="t t-b">HEC</text><text x="440" y="82" text-anchor="middle" class="t t-m" style="font-size:12px">13 bits · errores</text>
+  <rect x="500" y="44" width="420" height="46" class="c-apl"/><text x="710" y="65" text-anchor="middle" class="t t-b">Carga</text><text x="710" y="82" text-anchor="middle" class="t" style="font-size:12px">la trama Ethernet del cliente, entera o en trozos</text>
+  <path d="M40 100 v8 h460 v-8" class="ln" style="fill:none"/>
+  <text x="270" y="126" text-anchor="middle" class="t" style="font-size:12px">cabecera: 5 bytes (40 bits)</text>
+
+  <line x1="20" y1="148" x2="940" y2="148" class="ln ln-d"/>
+  <text x="40" y="172" class="t t-xs t-b t-m">LA BAJADA: TODAS RECIBEN TODO, CADA UNA SE QUEDA CON LO SUYO</text>
+
+  <rect x="30" y="250" width="100" height="70" rx="10" class="c-enl"/>
+  <use href="#o43-olt" x="64" y="258" width="32" height="32" class="ico"/>
+  <text x="80" y="308" text-anchor="middle" class="t t-b">OLT</text>
+
+  
+  <g style="font-size:12px">
+    <rect x="148" y="271" width="52" height="28" rx="4" class="caja"/><text x="174" y="290" text-anchor="middle" class="t t-mono" style="font-size:12px">1001</text>
+    <rect x="206" y="271" width="52" height="28" rx="4" class="caja"/><text x="232" y="290" text-anchor="middle" class="t t-mono" style="font-size:12px">1004</text>
+    <rect x="264" y="271" width="52" height="28" rx="4" class="c-fis"/><text x="290" y="290" text-anchor="middle" class="t t-mono" style="font-size:12px">4000</text>
+    <rect x="322" y="271" width="52" height="28" rx="4" class="caja"/><text x="348" y="290" text-anchor="middle" class="t t-mono" style="font-size:12px">1007</text>
+    <rect x="380" y="271" width="52" height="28" rx="4" class="caja"/><text x="406" y="290" text-anchor="middle" class="t t-mono" style="font-size:12px">1002</text>
+  </g>
+  <line x1="132" y1="312" x2="462" y2="312" class="ln s-fis" style="stroke-width:3" marker-end="url(#o43-fl-fis)"/>
+  <use href="#o43-spl" x="466" y="269" width="34" height="34" class="ico"/>
+  <path d="M500 286 C530 286 530 208 560 208 M500 286 H560 M500 286 C530 286 530 364 560 364" class="ln s-fis" style="stroke-width:2.4;fill:none"/>
+
+  
+  <text x="570" y="188" class="t t-b" style="font-size:12px">ONT 1 · suyos: 1001 a 1003</text>
+  <rect x="570" y="196" width="52" height="26" rx="4" class="c-enl"/><text x="596" y="214" text-anchor="middle" class="t t-mono" style="font-size:12px">1001</text>
+  <rect x="628" y="196" width="52" height="26" rx="4" class="caja apagado"/><text x="654" y="214" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1004</text>
+  <rect x="686" y="196" width="52" height="26" rx="4" class="c-fis"/><text x="712" y="214" text-anchor="middle" class="t t-mono" style="font-size:12px">4000</text>
+  <rect x="744" y="196" width="52" height="26" rx="4" class="caja apagado"/><text x="770" y="214" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1007</text>
+  <rect x="802" y="196" width="52" height="26" rx="4" class="c-enl"/><text x="828" y="214" text-anchor="middle" class="t t-mono" style="font-size:12px">1002</text>
+
+  
+  <text x="570" y="266" class="t t-b" style="font-size:12px">ONT 2 · suyos: 1004 a 1006</text>
+  <rect x="570" y="274" width="52" height="26" rx="4" class="caja apagado"/><text x="596" y="292" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1001</text>
+  <rect x="628" y="274" width="52" height="26" rx="4" class="c-enl"/><text x="654" y="292" text-anchor="middle" class="t t-mono" style="font-size:12px">1004</text>
+  <rect x="686" y="274" width="52" height="26" rx="4" class="c-fis"/><text x="712" y="292" text-anchor="middle" class="t t-mono" style="font-size:12px">4000</text>
+  <rect x="744" y="274" width="52" height="26" rx="4" class="caja apagado"/><text x="770" y="292" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1007</text>
+  <rect x="802" y="274" width="52" height="26" rx="4" class="caja apagado"/><text x="828" y="292" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1002</text>
+
+  
+  <text x="570" y="344" class="t t-b" style="font-size:12px">ONT 3 · suyos: 1007 a 1009</text>
+  <rect x="570" y="352" width="52" height="26" rx="4" class="caja apagado"/><text x="596" y="370" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1001</text>
+  <rect x="628" y="352" width="52" height="26" rx="4" class="caja apagado"/><text x="654" y="370" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1004</text>
+  <rect x="686" y="352" width="52" height="26" rx="4" class="c-fis"/><text x="712" y="370" text-anchor="middle" class="t t-mono" style="font-size:12px">4000</text>
+  <rect x="744" y="352" width="52" height="26" rx="4" class="c-enl"/><text x="770" y="370" text-anchor="middle" class="t t-mono" style="font-size:12px">1007</text>
+  <rect x="802" y="352" width="52" height="26" rx="4" class="caja apagado"/><text x="828" y="370" text-anchor="middle" class="t t-mono apagado" style="font-size:12px">1002</text>
+
+  <text x="480" y="420" text-anchor="middle" class="t t-m" style="font-size:12px">verde: la ONT lo deja pasar · gris: lo descarta (y está cifrado con otra clave) · naranja: el multicast de la TV, que pasa en todas</text>
+  <text x="480" y="440" text-anchor="middle" class="t t-m" style="font-size:12px">Port-ID de ejemplo: únicos dentro del puerto PON; el 4000 lo comparten todas las casas con TV.</text>
+</svg></div><figcaption><b>La patente de cada trozo y el filtro de la bajada.</b> Arriba, una trama GEM: los 5 bytes de cabecera con sus cuatro campos y, a la derecha, la carga, que es la trama Ethernet del cliente. Abajo, la OLT difunde por el puerto PON una fila de tramas GEM con distintos Port-ID. Tres ONT las reciben todas; cada una deja pasar solo los Port-ID que la OLT le asignó (en verde) y descarta las demás (en gris). La trama del Port-ID multicast de la televisión pasa en las tres. Los números son de ejemplo.</figcaption></figure><div class="prose"><p>El campo que importa para este capítulo es el <b>Port-ID</b>. En la bajada, la OLT manda por el puerto PON una sola corriente de tramas GEM que llega entera a todas las casas, y <b>cada ONT deja pasar solo las tramas cuyo Port-ID le asignaron</b>. Las demás las descarta sin mirarlas, y aunque las mirara no podría leerlas: la OLT cifra cada canal de bajada con <b>AES</b> (<i>Advanced Encryption Standard</i>, norma de cifrado avanzado) y una clave que solo conoce esa ONT. En la subida, la OLT lee el Port-ID de cada trama para saber a qué servicio pertenece y qué hacer con ella: por ejemplo, ponerle la etiqueta de la <b>VLAN</b> (<i>Virtual Local Area Network</i>, red de área local virtual) de Internet o la de voz, que es el tema del capítulo 7.</p><p>Por eso la regla de oro de los puertos GEM es esta: <b>el número de puerto GEM es único dentro de cada puerto PON.</b> Si dos casas del puerto 0/5/0 tuvieran el mismo Port-ID, las dos se quedarían con el tráfico de la otra. La OLT lleva la cuenta y no deja repetir. En otros puertos PON los números sí se pueden repetir, porque son fibras distintas.</p><h3>Un canal por servicio, y por qué</h3><p>¿Por qué no mandar todo el tráfico de una casa por un único canal? Porque cada servicio tiene necesidades distintas, y el canal es la manera de tratarlos distinto:</p><ul><li><b>La voz</b> manda poco, pero no puede esperar: un paquete de voz que llega tarde ya no sirve.</li><li><b>Internet</b> manda mucho y en ráfagas, y tolera unos milisegundos de espera.</li><li><b>La gestión</b>, el tráfico con el que el operador configura y vigila el equipo a distancia, es poco, pero tiene que llegar siempre, incluso cuando el cliente satura su conexión: es justo el momento en que atención quiere mirar el equipo.</li><li><b>La televisión</b> baja igual para muchas casas a la vez.</li></ul><p>Con un canal por servicio, la OLT puede poner cada uno en la fila que le corresponde, contar su tráfico por separado y, si un servicio falla, el canal de los otros sigue intacto. Esa es la idea con la que cierra este capítulo.</p><p>Los puertos GEM no tienen velocidad propia en la subida: la velocidad la da el turno del T-CONT en el que viajan. En la bajada la OLT sí puede limitar o priorizar por puerto GEM, y eso se escribe en los perfiles de tráfico del capítulo 6.</p><h3>El puerto GEM de la televisión</h3><p>Hay un puerto GEM especial que no pertenece a ninguna casa: el de la televisión <b>multicast</b>, la forma de mandar un mismo contenido a muchos receptores a la vez. La OLT manda cada canal de TV que alguien está viendo una sola vez por el puerto PON, en un puerto GEM que <b>todas</b> las ONT con televisión tienen habilitado. Por eso ese canal no se cifra con la clave de una casa: es de todas. Y por eso no tiene T-CONT: solo baja. El pedido de cambiar de canal sí sube, como un mensaje pequeño por un canal de subida de la casa; cómo la OLT lo escucha y decide qué copiar está en el capítulo 8.</p></div></section>
+<section><h2>El T-CONT y su identificador: la cola de subida de cada ONT</h2><div class="prose"><p>Un <b>T-CONT</b> es una fila de subida dentro de la ONT, con un contrato de turnos. La ONT pone en esa fila las tramas GEM de los servicios que le tocan, y espera a que la OLT le dé el turno. La OLT no le da turnos a «la ONT 1» ni a «el Internet de la casa 1», sino a un número: el <b>Alloc-ID</b> de ese T-CONT.</p><p>Cada 125 microsegundos (millonésimas de segundo) la OLT publica en la bajada un <b>mapa de ancho de banda</b> (<i>bandwidth map</i>, o BWmap), que es la lista de turnos de subida del próximo instante: «Alloc-ID 257, transmite desde aquí hasta aquí; Alloc-ID 300, a continuación; Alloc-ID 412, después». Cada ONT busca en el mapa los Alloc-ID de sus T-CONT y, cuando llega su momento, vacía esa fila por la fibra. Cómo encajan esos turnos en el tiempo sin chocar, lo que se llama <b>TDMA</b> (<i>Time Division Multiple Access</i>, acceso múltiple por división de tiempo), es tema del curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON: la red óptica pasiva</a>.</p></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:740px" role="img" aria-label="Los canales de una casa de Las Acacias. Internet entra al GEM 1, que sube por el T-CONT 2 de mejor esfuerzo, tipo 4, con Alloc-ID 258. La voz entra al GEM 2 y la gestión al GEM 3, y los dos suben por el T-CONT 1 asegurado, tipo 2, con Alloc-ID 257. La televisión baja desde la OLT por el GEM multicast, sin T-CONT. A la derecha, la OLT pasa cada canal a su VLAN: Internet a la S-VLAN 2010 con la C-VLAN del cliente, voz a la VLAN 30, gestión a la VLAN 50 y TV desde la VLAN 40.">
+  <defs>
+    <marker id="o42-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o42-fl-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+    <marker id="o42-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+
+  <text x="20" y="24" class="t t-xs t-b t-m">SERVICIOS</text>
+  <text x="190" y="24" class="t t-xs t-b t-m">PUERTOS GEM</text>
+  <text x="380" y="24" class="t t-xs t-b t-m">T-CONT (FILAS DE SUBIDA)</text>
+  <text x="628" y="24" text-anchor="middle" class="t t-xs t-b k-fis">FIBRA</text>
+  <text x="815" y="24" class="t t-xs t-b t-m">HACIA LA RED (CAP. 7)</text>
+
+  <rect x="170" y="34" width="380" height="306" rx="14" class="caja" style="stroke-dasharray:6 4;fill:none"/>
+  <text x="182" y="333" class="t t-m" style="font-size:12px">ONT 0/5/0/1</text>
+
+  
+  <text x="20" y="75" class="t t-b">Internet</text>
+  <text x="20" y="155" class="t t-b">Voz</text>
+  <text x="20" y="215" class="t t-b">Gestión</text>
+  <text x="20" y="300" class="t t-b">TV</text>
+  <line x1="88" y1="70" x2="186" y2="70" class="ln" marker-end="url(#o42-fl)"/>
+  <line x1="60" y1="150" x2="186" y2="150" class="ln" marker-end="url(#o42-fl)"/>
+  <line x1="88" y1="210" x2="186" y2="210" class="ln" marker-end="url(#o42-fl)"/>
+  <line x1="186" y1="295" x2="50" y2="295" class="ln" marker-end="url(#o42-fl)"/>
+
+  
+  <rect x="190" y="54" width="110" height="32" rx="6" class="c-enl"/><text x="245" y="75" text-anchor="middle" class="t t-b">GEM 1</text>
+  <rect x="190" y="134" width="110" height="32" rx="6" class="c-enl"/><text x="245" y="155" text-anchor="middle" class="t t-b">GEM 2</text>
+  <rect x="190" y="194" width="110" height="32" rx="6" class="c-enl"/><text x="245" y="215" text-anchor="middle" class="t t-b">GEM 3</text>
+  <rect x="190" y="279" width="130" height="32" rx="6" class="c-fis"/><text x="255" y="300" text-anchor="middle" class="t t-b">GEM multicast</text>
+
+  
+  <rect x="380" y="46" width="150" height="50" rx="8" class="c-red" style="stroke-width:2"/>
+  <text x="455" y="67" text-anchor="middle" class="t t-b">T-CONT 2</text>
+  <text x="455" y="85" text-anchor="middle" class="t" style="font-size:12px">tipo 4 · mejor esfuerzo</text>
+  <rect x="380" y="150" width="150" height="50" rx="8" class="c-tra" style="stroke-width:2"/>
+  <text x="455" y="171" text-anchor="middle" class="t t-b">T-CONT 1</text>
+  <text x="455" y="189" text-anchor="middle" class="t" style="font-size:12px">tipo 2 · asegurado</text>
+
+  <line x1="300" y1="70" x2="380" y2="70" class="ln s-enl" style="stroke-width:2"/>
+  <path d="M300 150 C340 150 340 168 380 168" class="ln s-enl" style="stroke-width:2;fill:none"/>
+  <path d="M300 210 C340 210 340 184 380 184" class="ln s-enl" style="stroke-width:2;fill:none"/>
+
+  
+  <rect x="575" y="34" width="106" height="306" rx="8" class="c-fis" style="opacity:.35"/>
+  <line x1="530" y1="70" x2="697" y2="70" class="ln s-enl" style="stroke-width:2.6" marker-end="url(#o42-fl-enl)"/>
+  <text x="628" y="60" text-anchor="middle" class="t t-mono" style="font-size:12px">Alloc-ID 258</text>
+  <line x1="530" y1="175" x2="697" y2="175" class="ln s-enl" style="stroke-width:2.6" marker-end="url(#o42-fl-enl)"/>
+  <text x="628" y="165" text-anchor="middle" class="t t-mono" style="font-size:12px">Alloc-ID 257</text>
+  <line x1="700" y1="295" x2="324" y2="295" class="ln s-fis" style="stroke-width:2.6;stroke-dasharray:7 5" marker-end="url(#o42-fl-fis)"/>
+  <text x="470" y="285" text-anchor="middle" class="t k-fis" style="font-size:12px">baja a todas las casas, sin T-CONT</text>
+
+  
+  <rect x="700" y="34" width="100" height="306" rx="10" class="c-enl" style="stroke-width:2.2"/>
+  <text x="750" y="240" text-anchor="middle" class="t t-b">OLT</text>
+  <text x="750" y="258" text-anchor="middle" class="t t-mono" style="font-size:12px">0/5/0</text>
+
+  
+  <line x1="800" y1="70" x2="812" y2="70" class="ln"/>
+  <text x="815" y="66" class="t" style="font-size:12px">GEM 1 → S-VLAN 2010</text>
+  <text x="815" y="82" class="t" style="font-size:12px">+ C-VLAN del cliente</text>
+  <line x1="800" y1="160" x2="812" y2="160" class="ln"/>
+  <text x="815" y="164" class="t" style="font-size:12px">GEM 2 → VLAN 30</text>
+  <line x1="800" y1="192" x2="812" y2="192" class="ln"/>
+  <text x="815" y="196" class="t" style="font-size:12px">GEM 3 → VLAN 50</text>
+  <line x1="800" y1="295" x2="812" y2="295" class="ln"/>
+  <text x="815" y="299" class="t" style="font-size:12px">VLAN 40 → GEM mc</text>
+
+  <text x="480" y="378" text-anchor="middle" class="t t-m" style="font-size:12px">GEM 1, 2 y 3 y T-CONT 1 y 2 son índices del perfil; los Alloc-ID (y los Port-ID) los asigna la OLT, distintos en cada casa.</text>
+</svg></div><figcaption><b>Los canales de una casa de Las Acacias.</b> A la izquierda, los servicios de la casa: Internet, voz, gestión y televisión. En el medio, dentro de la ONT, el puerto GEM de cada uno (GEM 1, 2 y 3) y las dos filas de subida: el T-CONT 1, asegurado (tipo 2), que lleva la voz y la gestión, y el T-CONT 2, de mejor esfuerzo (tipo 4), que lleva Internet. Las flechas verdes suben por la fibra hacia la OLT, cada una con el Alloc-ID de su T-CONT. Abajo, en línea punteada, el puerto GEM multicast de la TV baja desde la OLT sin pasar por ningún T-CONT. A la derecha, la OLT convierte cada GEM en una VLAN distinta (capítulo 7).</figcaption></figure><div class="prose"><h3>Cómo se numera</h3><p>El Alloc-ID es un número de <b>12 bits en GPON</b>, del 0 al 4.095, y la norma UIT-T G.984.3 reparte ese rango así:</p><div class="tbl"><table><thead><tr><th>Rango</th><th>Para qué</th></tr></thead><tbody><tr><td>0 a 253</td><td>El Alloc-ID <b>por defecto</b> de cada ONT, igual a su número de ONT dentro del puerto (el <b>ONU-ID</b>). Es la fila que lleva el canal de gestión OMCI y los mensajes de control de la PON</td></tr><tr><td>254</td><td>Difusión: el turno abierto para que las ONT nuevas que todavía no tienen número respondan</td></tr><tr><td>255</td><td>Sin asignar</td></tr><tr><td>256 a 4.095</td><td>Los que la OLT <b>asigna</b> a los T-CONT de servicio</td></tr></tbody></table></div><p>En <b>XGS-PON</b> (<i>10-Gigabit-capable Symmetric PON</i>, PON simétrica de 10 gigabits), regida por la norma G.9807.1, la idea es la misma pero los números son más grandes: el Alloc-ID tiene 14 bits y los asignables van del 1.024 al 16.383; y el puerto GEM, que allí se llama <b>XGEM</b>, tiene un Port-ID de 16 bits.</p><p>Como el GEM Port-ID, <b>el Alloc-ID es único dentro de cada puerto PON</b>. Si la OLT le diera el mismo Alloc-ID a dos ONT, las dos transmitirían en el mismo turno y sus ráfagas chocarían en el splitter.</p><p>Aquí aparece una distinción que confunde a todo el que empieza. En los perfiles se habla de «T-CONT 1» y «T-CONT 2», de «GEM 1, 2 y 3». Esos son <b>índices locales</b>: «el primer T-CONT de esta ONT», «el tercer puerto GEM de esta ONT». Todas las casas de Las Acacias tienen un «T-CONT 1» y un «GEM 1». El número que viaja por la fibra, en cambio, el Alloc-ID y el GEM Port-ID, lo elige la OLT para cada casa y es distinto en cada una. El perfil dice <b>cuántos</b> canales y <b>de qué tipo</b>; la OLT pone <b>los números</b>.</p><h3>Lo que el T-CONT trae en su contrato</h3><p>Cada T-CONT tiene un <b>tipo</b>, del 1 al 5, que dice qué turnos se le garantizan: fijos, asegurados, no asegurados, de mejor esfuerzo o una mezcla. Los tipos, por qué la voz va en uno y el Internet en otro, y cómo la OLT reparte los turnos según la demanda son el tema completo del capítulo 5. Para este capítulo basta saber que <b>los T-CONT no son todos iguales</b>: hay filas con prioridad y filas comunes, y por eso importa en cuál pones cada servicio.</p><p>Un detalle de capacidad: cada ONT admite un número limitado de T-CONT y de puertos GEM. Las ONT residenciales suelen aceptar del orden de ocho T-CONT y algunas decenas de puertos GEM; el número exacto está en la hoja de datos de cada modelo. Un perfil que pide más de lo que la ONT acepta no se puede aplicar, y es uno de los errores comunes del final del capítulo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Encuentra los rangos de Alloc-ID y de puerto GEM en un modelo público</h3></div><p>El <b>Broadband Forum</b>, el consorcio que escribe las normas de gestión de las redes de banda ancha, publica en GitHub los modelos de datos con los que se configuran las OLT modernas, escritos en <b>YANG</b> (<i>Yet Another Next Generation</i>), un lenguaje para describir configuraciones. Vas a descargar dos de esos archivos y buscar los rangos de números. Solo se lee un archivo público.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -s https://raw.githubusercontent.com/BroadbandForum/yang/master/standard/interface/bbf-xpongemtcont-tcont-body.yang | Select-String "range is"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s https://raw.githubusercontent.com/BroadbandForum/yang/master/standard/interface/bbf-xpongemtcont-gemport-body.yang | Select-String "range is"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -s https://raw.githubusercontent.com/BroadbandForum/yang/master/standard/interface/bbf-xpongemtcont-tcont-body.yang | grep "range is"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s https://raw.githubusercontent.com/BroadbandForum/yang/master/standard/interface/bbf-xpongemtcont-gemport-body.yang | grep "range is"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida del primer comando, busca la línea de G-PON y la de XGS-PON: es el rango de Alloc-ID que se puede asignar a un T-CONT.</span></li><li><span>En la del segundo, haz lo mismo con el rango de GEM Port-ID.</span></li><li><span>Compara las dos tecnologías.</span></li></ol><p><b>Qué observar:</b> para G-PON el Alloc-ID asignable va de 256 a 4.095, exactamente lo que deja libre la tabla de arriba después de los Alloc-ID por defecto, de difusión y sin asignar; para XGS-PON, de 1.024 a 16.383. El puerto GEM de G-PON cabe en 12 bits (hasta 4.095) y el de XGS-PON llega a 65.534, porque la tecnología nueva espera más casas y más servicios por puerto. Fíjate en que el archivo cita las cláusulas de las normas UIT-T de cada tecnología: el modelo de datos no inventa los números, los toma de la norma. Si el archivo cambió de lugar en el repositorio, busca su nombre en github.com/BroadbandForum/yang.</p></div></section>
+<section><h2>Un cliente típico: Internet, voz, TV y gestión, cada uno con su canal</h2><div class="prose"><p>Fibra Ejemplo escribe ahora el diseño de canales que tendrán todas las casas de Las Acacias. Es el mismo para el plan de 200 y para el de 500 Mbps: lo que cambia entre los dos planes son los límites, no la cantidad de canales.</p><div class="tbl"><table><thead><tr><th>Canal (índice local)</th><th>Servicio</th><th>Sentido</th><th>Va en</th><th>Por qué</th></tr></thead><tbody><tr><td>T-CONT 1, tipo 2 (asegurado)</td><td>—</td><td>Subida</td><td>—</td><td>Fila con turnos garantizados para lo que no puede esperar</td></tr><tr><td>T-CONT 2, tipo 4 (mejor esfuerzo)</td><td>—</td><td>Subida</td><td>—</td><td>Fila común para el tráfico grande y tolerante</td></tr><tr><td>GEM 1</td><td>Internet</td><td>Los dos</td><td>T-CONT 2</td><td>Mucho tráfico en ráfagas; tolera esperar unos milisegundos</td></tr><tr><td>GEM 2</td><td>Voz</td><td>Los dos</td><td>T-CONT 1</td><td>Poco tráfico, pero no puede llegar tarde</td></tr><tr><td>GEM 3</td><td>Gestión</td><td>Los dos</td><td>T-CONT 1</td><td>Poco tráfico, y tiene que llegar aunque el cliente sature su conexión</td></tr><tr><td>GEM multicast</td><td>TV</td><td>Solo bajada</td><td>Ninguno</td><td>Compartido por todas las casas con TV del puerto; los T-CONT son de subida</td></tr></tbody></table></div><p><b>¿Por qué tipo 4 para Internet y no tipo 3?</b> Las dos opciones son de las que se adaptan a la demanda. El tipo 3 da un pequeño piso garantizado y, encima, lo que sobre; el tipo 4 no garantiza nada, pero puede usar todo lo que quede libre hasta un máximo. Para un plan residencial de Las Acacias, un piso garantizado por casa para Internet obligaría a reservar capacidad para 64 casas que casi nunca suben a la vez, y la voz y la gestión ya tienen su turno asegurado en el T-CONT 1. Fibra Ejemplo elige el <b>tipo 4 con un máximo</b> para Internet (220 o 550 Mbps según el plan) y un tipo 2 con 2 Mbps asegurados para la voz y la gestión y guarda el tipo 3 para los planes empresariales, que pagan por un mínimo garantizado. El capítulo 5 muestra la diferencia con números.</p><p>Así se ve la primera casa autorizada de Las Acacias, la ONT 1 del puerto 0/5/0, con la dirección completa <b>0/5/0/1</b> (marco 0, ranura 5, puerto 0, ONT 1, contando desde 0 como en el capítulo 2). Los números de la columna de la derecha son de ejemplo: los elige la OLT.</p><div class="tbl"><table><thead><tr><th>Canal</th><th>Número en la fibra (ejemplo)</th></tr></thead><tbody><tr><td>Canal de gestión OMCI</td><td>Alloc-ID 1 (el de defecto, igual al ONU-ID)</td></tr><tr><td>T-CONT 1 (voz y gestión)</td><td>Alloc-ID 257</td></tr><tr><td>T-CONT 2 (Internet)</td><td>Alloc-ID 258</td></tr><tr><td>GEM 1 (Internet)</td><td>Port-ID 1001</td></tr><tr><td>GEM 2 (voz)</td><td>Port-ID 1002</td></tr><tr><td>GEM 3 (gestión)</td><td>Port-ID 1003</td></tr><tr><td>GEM multicast (TV)</td><td>Port-ID 4000, el mismo en las 64 casas del puerto</td></tr></tbody></table></div><p>La vecina, la ONT 2 del mismo puerto, tendrá los mismos índices locales y otros números: Alloc-ID 259 y 260, Port-ID 1004 a 1006, por ejemplo. Y el mismo Port-ID 4000 para la televisión.</p><h3>Quién decide qué tráfico va a qué canal</h3><p>Falta una pieza. Cuando el teléfono de la casa manda un paquete de voz, ¿cómo sabe la ONT que va al GEM 2 y no al GEM 1? Porque la ONT tiene reglas de clasificación: el tráfico que entra por el puerto de teléfono va al GEM 2; el tráfico de la propia ONT hacia el sistema de gestión, al GEM 3; el resto, al GEM 1. Esas reglas suelen apoyarse en la VLAN o en la prioridad de cada trama, y del lado de la OLT la regla inversa une cada GEM con su VLAN de salida: Internet con doble etiqueta y la etiqueta de zona 2010, voz en la VLAN 30, televisión en la 40 y gestión en la 50. Esa unión, el <b>puerto de servicio</b> (<i>service port</i>), es el tema del capítulo 7.</p><h3>Hay un canal más, que no se configura</h3><p>Toda ONT tiene, además de los canales de servicio, un canal de control propio: el de <b>OMCI</b> (<i>ONT Management and Control Interface</i>, interfaz de gestión y control de la ONT), por el que la OLT le dice a la ONT qué canales crear. Ese canal viaja en el Alloc-ID por defecto de la ONT y en un puerto GEM reservado para eso. Nadie lo escribe en un perfil: aparece solo cuando la ONT se registra. No hay que confundirlo con el GEM 3 de gestión, que lleva el tráfico de un servidor de gestión remota, por ejemplo un <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración), y que sí se configura.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma los canales</h3></div><p class="hint">Prende y apaga los dos T-CONT y los cuatro puertos GEM de una casa de Las Acacias, y elige en qué T-CONT viaja cada GEM. Mira en el dibujo cómo quedan las filas y en la lectura qué servicio funciona, cuál queda degradado y cuál deja de funcionar, en hora tranquila y en hora pico. Empieza con «Diseño de Las Acacias»; luego apaga el GEM 3, mueve la voz al T-CONT 2 en hora pico o apaga el T-CONT 1 entero.</p><style>
+[id="04-lab-1"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="04-lab-1"] .o4a-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:.3rem 0}
+[id="04-lab-1"] .o4a-fila b{font:600 .82rem var(--f-display);color:var(--muted);min-width:7.5em}
+[id="04-lab-1"] .o4a-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px 14px}
+[id="04-lab-1"] .o4a-map label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-1"] svg .tx{fill:var(--muted);font-size:12px}
+[id="04-lab-1"] svg .tn{fill:var(--ink);font-size:13px;font-weight:700}
+[id="04-lab-1"] svg .tm{fill:var(--ink);font:600 12px var(--f-mono)}
+[id="04-lab-1"] svg .cj{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+[id="04-lab-1"] svg .ont{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4}
+[id="04-lab-1"] svg .gem{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.5}
+[id="04-lab-1"] svg .t1{fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.8}
+[id="04-lab-1"] svg .t2{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.8}
+[id="04-lab-1"] svg .off{fill:var(--card);stroke:var(--line);stroke-dasharray:4 3;opacity:.7}
+[id="04-lab-1"] svg .lnk{stroke:var(--c-enl);stroke-width:2;fill:none}
+[id="04-lab-1"] svg .fib{stroke:var(--c-fis);stroke-width:4;fill:none}
+[id="04-lab-1"] svg .mc{stroke:var(--c-fis);stroke-width:2;fill:none;stroke-dasharray:6 4}
+[id="04-lab-1"] svg .ok{fill:var(--good)}
+[id="04-lab-1"] svg .wa{fill:var(--warm)}
+[id="04-lab-1"] svg .ko{fill:var(--muted)}
+[id="04-lab-1"] svg .olt{fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:1.8}
+</style>
+<div class="o4a-fila"><b>Ejemplos</b><span class="btns"><button type="button" id="o4a-p1">Diseño de Las Acacias</button><button type="button" id="o4a-p2">Todo en un solo T-CONT</button><button type="button" id="o4a-p3">Sin canal de gestión</button></span></div>
+<div class="o4a-fila"><b>Filas de subida</b><span class="btns" id="o4a-tc"><button type="button" data-k="t1" aria-pressed="true">T-CONT 1 · asegurado (tipo 2)</button><button type="button" data-k="t2" aria-pressed="true">T-CONT 2 · mejor esfuerzo (tipo 4)</button></span></div>
+<div class="o4a-fila"><b>Puertos GEM</b><span class="btns" id="o4a-gm"><button type="button" data-k="g1" aria-pressed="true">GEM 1 · Internet</button><button type="button" data-k="g2" aria-pressed="true">GEM 2 · voz</button><button type="button" data-k="g3" aria-pressed="true">GEM 3 · gestión</button><button type="button" data-k="gt" aria-pressed="true">GEM multicast · TV</button></span></div>
+<div class="o4a-map">
+  <label>GEM 1 (Internet) sube por
+    <select id="o4a-m1"><option value="1">T-CONT 1 · asegurado</option><option value="2" selected>T-CONT 2 · mejor esfuerzo</option></select></label>
+  <label>GEM 2 (voz) sube por
+    <select id="o4a-m2"><option value="1" selected>T-CONT 1 · asegurado</option><option value="2">T-CONT 2 · mejor esfuerzo</option></select></label>
+  <label>GEM 3 (gestión) sube por
+    <select id="o4a-m3"><option value="1" selected>T-CONT 1 · asegurado</option><option value="2">T-CONT 2 · mejor esfuerzo</option></select></label>
+</div>
+<div class="o4a-fila"><b>Momento del día</b><span class="btns" id="o4a-h"><button type="button" data-h="0" aria-pressed="true">Hora tranquila</button><button type="button" data-h="1" aria-pressed="false">Hora pico (21 h)</button></span></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="o4a-svg" viewBox="0 0 640 300" role="img" aria-label="Los servicios de la casa, sus puertos GEM, los T-CONT por los que suben y la fibra hacia la OLT, con el estado de cada servicio"></svg></div>
+<div class="readout texto" id="o4a-out" aria-live="polite"></div>
+<p class="hint">Simplificado: una casa con los canales del ejemplo del curso. El T-CONT 1 asegura 2 Mbps (perfil DBA-VOZ-GEST), suficientes para voz y gestión; el T-CONT 2 no garantiza nada, pero puede usar lo que sobra en el puerto. El pedido de cambiar de canal de TV también sube, pero por un canal de la casa: el capítulo 8 lo explica.</p></div></section>
+<section><h2>Cómo llega esta configuración a la ONT</h2><div class="prose"><p>Hasta aquí, todo lo que se describió se escribe en la OLT: el operador, desde la línea de comandos o desde un gestor, le dice qué T-CONT y qué puertos GEM tiene cada casa. Pero la ONT también tiene que saberlo: tiene que crear sus filas, saber qué Alloc-ID atender en el mapa y qué Port-ID dejar pasar. Esa información llega por dos caminos.</p></div><figure class="fig fig-flujo" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1000 560" style="min-width:740px" role="img" aria-label="Flujo de cómo nacen los canales de una casa. Uno: por PLOAM, la OLT le da a la ONT nueva su número, ONU-ID 1. Dos: el operador, desde el gestor, autoriza la ONT 0/5/0/1 con el perfil LINEA-500. Tres: por PLOAM, la OLT le asigna los Alloc-ID 257 y 258. Cuatro: por OMCI, le pide crear los T-CONT 1 y 2 con esos Alloc-ID. Cinco: crear los puertos GEM 1001 a 1003 y unirlos a su T-CONT. Seis: armar las reglas que mandan Internet, voz y gestión a su GEM. Siete: la OLT incluye los Alloc-ID 257 y 258 en el mapa de turnos. Ocho: la ONT sube sus tramas GEM en esos turnos. Fases: registro, configuración y servicio.">
+  <defs>
+    <marker id="o44-fl-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+    <marker id="o44-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+    <symbol id="o44-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol>
+    <symbol id="o44-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M7 6v12M11 6v12M15 6v12M18.5 6v12"/></g></symbol>
+    <symbol id="o44-mon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="M6 12l3-3 3 2 4-4"/></g></symbol>
+  </defs>
+
+  <rect x="30" y="14" width="160" height="56" rx="10" class="caja"/><use href="#o44-mon" x="40" y="26" width="32" height="32" class="ico"/>
+  <text x="80" y="38" class="t t-b">Gestor</text><text x="80" y="56" class="t t-m" style="font-size:12px">u operador</text>
+  <rect x="300" y="14" width="160" height="56" rx="10" class="c-enl"/><use href="#o44-olt" x="310" y="26" width="32" height="32" class="ico"/>
+  <text x="350" y="38" class="t t-b">OLT</text><text x="350" y="56" class="t" style="font-size:12px">puerto 0/5/0</text>
+  <rect x="725" y="14" width="150" height="56" rx="10" class="caja"/><use href="#o44-ont" x="735" y="26" width="32" height="32" class="ico"/>
+  <text x="775" y="38" class="t t-b">ONT</text><text x="775" y="56" class="t t-m" style="font-size:12px">casa nueva</text>
+  <line x1="110" y1="70" x2="110" y2="510" class="vida"/>
+  <line x1="380" y1="70" x2="380" y2="510" class="vida"/>
+  <line x1="800" y1="70" x2="800" y2="510" class="vida"/>
+
+  
+  <line x1="380" y1="116" x2="797" y2="118" class="ln s-enl" style="stroke-width:2" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="108" class="t" style="font-size:12px">① PLOAM: «tu número en este puerto es el ONU-ID 1»</text>
+  
+  <line x1="110" y1="166" x2="377" y2="168" class="ln" style="stroke-width:2" marker-end="url(#o44-fl)"/>
+  <text x="120" y="158" class="t" style="font-size:12px">② autoriza 0/5/0/1 con LINEA-500</text>
+  
+  <line x1="380" y1="216" x2="797" y2="218" class="ln s-enl" style="stroke-width:2" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="208" class="t" style="font-size:12px">③ PLOAM: «tus filas de subida son el Alloc-ID 257 y el 258»</text>
+  
+  <line x1="380" y1="266" x2="797" y2="268" class="ln s-enl" style="stroke-width:2" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="258" class="t" style="font-size:12px">④ OMCI: «crea el T-CONT 1 y el T-CONT 2 con esos Alloc-ID»</text>
+  
+  <line x1="380" y1="316" x2="797" y2="318" class="ln s-enl" style="stroke-width:2" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="308" class="t" style="font-size:12px">⑤ OMCI: «crea los GEM 1001 a 1003 y únelos a su T-CONT»</text>
+  
+  <line x1="380" y1="366" x2="797" y2="368" class="ln s-enl" style="stroke-width:2" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="358" class="t" style="font-size:12px">⑥ OMCI: «Internet al GEM 1, voz al 2, gestión al 3»</text>
+  
+  <line x1="380" y1="426" x2="797" y2="428" class="ln s-enl" style="stroke-width:2.8" marker-end="url(#o44-fl-enl)"/>
+  <text x="392" y="418" class="t" style="font-size:12px">⑦ mapa de turnos: «Alloc-ID 257 aquí, 258 allá»</text>
+  
+  <line x1="800" y1="476" x2="383" y2="478" class="ln s-enl" style="stroke-width:2.8" marker-end="url(#o44-fl-enl)"/>
+  <text x="440" y="470" class="t" style="font-size:12px">⑧ tramas GEM de cada servicio, en su turno</text>
+
+  
+  <path d="M885 100v30" class="ln s-enl" style="stroke-width:3"/>
+  <text x="893" y="113" class="t t-xs t-b k-enl">REGISTRO</text><text x="893" y="127" class="t t-xs t-m">PLOAM</text>
+  <path d="M885 150v230" class="ln" style="stroke-width:3"/>
+  <text x="893" y="255" class="t t-xs t-b">CONFIGURACIÓN</text><text x="893" y="269" class="t t-xs t-m">PLOAM y OMCI</text>
+  <path d="M885 405v85" class="ln s-enl" style="stroke-width:3"/>
+  <text x="893" y="445" class="t t-xs t-b k-enl">SERVICIO</text><text x="893" y="459" class="t t-xs t-m">turnos</text>
+
+  <text x="500" y="540" text-anchor="middle" class="t t-m" style="font-size:12px">La gris es la orden del operador; las verdes viajan dentro de la PON. El detalle de OMCI está en el curso «ONT».</text>
+</svg></div><figcaption><b>Cómo nacen los canales de una casa.</b> Tres participantes: el gestor de OLT o el operador, la OLT y la ONT; el tiempo corre hacia abajo. ① Cuando la ONT nueva aparece, la OLT le da por PLOAM su número en el puerto (ONU-ID). ② El operador la autoriza con su perfil, por ejemplo LINEA-500. ③ Por PLOAM, la OLT le asigna los Alloc-ID de sus T-CONT. Por OMCI le pide ④ crear los T-CONT con esos Alloc-ID, ⑤ crear los puertos GEM y unirlos a su T-CONT y ⑥ armar las reglas que mandan cada servicio a su GEM. ⑦ Desde ahí, la OLT incluye esos Alloc-ID en cada mapa de turnos y ⑧ la ONT sube por ellos. La flecha gris es la orden del operador; las verdes viajan dentro de la PON. A la derecha, las tres fases: registro, configuración y servicio.</figcaption></figure><div class="prose"><p>El primero es <b>PLOAM</b> (<i>Physical Layer Operations, Administration and Maintenance</i>, operación, administración y mantenimiento de la capa física), el canal de mensajes cortos con el que la OLT registra a la ONT, le da su número y le asigna los Alloc-ID. Es parte del funcionamiento básico de la PON y se ve en el curso de GPON.</p><p>El segundo es <b>OMCI</b>. Con mensajes de OMCI, definidos en la norma UIT-T G.988, la OLT le pide a la ONT que cree, una por una, las piezas que representan cada T-CONT, cada puerto GEM y cada regla de clasificación. Cómo se ven esos mensajes, qué entidades crea y por qué una ONT de una marca a veces no entiende a una OLT de otra es el tema del curso <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT: el equipo en casa del cliente</a>. Desde la OLT basta saber dos cosas:</p><ul><li><b>La OLT es la que manda.</b> El perfil que se configura en la OLT es la única fuente de verdad; la ONT recibe una copia. Si alguien cambia algo en la ONT por otro camino, la OLT lo vuelve a escribir en la siguiente sincronización.</li><li><b>Si OMCI falla, los canales no existen.</b> Una ONT puede estar en línea, con buena potencia y su número asignado, y aun así no tener ningún canal de servicio porque la configuración por OMCI se detuvo a mitad de camino. En la pantalla del gestor suele verse como una ONT «en línea» pero «configuración fallida» o «sin sincronizar».</li></ul></div></section>
+<section><h2>Errores comunes: canales que faltan o que se cruzan</h2><div class="prose"><p>Casi todos los reclamos que vienen de los canales caen en unas pocas familias. Conocerlas ahorra horas al NOC (<i>Network Operations Center</i>, centro de operaciones de red) y a atención, porque cada una tiene un síntoma característico.</p></div><figure class="fig fig-comparacion" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:740px" role="img" aria-label="Cinco errores de canales y lo que siente el cliente. Uno: falta el GEM de voz; solo la voz no funciona; el cliente dice que navega pero el teléfono no tiene tono. Dos: la voz en el T-CONT de Internet; la voz se degrada en la hora pico; las llamadas se entrecortan de noche. Tres: el GEM de voz unido a la VLAN de Internet; la voz no funciona aunque todo parece configurado. Cuatro: la ONT no admite tantos canales; no funciona ningún servicio aunque la ONT tiene luz. Cinco: falta el GEM multicast; solo la TV en vivo no funciona, el video a pedido sí.">
+  <text x="20" y="30" class="t t-xs t-b t-m">EL ERROR</text>
+  <text x="350" y="30" class="t t-xs t-b t-m">QUÉ SERVICIO SE AFECTA</text>
+  <text x="620" y="30" class="t t-xs t-b t-m">LO QUE LLEGA A ATENCIÓN</text>
+  <line x1="20" y1="40" x2="940" y2="40" class="ln"/>
+
+  
+  <text x="20" y="72" class="t t-b">① Falta el GEM de voz</text>
+  <text x="20" y="90" class="t t-m" style="font-size:12px">o existe pero no está unido a su VLAN</text>
+  <g style="font-size:12px">
+    <rect x="350" y="62" width="62" height="24" rx="12" class="c-enl"/><text x="381" y="79" text-anchor="middle" class="t" style="font-size:12px">Internet</text>
+    <rect x="418" y="62" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="449" y="79" text-anchor="middle" class="t t-b" style="font-size:12px">Voz</text>
+    <rect x="486" y="62" width="62" height="24" rx="12" class="c-enl"/><text x="517" y="79" text-anchor="middle" class="t" style="font-size:12px">Gestión</text>
+    <rect x="554" y="62" width="50" height="24" rx="12" class="c-enl"/><text x="579" y="79" text-anchor="middle" class="t" style="font-size:12px">TV</text>
+  </g>
+  <text x="620" y="80" class="t">«Navego, pero el teléfono no tiene tono»</text>
+  <line x1="20" y1="110" x2="940" y2="110" class="ln" style="opacity:.5"/>
+
+  
+  <text x="20" y="142" class="t t-b">② La voz en el T-CONT de Internet</text>
+  <text x="20" y="160" class="t t-m" style="font-size:12px">funciona en la instalación, falla en la hora pico</text>
+  <rect x="350" y="132" width="62" height="24" rx="12" class="c-enl"/><text x="381" y="149" text-anchor="middle" class="t" style="font-size:12px">Internet</text>
+  <rect x="418" y="132" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="449" y="149" text-anchor="middle" class="t t-b" style="font-size:12px">Voz</text>
+  <rect x="486" y="132" width="62" height="24" rx="12" class="c-enl"/><text x="517" y="149" text-anchor="middle" class="t" style="font-size:12px">Gestión</text>
+  <rect x="554" y="132" width="50" height="24" rx="12" class="c-enl"/><text x="579" y="149" text-anchor="middle" class="t" style="font-size:12px">TV</text>
+  <text x="620" y="150" class="t">«De noche las llamadas se entrecortan»</text>
+  <line x1="20" y1="180" x2="940" y2="180" class="ln" style="opacity:.5"/>
+
+  
+  <text x="20" y="212" class="t t-b">③ GEM de voz unido a la VLAN de Internet</text>
+  <text x="20" y="230" class="t t-m" style="font-size:12px">canales cruzados, típico de la configuración a mano</text>
+  <rect x="350" y="202" width="62" height="24" rx="12" class="c-enl"/><text x="381" y="219" text-anchor="middle" class="t" style="font-size:12px">Internet</text>
+  <rect x="418" y="202" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="449" y="219" text-anchor="middle" class="t t-b" style="font-size:12px">Voz</text>
+  <rect x="486" y="202" width="62" height="24" rx="12" class="c-enl"/><text x="517" y="219" text-anchor="middle" class="t" style="font-size:12px">Gestión</text>
+  <rect x="554" y="202" width="50" height="24" rx="12" class="c-enl"/><text x="579" y="219" text-anchor="middle" class="t" style="font-size:12px">TV</text>
+  <text x="620" y="212" class="t">«Dicen que está todo configurado</text>
+  <text x="620" y="230" class="t">y el teléfono no funciona»</text>
+  <line x1="20" y1="250" x2="940" y2="250" class="ln" style="opacity:.5"/>
+
+  
+  <text x="20" y="282" class="t t-b">④ La ONT no admite tantos canales</text>
+  <text x="20" y="300" class="t t-m" style="font-size:12px">OMCI falla a mitad de la configuración</text>
+  <rect x="350" y="272" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="381" y="289" text-anchor="middle" class="t t-b" style="font-size:12px">Internet</text>
+  <rect x="418" y="272" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="449" y="289" text-anchor="middle" class="t t-b" style="font-size:12px">Voz</text>
+  <rect x="486" y="272" width="62" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="517" y="289" text-anchor="middle" class="t t-b" style="font-size:12px">Gestión</text>
+  <rect x="554" y="272" width="50" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="579" y="289" text-anchor="middle" class="t t-b" style="font-size:12px">TV</text>
+  <text x="620" y="290" class="t">«La ONT tiene luz, pero no anda nada»</text>
+  <line x1="20" y1="320" x2="940" y2="320" class="ln" style="opacity:.5"/>
+
+  
+  <text x="20" y="352" class="t t-b">⑤ Falta el GEM multicast</text>
+  <text x="20" y="370" class="t t-m" style="font-size:12px">la ONT descarta los canales en vivo</text>
+  <rect x="350" y="342" width="62" height="24" rx="12" class="c-enl"/><text x="381" y="359" text-anchor="middle" class="t" style="font-size:12px">Internet</text>
+  <rect x="418" y="342" width="62" height="24" rx="12" class="c-enl"/><text x="449" y="359" text-anchor="middle" class="t" style="font-size:12px">Voz</text>
+  <rect x="486" y="342" width="62" height="24" rx="12" class="c-enl"/><text x="517" y="359" text-anchor="middle" class="t" style="font-size:12px">Gestión</text>
+  <rect x="554" y="342" width="50" height="24" rx="12" class="c-fis" style="stroke-width:2.2"/><text x="579" y="359" text-anchor="middle" class="t t-b" style="font-size:12px">TV</text>
+  <text x="620" y="352" class="t">«Los canales en vivo quedan en negro;</text>
+  <text x="620" y="370" class="t">las películas a pedido sí andan»</text>
+
+  <text x="480" y="408" text-anchor="middle" class="t t-m" style="font-size:12px">naranja: el servicio afectado · verde: sigue funcionando. Salvo el ④, el error toca un solo servicio y la fibra está bien.</text>
+</svg></div><figcaption><b>Cinco errores de canales y lo que siente el cliente.</b> Una tabla con cinco filas, una por error: el GEM de un servicio que falta, la voz en el T-CONT de Internet, el GEM unido a la VLAN equivocada, la ONT que no admite tantos canales y el GEM multicast que no está habilitado. En cada fila, los cuatro servicios de la casa: en naranja el afectado, en verde los que siguen funcionando; a la derecha, la frase con la que el reclamo llega a atención. Salvo cuando falla toda la configuración, el error toca un solo servicio.</figcaption></figure><div class="prose"><p><b>El canal que falta.</b> Si el perfil no tiene el GEM de un servicio, o el GEM existe pero no está unido a ninguna VLAN en la OLT, ese servicio no funciona y los demás sí. El síntoma es muy claro: «el Internet anda, pero el teléfono no tiene tono», o «el Wi-Fi anda, pero no puedo cambiar la clave desde la aplicación», que suele ser el canal de gestión. La ONT aparece en línea y con buena potencia, y por eso a veces el caso rebota entre áreas.</p><p><b>El canal en la fila equivocada.</b> Si la voz se pone en el T-CONT de Internet, todo funciona en las pruebas de la instalación y en las horas tranquilas. El problema aparece en la hora pico, cuando la fila de Internet se llena: los paquetes de voz esperan detrás de los del Internet y la llamada se entrecorta. Es el error más difícil de ver, porque no se nota de inmediato. El capítulo 5 lo reproduce en un laboratorio.</p><p><b>Los canales cruzados.</b> Si en la OLT el GEM de voz queda unido a la VLAN de Internet, o al revés, el tráfico llega al equipo equivocado de la red: el pedido del teléfono va al servidor de Internet, que no lo entiende. El cliente ve un servicio que no funciona aunque «todo está configurado». Este cruce es frecuente cuando los canales se escriben a mano, y desaparece cuando se escriben en perfiles (capítulo 6).</p><p><b>Más canales de los que la ONT admite.</b> Si el perfil pide cuatro T-CONT y la ONT acepta tres, la configuración por OMCI falla y la ONT queda en línea pero sin servicio. Pasa cuando se instala un modelo de ONT distinto del previsto, o con ONT viejas.</p><p><b>La televisión sin su canal.</b> Si el GEM multicast no está habilitado en esa ONT, todo funciona menos la televisión en vivo: la pantalla del decodificador se queda en negro o congelada al elegir un canal, aunque el video a pedido, que viaja como Internet, sí funcione.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región empezó a recibir reclamos de llamadas entrecortadas en un barrio entero, siempre de noche. La red óptica estaba impecable y las ONT no mostraban errores. La pista vino de comparar: todas las casas con el problema se habían instalado en la misma semana, con un perfil escrito a mano para un modelo nuevo de ONT. En ese perfil la voz viajaba en el mismo T-CONT que Internet. De día las filas estaban vacías y la voz pasaba sin esperar; de noche, con las subidas de video de todo el barrio, esperaba. La corrección fue cambiar el perfil y reaplicarlo a esas casas, y desde entonces el operador revisa los perfiles nuevos con una lista de control antes de usarlos.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un cliente dice que «anda todo menos una cosa», piensa en canales. Un servicio que falla solo, con los demás funcionando, casi nunca es la fibra: si la fibra fallara, fallaría todo. Es un canal que falta, que está unido a la VLAN equivocada o que viaja en la fila equivocada. Para atención la pregunta útil es «¿qué servicio funciona y cuál no?»; para el NOC, mirar en la OLT los canales de esa ONT y compararlos con los de una vecina que funciona.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la que explica todos esos síntomas: <b>cada servicio viaja por su propio canal dentro de la fibra, y por eso puede fallar uno sin que fallen los demás.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la diferencia entre un puerto GEM y un T-CONT?</summary><p>El puerto GEM es un canal lógico por servicio, en los dos sentidos, identificado por su Port-ID. El T-CONT es una fila de subida de la ONT, identificada por su Alloc-ID, a la que la OLT le da turnos; uno o varios GEM viajan dentro de un T-CONT.</p></details><details><summary>¿Por qué el GEM de la televisión no tiene T-CONT?</summary><p>Porque el T-CONT es una fila de subida y la televisión multicast solo baja. La OLT la manda una vez por el puerto PON en un GEM que todas las ONT con TV dejan pasar.</p></details><details><summary>Dos casas del mismo puerto PON tienen ambas un «GEM 1». ¿Es un error?</summary><p>No. «GEM 1» es un índice local del perfil. El número que viaja por la fibra, el GEM Port-ID, lo elige la OLT y es distinto en cada casa del mismo puerto.</p></details><details><summary>¿Qué rango de Alloc-ID puede asignar una OLT GPON a los T-CONT de servicio?</summary><p>Del 256 al 4.095. Del 0 al 253 son los Alloc-ID por defecto de cada ONT, el 254 es de difusión y el 255 queda sin asignar.</p></details><details><summary>Un cliente navega bien pero su teléfono no tiene tono, y la ONT está en línea con buena potencia. ¿Qué revisarías primero?</summary><p>Los canales de voz de esa ONT: que exista el GEM de voz, que esté en su T-CONT y que en la OLT esté unido a la VLAN de voz.</p></details><details><summary>¿Por qué Fibra Ejemplo pone la voz y la gestión en un T-CONT asegurado y no en el de Internet?</summary><p>Porque necesitan llegar a tiempo aunque la conexión esté saturada. En el T-CONT de mejor esfuerzo esperarían detrás del tráfico de Internet en la hora pico.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un bit y por qué un campo de 12 bits permite exactamente 4.096 valores distintos?<small>Pista: busca «potencias de 2 número de combinaciones».</small></li><li>¿Cómo funciona el cifrado AES y qué significa que la clave sea de 128 bits?</li><li>¿Qué es YANG y por qué los operadores lo prefieren para configurar equipos de red frente a la línea de comandos?<small>Pista: busca «NETCONF YANG modelo de datos».</small></li><li>¿Cómo se llaman los equivalentes del T-CONT y del puerto GEM en EPON, la familia de PON del IEEE?<small>Pista: busca «EPON LLID».</small></li><li>¿Qué es un código de detección y corrección de errores, como el HEC, y por qué no basta con detectar el error?<small>Pista: busca «código BCH corrección de errores».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/18-la-pon-por-dentro.html" target="_blank" rel="noopener">La PON por dentro, capítulo 18 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.3" target="_blank" rel="noopener">Recomendación UIT-T G.984.3: la capa de convergencia de transmisión de GPON <small>norma</small></a><a class="vid" href="https://www.itu.int/rec/T-REC-G.988" target="_blank" rel="noopener">Recomendación UIT-T G.988: OMCI <small>norma</small></a><a class="vid" href="https://github.com/BroadbandForum/yang" target="_blank" rel="noopener">Modelos YANG del Broadband Forum, con los de T-CONT y puertos GEM (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const root=document.getElementById('04-lab-1');
+  const st={t1:true,t2:true,g1:true,g2:true,g3:true,gt:true,m:{g1:2,g2:1,g3:1},pico:false};
+  const SV=[{k:'g1',n:'Internet',y:50},{k:'g2',n:'Voz',y:110},{k:'g3',n:'Gestión',y:170},{k:'gt',n:'TV',y:240}];
+  function estado(){
+    const r={};
+    const en=t=>t===1?st.t1:st.t2;
+    const internetEnT1=st.g1&&st.m.g1===1&&st.t1;
+    ['g1','g2','g3'].forEach(k=>{
+      const t=st.m[k];
+      if(!st[k]){r[k]={s:'ko',m:'no funciona: no tiene su puerto GEM, no hay por dónde viajar.'};return;}
+      if(!en(t)){r[k]={s:'ko',m:'no funciona: su GEM sube por el T-CONT '+t+', que no existe. Sin fila de subida no puede pedir ni contestar nada.'};return;}
+      if(k==='g1'){
+        if(t===1) r[k]={s:'wa',m:'degradado: solo puede usar lo asegurado del T-CONT 1, 2 Mbps. Navega lentísimo y además ocupa la fila de la voz.'};
+        else r[k]={s:'ok',m:st.pico?'funciona: en la hora pico comparte lo que sobra con los vecinos, como se espera de un plan residencial.':'funciona: usa todo lo que sobra en el puerto, hasta su máximo.'};
+        return;
+      }
+      const nom=k==='g2'?'la voz':'la gestión';
+      if(t===1&&internetEnT1){r[k]={s:'wa',m:'degradado: el Internet llena la fila asegurada y '+nom+' espera detrás de sus ráfagas'+(k==='g2'?'; la llamada se entrecorta.':'; el ACS tarda en llegar al equipo.')};return;}
+      if(t===2){
+        if(st.pico) r[k]={s:'wa',m:k==='g2'?'degradado: en la hora pico la fila de mejor esfuerzo recibe pocos turnos y la voz llega tarde; la llamada se entrecorta.':'degradado: en la hora pico la gestión espera en la fila común; el ACS no llega al equipo justo cuando el cliente reclama.'};
+        else r[k]={s:'ok',m:'funciona por ahora: en hora tranquila la fila común está vacía. Cambia a la hora pico y mira qué pasa.'};
+        return;
+      }
+      r[k]={s:'ok',m:k==='g2'?'funciona: la voz tiene turnos garantizados y no espera detrás de nadie.':'funciona: la gestión llega aunque el cliente sature su conexión.'};
+    });
+    r.gt=st.gt?{s:'ok',m:'funciona: el GEM multicast baja desde la OLT y no necesita T-CONT.'}:{s:'ko',m:'no funciona: sin el GEM multicast la ONT descarta los canales en vivo. El video a pedido sí anda, porque viaja como Internet.'};
+    return r;
+  }
+  function dibujar(r){
+    let h='';
+    h+='<rect x="96" y="14" width="300" height="272" rx="12" class="ont"/><text x="110" y="32" class="tx">ONT de la casa</text>';
+    // servicios
+    SV.forEach(s=>{
+      const c=r[s.k].s;
+      h+='<circle cx="22" cy="'+s.y+'" r="8" class="'+c+'"/><text x="36" y="'+(s.y+4)+'" class="tn">'+s.n+'</text>';
+      const on=st[s.k];
+      h+='<rect x="120" y="'+(s.y-15)+'" width="96" height="30" rx="6" class="'+(on?'gem':'off')+'"/>';
+      h+='<text x="168" y="'+(s.y+4)+'" text-anchor="middle" class="tm">'+(s.k==='gt'?'GEM mc':'GEM '+s.k[1])+'</text>';
+    });
+    // tconts
+    const TY={1:150,2:60};
+    [1,2].forEach(t=>{
+      const on=t===1?st.t1:st.t2;
+      h+='<rect x="270" y="'+(TY[t]-28)+'" width="110" height="56" rx="8" class="'+(on?(t===1?'t1':'t2'):'off')+'"/>';
+      h+='<text x="325" y="'+(TY[t]-6)+'" text-anchor="middle" class="tn">T-CONT '+t+'</text>';
+      h+='<text x="325" y="'+(TY[t]+12)+'" text-anchor="middle" class="tx">'+(t===1?'asegurado':'mejor esfuerzo')+'</text>';
+    });
+    // enlaces GEM -> TCONT
+    ['g1','g2','g3'].forEach((k,i)=>{
+      if(!st[k])return;const y=SV[i].y,t=st.m[k],on=t===1?st.t1:st.t2;
+      h+='<path d="M216 '+y+' C245 '+y+' 245 '+TY[t]+' 270 '+TY[t]+'" class="lnk" style="'+(on?'':'stroke-dasharray:3 4;opacity:.5')+'"/>';
+    });
+    // fibra
+    h+='<path d="M380 60 C420 60 420 110 440 110 M380 150 C420 150 420 110 440 110" class="lnk"/>';
+    h+='<line x1="440" y1="110" x2="540" y2="110" class="fib"/><text x="490" y="100" text-anchor="middle" class="tx">fibra</text>';
+    h+='<text x="490" y="132" text-anchor="middle" class="tx">sube por turnos</text>';
+    h+='<rect x="540" y="70" width="86" height="190" rx="10" class="olt"/><text x="583" y="96" text-anchor="middle" class="tn">OLT</text><text x="583" y="114" text-anchor="middle" class="tx">0/5/0</text>';
+    // multicast
+    if(st.gt) h+='<path d="M540 240 L216 240" class="mc"/><text x="380" y="232" text-anchor="middle" class="tx">TV: solo baja, sin T-CONT</text>';
+    else h+='<text x="380" y="232" text-anchor="middle" class="tx">sin GEM multicast: la TV no entra</text>';
+    $('#o4a-svg').innerHTML=h;
+  }
+  function vacios(){
+    const out=[];
+    [1,2].forEach(t=>{
+      const on=t===1?st.t1:st.t2;if(!on)return;
+      const usa=['g1','g2','g3'].some(k=>st[k]&&st.m[k]===t);
+      if(!usa)out.push('El T-CONT '+t+' quedó sin ningún GEM: la OLT le da turnos que nadie usa.');
+    });
+    return out;
+  }
+  function render(){
+    root.querySelectorAll('#o4a-tc button,#o4a-gm button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]?'true':'false'));
+    root.querySelectorAll('#o4a-h button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='1')===st.pico?'true':'false'));
+    $('#o4a-m1').value=st.m.g1;$('#o4a-m2').value=st.m.g2;$('#o4a-m3').value=st.m.g3;
+    const r=estado();dibujar(r);
+    const okN=SV.filter(s=>r[s.k].s==='ok').length, koN=SV.filter(s=>r[s.k].s==='ko').length, waN=4-okN-koN;
+    const cls={ok:'ok',wa:'warn',ko:'warn'};
+    let html='<span class="big">'+okN+' de 4 servicios funcionan'+(waN?' · '+waN+' degradado'+(waN>1?'s':''):'')+(koN?' · '+koN+' caído'+(koN>1?'s':''):'')+'</span>';
+    SV.forEach(s=>{html+='<span class="'+cls[r[s.k].s]+'">'+s.n+': '+r[s.k].m+'</span>';});
+    vacios().forEach(v=>{html+='<span>'+v+'</span>';});
+    if(okN===4&&!st.pico)html+='<span>Todo funciona en hora tranquila. La prueba de verdad es la hora pico.</span>';
+    $('#o4a-out').innerHTML=html;
+  }
+  root.querySelectorAll('#o4a-tc button,#o4a-gm button').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.k]=!st[b.dataset.k];render();}));
+  root.querySelectorAll('#o4a-h button').forEach(b=>b.addEventListener('click',()=>{st.pico=b.dataset.h==='1';render();}));
+  [['#o4a-m1','g1'],['#o4a-m2','g2'],['#o4a-m3','g3']].forEach(([s,k])=>$(s).addEventListener('change',e=>{st.m[k]=+e.target.value;render();}));
+  function base(){Object.assign(st,{t1:true,t2:true,g1:true,g2:true,g3:true,gt:true});st.m={g1:2,g2:1,g3:1};}
+  $('#o4a-p1').addEventListener('click',()=>{base();render();});
+  $('#o4a-p2').addEventListener('click',()=>{base();st.t1=false;st.m={g1:2,g2:2,g3:2};st.pico=true;render();});
+  $('#o4a-p3').addEventListener('click',()=>{base();st.g3=false;render();});
+  render();
+})();
+</script>
+</body>
+</html>
