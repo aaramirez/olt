@@ -1,0 +1,35 @@
+# OLT: la cabecera de la red de fibra
+
+> El equipo de la central que enciende la fibra de miles de casas: el chasis y sus tarjetas, los puertos PON, los perfiles que reparten la capacidad (DBA, T-CONT y GEM), las VLAN de cada servicio, el aprovisionamiento de cada cliente, la seguridad del acceso y la alta disponibilidad.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/olt/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/olt/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/olt/temario.md)
+
+## Parte 1 · El equipo
+
+- [01. Qué es una OLT](https://aaramirez.github.io/olt/01-que-es-una-olt.md)
+- [02. Chasis y tarjetas](https://aaramirez.github.io/olt/02-chasis-y-tarjetas.md)
+- [03. Puertos PON y subida](https://aaramirez.github.io/olt/03-puertos-pon-y-subida.md)
+
+## Parte 2 · Los perfiles: cómo se reparte la capacidad
+
+- [04. GEM y T-CONT](https://aaramirez.github.io/olt/04-gem-y-t-cont.md)
+- [05. DBA](https://aaramirez.github.io/olt/05-dba.md)
+- [06. Perfiles](https://aaramirez.github.io/olt/06-perfiles.md)
+
+## Parte 3 · Los servicios: VLAN y aprovisionamiento
+
+- [07. VLAN y servicios](https://aaramirez.github.io/olt/07-vlan-y-servicios.md)
+- [08. La TV en la OLT](https://aaramirez.github.io/olt/08-tv-en-la-olt.md)
+- [09. Aprovisionamiento](https://aaramirez.github.io/olt/09-aprovisionamiento.md)
+- [10. Seguridad del acceso](https://aaramirez.github.io/olt/10-seguridad-del-acceso.md)
+
+## Parte 4 · Operar la OLT
+
+- [11. Vigilar la OLT](https://aaramirez.github.io/olt/11-vigilar-la-olt.md)
+- [12. Alta disponibilidad](https://aaramirez.github.io/olt/12-alta-disponibilidad.md)
